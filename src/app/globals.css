@@ -611,3 +611,10 @@ button{color:inherit}
 .promotion-feed-change b{font:700 12px Georgia,serif;color:var(--accent)}
 .promotion-feed-item time{white-space:nowrap}
 @media(max-width:520px){.promotion-feed{padding:13px}.promotion-feed-item{grid-template-columns:22px minmax(0,1fr) auto;gap:7px}.promotion-feed-item time{display:none}.promotion-feed-head h2{font-size:20px}.promotion-feed-head>span{font-size:8px}}
+
+
+/* Earned grade privileges */
+.class-perks-card .class-perk-breakdown{grid-column:1/-1;display:flex;flex-direction:row;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+.class-perks-card .class-perk-breakdown span{font:9px 'Courier New',monospace;color:var(--muted)}
+.class-perks-card .class-perk-breakdown b{font:700 10px 'Courier New',monospace;color:var(--ink);white-space:nowrap}
+.class-perks-card .class-perk-note{grid-column:1/-1;font:italic 10px/1.5 Georgia,serif;color:var(--muted);margin:0}
