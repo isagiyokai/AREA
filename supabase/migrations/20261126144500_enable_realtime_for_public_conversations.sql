@@ -1,1 +1,0 @@
-alter publication supabase_realtime add table public.posts, public.replies, public.argument_challenges;
