@@ -12,7 +12,7 @@ export default async function CommunityPage({params}:{params:Promise<{slug:strin
  if(!supabase)notFound();
  const {data:raw}=await supabase.from("area_communities").select("id,name,slug,description,created_by,created_at,creator:profiles!area_communities_created_by_fkey(username,display_name)").eq("slug",slug).maybeSingle();
  if(!raw)notFound();const community=raw as unknown as Community;
- const {data:communityCounts}=await supabase.rpc("get_area_community_counts");const memberCount=Number((communityCounts??[]).find(row=>row.community_id===community.id)?.member_count??0);let isMember=false;let role:string|null=null;
+ const {data:communityCounts}=await supabase.rpc("get_area_community_counts");type CommunityCountRow={community_id:string;member_count:number};const communityCountRows=(communityCounts??[]) as CommunityCountRow[];const memberCount=Number(communityCountRows.find((row:CommunityCountRow)=>row.community_id===community.id)?.member_count??0);let isMember=false;let role:string|null=null;
  if(userId){const {data:membership}=await supabase.from("area_community_members").select("role").eq("community_id",community.id).eq("user_id",userId).maybeSingle();isMember=!!membership;role=membership?.role??null;}
  let blockedUserIds:string[]=[];if(userId){const {data:blocks}=await supabase.from("user_blocks").select("blocked_user_id").eq("user_id",userId);blockedUserIds=(blocks??[]).map(x=>x.blocked_user_id);}
  const {data:postRows}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("community_id",community.id).order("created_at",{ascending:false}).limit(40);
