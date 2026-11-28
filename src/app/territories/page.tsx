@@ -6,6 +6,7 @@ export const dynamic="force-dynamic";
 export default async function TerritoriesPage(){
  const supabase=await createClient();if(!supabase)redirect("/login");const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {data:territoryRows}=await supabase.from("agbero_territories").select("id,name,description,stamp_duty_ac,owner_id,owner:profiles!agbero_territories_owner_id_fkey(username,display_name)").eq("active",true).order("created_at",{ascending:true});
+ const {data:charterApplication}=await supabase.from("area_territory_charter_applications").select("id,proposed_name,status,created_at").eq("applicant_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
  const {data:membershipRow}=await supabase.from("agbero_memberships").select("id,territory_id,citizen_id,duty_due_ac,duty_paid_ac,entered_at,noncash_obligation,noncash_completed").eq("citizen_id",user.id).eq("status","inside").maybeSingle();
  const {data:ownedRows}=await supabase.from("agbero_territories").select("id,name,description,stamp_duty_ac,owner_id").eq("owner_id",user.id).eq("active",true);
  const ownerIds=(ownedRows??[]).map(t=>t.id);
@@ -19,6 +20,6 @@ export default async function TerritoriesPage(){
  return <main className="shell territory-shell"><header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><div className="account-top-links"><Link href="/">The street ↗</Link><Link href="/wallet">AC wallet</Link><Link href="/account">My account</Link></div></header>
  <section className="territory-masthead"><span className="eyebrow">AREA / TERRITORIES</span><h1>Every ground<br/>has its <em>Agbero.</em></h1><p>Stamp duty, territory obligations and the people who can set you free. One shared society; many corners of influence.</p></section>
  <div className="section-rule"><span>AGBERO TERRITORIES</span><span>ENTRY IS NOT AN EXIT</span></div>
- <TerritoriesBoard territories={territories} membership={membership} ownedTerritories={(ownedRows??[]).map(t=>({...t,owner:null}))} ownedMembers={ownedMembers}/>
+ <TerritoriesBoard territories={territories} membership={membership} charterApplication={charterApplication} ownedTerritories={(ownedRows??[]).map(t=>({...t,owner:null}))} ownedMembers={ownedMembers}/>
  <footer className="site-footer"><span>AREA / TERRITORIES</span><span>Owner-controlled release</span><Link href="/">Back to the street ↗</Link></footer></main>;
 }
