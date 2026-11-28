@@ -188,6 +188,18 @@ button{color:inherit}
 .account-side{background:var(--paper-deep);border:1px solid var(--line);padding:16px}
 .account-class{font:700 32px Georgia,serif;color:var(--accent);margin:13px 0}
 .account-side>p{font:italic 13px/1.55 Georgia,serif;color:#625d55}
+.class-progression-card,.class-perks-card{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.class-progression-card ol{list-style:none;padding:0;margin:9px 0 0;display:grid;gap:6px}
+.class-progression-card li{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.class-progression-card li>span{display:grid;place-items:center;width:19px;height:19px;border:1px solid var(--line);border-radius:50%;font:10px 'Courier New',monospace}
+.class-progression-card li.current-grade{color:var(--accent)}
+.class-progression-card li.current-grade>span{background:var(--accent);border-color:var(--accent);color:white}
+.class-progression-card li small{margin-left:auto;font:9px 'Courier New',monospace;letter-spacing:.06em}
+.class-perks-card{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.class-perks-card>.mini-label{grid-column:1/-1}
+.class-perks-card>div{display:flex;flex-direction:column;gap:3px}
+.class-perks-card strong{font:700 22px Georgia,serif;color:var(--accent)}
+.class-perks-card div span{font:10px 'Courier New',monospace;color:var(--muted)}
 .account-stat{border-top:1px solid var(--line);padding-top:12px;margin-top:16px;display:flex;flex-direction:column;gap:6px}
 .account-stat span{font:9px 'Courier New',monospace;color:var(--muted)}
 .account-stat strong{font-size:12px}
