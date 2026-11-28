@@ -581,3 +581,15 @@ button{color:inherit}
 @media(max-width:560px){.events-masthead{padding:32px 0 24px}.events-layout{padding-top:18px}.events-grid{grid-template-columns:1fr}}
 
 .repost-banner{display:flex;align-items:center;gap:6px;margin:0 0 9px 48px;color:var(--green);font:9px 'Courier New',monospace;letter-spacing:.3px}
+
+
+/* Automatic class-grade promotion */
+.promotion-progress-card{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.promotion-progress-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:9px 0}
+.promotion-progress-title strong{font:700 19px Georgia,serif;color:var(--accent)}
+.promotion-progress-title b{font:11px 'Courier New',monospace;color:var(--accent)}
+.promotion-progress-track{height:6px;background:var(--line);overflow:hidden;border-radius:8px}
+.promotion-progress-track span{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .2s ease}
+.promotion-progress-card>p{font:italic 12px/1.5 Georgia,serif;color:var(--muted);margin:9px 0}
+.promotion-progress-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.promotion-progress-stats span{font:9px 'Courier New',monospace;color:var(--muted)}
