@@ -3,6 +3,12 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProfileEditor from "@/components/profile-editor";
 
+const gradePaths:Record<string,string[]>={
+ slums:["Street Rookie","Survivor","Street Material","Landlord","Made Man"],
+ lapo:["Hustler","Plug","Chairman","Big Boy","Senior Man"],
+ nepo:["Baby","Big Man","Oga","Odogwu","Billionaire"]
+};
+
 type Notification = {
  id:string;
  notification_type:string;
@@ -27,6 +33,10 @@ export default async function Account(){
   supabase.from("citizen_penances").select("ends_at").eq("user_id",user.id).gt("ends_at",new Date().toISOString()).order("ends_at",{ascending:false}).limit(1).maybeSingle(),
   supabase.from("citizen_introductions").select("id,requester_id,introduced_id,target_class,status,created_at").or(`requester_id.eq.${user.id},introduced_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
+ const {data:entryTier}=profile?.area_entry_tier?await supabase.from("area_entry_tiers").select("grade_title,privileges").eq("tier_key",profile.area_entry_tier).maybeSingle():{data:null};
+ const gradePath=profile?.area_class?gradePaths[profile.area_class]??[]:[];
+ const currentGrade=profile?.area_grade??entryTier?.grade_title??"";
+ const perks=entryTier?.privileges as {daily_callout_limit?:number;daily_escalation_limit?:number}|null;
  const items=(notifications??[]) as Notification[];
  const actorIds=[...new Set(items.flatMap(n=>n.actor_id?[n.actor_id]:[]))];
  const {data:actors}=actorIds.length?await supabase.from("profiles").select("id,username").in("id",actorIds):{data:[] as {id:string;username:string}[]};
@@ -41,7 +51,7 @@ export default async function Account(){
   {penance&&<section className="penance-banner"><span className="mini-label">COMMUNITY PENANCE</span><strong>You are serving a one-day penance.</strong><p>Posting, replying and starting new Gbas Gbos callouts are paused until {new Date(penance.ends_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}. You can still read the street and take part in community votes.</p></section>}
   <div className="account-grid">
    <div className="account-main"><ProfileEditor userId={user.id} initialDisplayName={profile?.display_name||""} initialUsername={profile?.username||""} initialBio={profile?.bio||""}/></div>
-   <aside className="account-side"><span className="mini-label">YOUR PLACE IN AREA</span><div className="account-class">{isAdmin?"ADMIN":profile?.area_class?.toUpperCase()||"UNCLASSIFIED"}{profile?.area_grade&&<small>{profile.area_grade}</small>}</div><p>Your name, your relationships and what you do here will shape your place in the street.</p><Link className="text-action" href="/leaderboard">View street standing ↗</Link><div className="account-stat"><span>NOTIFICATIONS</span><strong>{unread} unread</strong></div></aside>
+   <aside className="account-side"><span className="mini-label">YOUR PLACE IN AREA</span><div className="account-class">{isAdmin?"ADMIN":profile?.area_class?.toUpperCase()||"UNCLASSIFIED"}{profile?.area_grade&&<small>{profile.area_grade}</small>}</div><p>Your name, your relationships and what you do here will shape your place in the street.</p>{gradePath.length>0&&<div className="class-progression-card"><span className="mini-label">YOUR CLASS LADDER</span><ol>{gradePath.map((grade,index)=><li className={grade===currentGrade?"current-grade":""} key={grade}><span>{index+1}</span><strong>{grade}</strong>{grade===currentGrade&&<small>CURRENT</small>}</li>)}</ol></div>}{perks&&<div className="class-perks-card"><span className="mini-label">ENTRY PRIVILEGES</span><div><strong>{perks.daily_callout_limit??10}</strong><span>callouts / day</span></div><div><strong>{perks.daily_escalation_limit??2}</strong><span>paid escalations / day</span></div></div>}<Link className="text-action" href="/leaderboard">View street standing ↗</Link><div className="account-stat"><span>NOTIFICATIONS</span><strong>{unread} unread</strong></div></aside>
   </div>
   <section className="panel account-panel notifications-panel">
    <div className="notifications-heading"><h2 className="heading">The postman</h2><span>{unread} unread</span></div>
