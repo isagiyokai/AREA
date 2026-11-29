@@ -28,17 +28,17 @@ export default function CommunityMembersPanel({ communityId, isOwner, isModerato
   const loadMembers = useCallback(async () => {
     setLoading(true);
     const client=createClient();
-    const [memberResult,banResult] = await Promise.all([
-      client.rpc("get_area_community_members",{p_community_id:communityId}),
-      client.rpc("get_area_community_bans",{p_community_id:communityId})
-    ]);
+    const memberResult=await client.rpc("get_area_community_members",{p_community_id:communityId});
+    const banResult=(isOwner||isModerator)
+      ?await client.rpc("get_area_community_bans",{p_community_id:communityId})
+      :{data:[],error:null};
     if(memberResult.error) setError(memberResult.error.message);
     else { setError(""); setMembers((memberResult.data??[]) as Member[]); }
     const banError=banResult.error;
     if(banError) setError(current=>current||banError.message);
     else setBans((banResult.data??[]) as Ban[]);
     setLoading(false);
-  },[communityId]);
+  },[communityId,isOwner,isModerator]);
   useEffect(()=>{ void loadMembers(); },[loadMembers]);
 
   async function act(member:Member,action:"promote"|"demote"|"remove"|"transfer") {
