@@ -785,3 +785,7 @@ button,a{touch-action:manipulation}
 :where(.wallet-transfer,.market-item-copy,.territory-board,.gbas-shell,.wolves-shell) :where(input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
 [role="alert"]{scroll-margin-top:90px}
 @media(max-width:620px){.inline-confirmation-actions{display:grid;grid-template-columns:1fr 1fr}.wallet-gift-available{align-items:flex-start;flex-direction:column;gap:5px}}
+
+.territory-entry-confirm,.territory-release-confirm{flex:1 1 100%;min-width:100%;margin-top:8px}
+.territory-card-foot{flex-wrap:wrap}
+.territory-member-actions .inline-confirmation{flex-basis:100%}
