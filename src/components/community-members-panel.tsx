@@ -102,7 +102,7 @@ export default function CommunityMembersPanel({ communityId, isOwner, isModerato
               <button type="button" style={{...actionStyle,color:"var(--accent)"}} disabled={!!busy} onClick={()=>void act(member,"remove")}>{busy===key+":remove"?"Working…":confirming===key+":remove"?"Confirm remove":"Remove"}</button>
               <button type="button" style={actionStyle} disabled={!!busy} onClick={()=>void act(member,"transfer")}>{busy===key+":transfer"?"Working…":confirming===key+":transfer"?"Confirm transfer":"Transfer ownership"}</button>
             </>}
-            {isModerator&&canBan&&<button type="button" style={{...actionStyle,color:"var(--accent)"}} disabled={!!busy} onClick={()=>{setBanTarget(banTarget===key?null:key);setBanReason("");setError("");}}>{banTarget===key?"Close":"Ban"}</button>}
+            {(isOwner||isModerator)&&canBan&&<button type="button" style={{...actionStyle,color:"var(--accent)"}} disabled={!!busy} onClick={()=>{setBanTarget(banTarget===key?null:key);setBanReason("");setError("");}}>{banTarget===key?"Close":"Ban"}</button>}
           </div>
         </div>
         {banTarget===key&&canBan&&<div style={{padding:"0 0 13px",display:"grid",gap:8}}>
