@@ -13,6 +13,7 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<{
  const rawTag=(params.tag??"").trim().toLowerCase().replace(/^#/,"");
  const tag=/^[a-z0-9_]{2,32}$/.test(rawTag)?rawTag:"";
  const query=(params.q??"").trim().slice(0,80);
+ const hasSearch=!!tag||!!query;
  const supabase=await createClient();
  let citizens:Citizen[]=[];let posts:SearchPost[]=[];let trends:Trend[]=[];
  if(supabase){
@@ -35,22 +36,33 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<{
    const [byHandle,byName,postRows]=await Promise.all([
     supabase.from("profiles").select("id,username,display_name,area_class,bio").ilike("username",pattern).limit(12),
     supabase.from("profiles").select("id,username,display_name,area_class,bio").ilike("display_name",pattern).limit(12),
-    supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").ilike("content",pattern).order("created_at",{ascending:false}).limit(30)
+    supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(id,username,display_name,area_class,bio)").ilike("content",pattern).is("community_id",null).order("created_at",{ascending:false}).limit(30)
    ]);
-   const map=new Map<string,Citizen>();for(const citizen of [...(byHandle.data??[]),...(byName.data??[])])map.set(citizen.id,citizen as Citizen);
-   citizens=[...map.values()].slice(0,16);posts=(postRows.data??[]) as SearchPost[];
+   const map=new Map<string,Citizen>();
+   for(const citizen of [...(byHandle.data??[]),...(byName.data??[])])map.set(citizen.id,citizen as Citizen);
+   citizens=[...map.values()].slice(0,16);
+   posts=(postRows.data??[]) as SearchPost[];
+  }else{
+   const {data:recentRows}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(id,username,display_name,area_class,bio)").is("community_id",null).order("created_at",{ascending:false}).limit(30);
+   posts=(recentRows??[]) as SearchPost[];
+   const seen=new Set<string>();
+   citizens=posts.flatMap(post=>{
+    const profile=profileOf(post.profiles);
+    if(!profile||seen.has(profile.id))return[];
+    seen.add(profile.id);
+    return[{...profile}];
+   }).slice(0,12);
   }
  }
- const hasSearch=!!tag||!!query;
  return <main className="shell explore-shell">
   <header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><nav className="nav"><Link href="/">The street</Link><Link href="/gbas-gbos">Gbas Gbos</Link><Link className="nav-current" href="/explore">Explore</Link></nav><div className="top-actions"><Link className="account-link" href="/account">My account</Link></div></header>
   <section className="explore-intro"><span className="eyebrow">AREA / LOOK AROUND</span><h1>Find your people.<br/><em>Find the gist.</em></h1><p>Search what people are saying, meet active citizens and find conversations worth joining.</p></section>
   <form className="explore-search" action="/explore" method="get"><label htmlFor="area-search">SEARCH THE STREET</label><div><input id="area-search" name="q" type="search" maxLength={80} defaultValue={query} placeholder="Try a name, a handle or a topic…"/><button className="btn primary" type="submit">Search ↗</button></div></form>
   {!!trends.length&&<section className="trending-strip"><div><span className="mini-label">MOVING THROUGH THE STREET</span><strong>Trending topics</strong></div><div className="trending-tags">{trends.map(item=><Link key={item.tag} href={"/explore?tag="+encodeURIComponent(item.tag)} className="trending-chip">#{item.tag}<small>{item.usage_count}</small></Link>)}</div></section>}
-  {!hasSearch?<div className="explore-empty"><strong>Every corner has a conversation.</strong><p>Search for a citizen or a topic, or follow a tag moving through the street.</p></div>:<div className="explore-results">
-   {!tag&&<section className="explore-section"><div className="explore-section-head"><div><span className="mini-label">CITIZENS</span><h2>People matching “{query}”</h2></div><span>{citizens.length} found</span></div>{!citizens.length?<p className="notice">No citizens matched that search.</p>:<div className="explore-citizens">{citizens.map(c=><Link href={"/u/"+encodeURIComponent(c.username)} className="explore-citizen" key={c.id}><span className="explore-avatar">{c.display_name.slice(0,1).toUpperCase()}</span><span><strong>{c.display_name}</strong><small>@{c.username}{c.area_class?" · "+c.area_class.toUpperCase():""}</small>{c.bio&&<em>{c.bio}</em>}</span><b>↗</b></Link>)}</div>}</section>}
+  <div className="explore-results">
+   {!tag&&<section className="explore-section"><div className="explore-section-head"><div><span className="mini-label">{hasSearch?"CITIZENS":"RECENT VOICES"}</span><h2>{hasSearch?"People matching “"+query+"”":"People active on the street"}</h2></div><span>{citizens.length} {hasSearch?"found":"voices"}</span></div>{!citizens.length?<p className="notice">{hasSearch?"No citizens matched that search.":"No recent citizen activity yet."}</p>:<div className="explore-citizens">{citizens.map(c=><Link href={"/u/"+encodeURIComponent(c.username)} className="explore-citizen" key={c.id}><span className="explore-avatar">{c.display_name.slice(0,1).toUpperCase()}</span><span><strong>{c.display_name}</strong><small>@{c.username}{c.area_class?" · "+c.area_class.toUpperCase():""}</small>{c.bio&&<em>{c.bio}</em>}</span><b>↗</b></Link>)}</div>}</section>}
    <section className="explore-section"><div className="explore-section-head"><div><span className="mini-label">{tag?"HASHTAG / STREET ARCHIVE":hasSearch?"PUBLIC POSTS":"HAPPENING NOW"}</span><h2>{tag?"The gist under #"+tag:hasSearch?"The gist matching “"+query+"”":"Recent conversations"}</h2></div><span>{posts.length} found</span></div>{!posts.length?<p className="notice">{tag?"No posts or replies have used this tag yet.":hasSearch?"No posts matched that search. Try another word or phrase.":"The street is quiet for now. Start a conversation from the home feed."}</p>:<div className="explore-posts">{posts.map(post=>{const author=profileOf(post.profiles);return <article className="explore-post" key={post.id}><div className="explore-post-meta"><Link href={author?.username?"/u/"+encodeURIComponent(author.username):"/explore"}>{author?.display_name||"AREA Citizen"}</Link><span>@{author?.username||"citizen"} · {new Date(post.created_at).toLocaleDateString("en-NG",{day:"numeric",month:"short"})}</span></div><p>{post.content}</p><Link className="text-action" href={"/p/"+post.id}>Open conversation ↗</Link></article>;})}</div>}</section>
-  </div>}
+  </div>
   <footer className="site-footer"><span>AREA © 2026</span><span>A Nigerian digital society.</span><Link href="/">Back to the street ↗</Link></footer>
  </main>;
 }
