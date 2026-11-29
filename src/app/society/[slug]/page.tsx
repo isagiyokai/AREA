@@ -5,6 +5,7 @@ import Feed from "@/components/feed";
 import CommunityMembershipButton from "@/components/community-membership-button";
 import CommunityMembersPanel from "@/components/community-members-panel";
 import CommunityOwnerPanel from "@/components/community-owner-panel";
+import CommunityModerationPanel from "@/components/community-moderation-panel";
 export const dynamic="force-dynamic";
 type Community={id:string;name:string;slug:string;description:string;rules:string;created_by:string;created_at:string;creator:{username:string;display_name:string}|{username:string;display_name:string}[]|null};
 type Post={id:string;content:string;created_at:string;author_id:string;quoted_post_id:string|null;profiles:{username:string;display_name:string;area_class:string|null}[];quoted_post?:{id:string;content:string;created_at:string;author_id:string;profiles:{username:string;display_name:string;area_class:string|null}[]}|null};
@@ -25,6 +26,7 @@ export default async function CommunityPage({params}:{params:Promise<{slug:strin
  return <main className="shell society-shell"><header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><nav className="nav"><Link href="/">The street</Link><Link href="/gbas-gbos">Gbas Gbos</Link><Link href="/explore">Explore</Link><Link href="/society">Society</Link><Link href="/society/chat">The Commons</Link><Link href="/events">Events</Link></nav><div className="top-actions"><Link className="account-link" href={userId?"/account":"/login"}>{userId?"My account":"Sign in"}</Link></div></header>
  <section className="society-community-masthead"><Link className="society-back" href="/society">← All communities</Link><span className="eyebrow">AREA / SOCIETY / {community.slug.toUpperCase()}</span><h1>{community.name}</h1><p>{community.description||"A place for citizens who share this interest."}</p><div className="society-community-meta"><span>{memberCount.toLocaleString("en-NG")} MEMBERS</span><span>Founded by {creator?.display_name||creator?.username||"AREA citizen"}</span><span>/{community.slug}</span></div><CommunityMembershipButton communityId={community.id} isMember={isMember} isOwner={role==="owner"} signedIn={!!userId}/></section>
  {role==="owner"&&<CommunityOwnerPanel communityId={community.id} initialName={community.name} initialDescription={community.description} initialRules={community.rules||""}/>}
+ {(role==="owner"||role==="moderator")&&<CommunityModerationPanel communityId={community.id}/>}
  {isMember&&<CommunityMembersPanel communityId={community.id} isOwner={role==="owner"}/>}
  {community.rules&&<section style={{margin:"18px 0",padding:"15px 17px",borderLeft:"2px solid var(--accent)",background:"var(--paper)"}}><span className="mini-label">COMMUNITY CHARTER</span><h2 style={{font:"700 19px Georgia,serif",margin:"7px 0 9px"}}>The rules of this corner</h2><p style={{whiteSpace:"pre-wrap",font:"12px/1.7 Arial,sans-serif",color:"var(--muted)",margin:0}}>{community.rules}</p></section>}
  <div className="section-rule"><span>COMMUNITY CONVERSATION</span><span>{isMember?"MEMBER ACCESS":"PUBLIC PREVIEW"}</span></div>
