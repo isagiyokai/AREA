@@ -29,7 +29,7 @@ export default async function Account(){
  const [{data:profile},{data:notifications},{data:isAdmin},{data:penance},{data:starterIntro},{data:promotion}]=await Promise.all([
   supabase.from("profiles").select("username,display_name,bio,area_class,area_grade,area_entry_tier,created_at").eq("id",user.id).single(),
   supabase.from("notifications").select("id,notification_type,message,actor_id,post_id,community_case_id,introduction_id,created_at,read_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30),
-  supabase.rpc("is_area_admin_profile",{p_user_id:user.id}),
+  supabase.rpc("is_area_admin"),
   supabase.from("citizen_penances").select("ends_at").eq("user_id",user.id).gt("ends_at",new Date().toISOString()).order("ends_at",{ascending:false}).limit(1).maybeSingle(),
   supabase.from("citizen_introductions").select("id,requester_id,introduced_id,target_class,status,created_at").or(`requester_id.eq.${user.id},introduced_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(1).maybeSingle(),
   supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,reputation_score,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle()
