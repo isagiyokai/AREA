@@ -116,10 +116,10 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <div className="area-mobile-more-head">
-            <span className="mini-label">{moreExpanded ? "CHOOSE YOUR NEXT STOP" : "MORE OF AREA"}</span>
-            <button type="button" onClick={() => setMoreExpanded(value => !value)} aria-expanded={moreExpanded}>{moreExpanded ? "Collapse ↑" : "Fan out ↓"}</button>
-          </div>
+          {moreExpanded && <div className="area-mobile-more-head">
+            <span className="mini-label">CHOOSE YOUR NEXT STOP</span>
+            <button type="button" onClick={() => setMoreExpanded(false)} aria-expanded="true">Collapse ↑</button>
+          </div>}
           <div className="area-mobile-more-options">
             {mobileOptions.map(item => (
               <Link key={item.href} href={item.href} className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }} aria-current={active(pathname, item.href) ? "page" : undefined}>
@@ -131,7 +131,6 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
             {!signedIn && <Link href="/login" className="area-mobile-more-option" onClick={() => setMoreOpen(false)}>Sign in</Link>}
             {signedIn && <form action="/auth/signout" method="post"><button type="submit" className="area-mobile-signout">Sign out</button></form>}
           </div>
-          {!moreExpanded && <p className="area-mobile-more-hint">Swipe up to spread the options out. Swipe down to bring them back.</p>}
         </nav>
       )}
     </>
