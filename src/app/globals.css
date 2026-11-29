@@ -879,3 +879,15 @@ button,a{touch-action:manipulation}
 }
 @keyframes area-bubble-arrive{from{opacity:0;transform:translateY(9px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.area-mobile-more-option.is-bubble{animation:none}}
+
+
+/* Relationship context on public citizen profiles */
+.citizen-connection-context{max-width:900px;margin:16px 0;padding:15px 17px;background:#f2efe8;border:1px solid var(--line)}
+.citizen-connection-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.citizen-connection-head>strong{font:700 9px 'Courier New',monospace;letter-spacing:.8px;color:var(--green)}
+.citizen-connection-signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0}
+.citizen-connection-signals>div{display:grid;gap:5px;padding:10px;border-left:2px solid var(--line);background:#f8f6f0}
+.citizen-connection-signals b{font:700 22px Georgia,serif;color:var(--ink)}
+.citizen-connection-signals span{font:9px 'Courier New',monospace;color:var(--muted);letter-spacing:.4px}
+.citizen-connection-context>p{margin:0;color:var(--muted);font:10px/1.5 'Courier New',monospace}
+@media(max-width:520px){.citizen-connection-signals{gap:5px}.citizen-connection-signals>div{padding:8px 6px}.citizen-connection-signals b{font-size:19px}.citizen-connection-signals span{font-size:8px}}
