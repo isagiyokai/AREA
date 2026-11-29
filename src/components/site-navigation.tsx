@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 
 const primary = [
   { href: "/", label: "The street" },
@@ -12,16 +12,17 @@ const primary = [
   { href: "/wolves", label: "Wolves" },
 ];
 const more = [
-  { href: "/society/chat", label: "The Commons" },
-  { href: "/territories", label: "Territories" },
-  { href: "/events", label: "Events" },
-  { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/wallet", label: "AC wallet" },
-  { href: "/market", label: "AREA Market" },
-  { href: "/messages", label: "Messages" },
-  { href: "/bookmarks", label: "Saved posts" },
-  { href: "/account", label: "Account & notifications" },
+  { href: "/society/chat", label: "The Commons", mark: "CM" },
+  { href: "/territories", label: "Territories", mark: "TR" },
+  { href: "/events", label: "Events", mark: "EV" },
+  { href: "/leaderboard", label: "Leaderboard", mark: "LB" },
+  { href: "/wallet", label: "AC wallet", mark: "AC" },
+  { href: "/market", label: "AREA Market", mark: "MK" },
+  { href: "/messages", label: "Messages", mark: "DM" },
+  { href: "/bookmarks", label: "Saved posts", mark: "SV" },
+  { href: "/account", label: "Account & notifications", mark: "ME" },
 ];
+const mobileOptions = [...primary.slice(4).map(item => ({ ...item, mark: "WL" })), ...more];
 
 function active(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
@@ -30,19 +31,47 @@ function active(pathname: string, href: string) {
 export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: boolean; unreadCount: number }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [moreExpanded, setMoreExpanded] = useState(false);
+  const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
     setMoreOpen(false);
+    setMoreExpanded(false);
   }, [pathname]);
 
   useEffect(() => {
     if (!moreOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMoreOpen(false);
+      if (event.key === "Escape") {
+        if (moreExpanded) setMoreExpanded(false);
+        else setMoreOpen(false);
+      }
+      if (event.key === "ArrowUp" && event.target instanceof HTMLElement && event.target.closest("#area-mobile-more")) {
+        event.preventDefault();
+        setMoreExpanded(true);
+      }
+      if (event.key === "ArrowDown" && event.target instanceof HTMLElement && event.target.closest("#area-mobile-more")) {
+        event.preventDefault();
+        setMoreExpanded(false);
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [moreOpen]);
+  }, [moreOpen, moreExpanded]);
+
+  function handleTouchStart(event: TouchEvent<HTMLElement>) {
+    touchStartY.current = event.touches[0]?.clientY ?? null;
+  }
+  function handleTouchEnd(event: TouchEvent<HTMLElement>) {
+    const start = touchStartY.current;
+    const end = event.changedTouches[0]?.clientY;
+    touchStartY.current = null;
+    if (start === null || end === undefined) return;
+    const distance = end - start;
+    if (distance < -32) setMoreExpanded(true);
+    if (distance > 32) setMoreExpanded(false);
+  }
+
   if (pathname.startsWith("/login") || pathname.startsWith("/signup") || pathname.startsWith("/entry")) return null;
 
   return (
@@ -56,7 +85,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
               <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
             ))}
             <details className="area-more-menu" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.open = false; }}>
-              <summary aria-label="More sections" aria-haspopup="true" aria-expanded={undefined}>More <span aria-hidden="true">⌄</span></summary>
+              <summary aria-label="More sections" aria-haspopup="true">More <span aria-hidden="true">⌄</span></summary>
               <div className="area-more-list">
                 {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}{item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</Link>)}
               </div>
@@ -77,14 +106,32 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
         {primary.slice(0, 4).map(item => (
           <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
         ))}
-        <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => setMoreOpen(value => !value)}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span></button>
+        <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => { setMoreOpen(value => !value); setMoreExpanded(false); }}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span></button>
       </nav>
       {moreOpen && (
-        <nav id="area-mobile-more" className="area-mobile-more" aria-label="More AREA sections">
-          {primary.slice(4).map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
-          {more.map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}{item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</Link>)}
-          {!signedIn && <Link href="/login" onClick={() => setMoreOpen(false)}>Sign in</Link>}
-          {signedIn && <form action="/auth/signout" method="post"><button type="submit" className="area-mobile-signout">Sign out</button></form>}
+        <nav
+          id="area-mobile-more"
+          className={moreExpanded ? "area-mobile-more is-expanded" : "area-mobile-more"}
+          aria-label="More AREA sections"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div className="area-mobile-more-head">
+            <span className="mini-label">{moreExpanded ? "CHOOSE YOUR NEXT STOP" : "MORE OF AREA"}</span>
+            <button type="button" onClick={() => setMoreExpanded(value => !value)} aria-expanded={moreExpanded}>{moreExpanded ? "Collapse ↑" : "Fan out ↓"}</button>
+          </div>
+          <div className="area-mobile-more-options">
+            {mobileOptions.map(item => (
+              <Link key={item.href} href={item.href} className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }} aria-current={active(pathname, item.href) ? "page" : undefined}>
+                {moreExpanded && <span className="area-mobile-app-mark" aria-hidden="true">{item.mark}</span>}
+                <span className="area-mobile-option-label">{item.label}</span>
+                {item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}
+              </Link>
+            ))}
+            {!signedIn && <Link href="/login" className="area-mobile-more-option" onClick={() => setMoreOpen(false)}>Sign in</Link>}
+            {signedIn && <form action="/auth/signout" method="post"><button type="submit" className="area-mobile-signout">Sign out</button></form>}
+          </div>
+          {!moreExpanded && <p className="area-mobile-more-hint">Swipe up to spread the options out. Swipe down to bring them back.</p>}
         </nav>
       )}
     </>
