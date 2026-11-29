@@ -19,12 +19,12 @@ const more = [
   { href: "/wallet", label: "AC wallet" },
   { href: "/market", label: "AREA Market" },
   { href: "/messages", label: "Messages" },
-  { href: "/notifications", label: "Notifications" },
   { href: "/bookmarks", label: "Saved posts" },
+  { href: "/account", label: "Account & notifications" },
 ];
 
 function active(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/") || (href === "/account" && pathname.startsWith("/account#"));
 }
 
 export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
@@ -67,8 +67,9 @@ export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
       </nav>
       {moreOpen && (
         <nav id="area-mobile-more" className="area-mobile-more" aria-label="More AREA sections">
+          {primary.slice(4).map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
           {more.map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
-          {signedIn ? <Link href="/account" onClick={() => setMoreOpen(false)}>My account</Link> : <Link href="/login" onClick={() => setMoreOpen(false)}>Sign in</Link>}
+          {!signedIn && <Link href="/login" onClick={() => setMoreOpen(false)}>Sign in</Link>}
         </nav>
       )}
     </>
