@@ -11,10 +11,13 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const supabase = await createClient();
   const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
+  const { count: unreadNotifications } = supabase && user
+    ? await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null)
+    : { count: 0 };
   return (
     <html lang="en">
       <body>
-        <SiteNavigation signedIn={!!user} />
+        <SiteNavigation signedIn={!!user} unreadCount={unreadNotifications ?? 0} />
         <div id="main-content" tabIndex={-1}>{children}</div>
       </body>
     </html>

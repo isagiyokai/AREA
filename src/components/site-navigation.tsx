@@ -27,7 +27,7 @@ function active(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 
-export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
+export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: boolean; unreadCount: number }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -58,7 +58,7 @@ export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
             <details className="area-more-menu" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.open = false; }}>
               <summary aria-label="More sections" aria-haspopup="true" aria-expanded={undefined}>More <span aria-hidden="true">⌄</span></summary>
               <div className="area-more-list">
-                {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
+                {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}{item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</Link>)}
               </div>
             </details>
           </nav>
@@ -66,7 +66,7 @@ export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
             {signedIn ? (
               <>
                 <Link href="/messages" className={active(pathname, "/messages") ? "is-active" : undefined}>Messages</Link>
-                <Link href="/account" className={active(pathname, "/account") ? "is-active" : undefined}>My account</Link>
+                <Link href="/account" className={`area-account-nav ${active(pathname, "/account") ? "is-active" : ""}`}>My account{unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</Link>
                 <form action="/auth/signout" method="post"><button type="submit" className="area-signout">Sign out</button></form>
               </>
             ) : <Link href="/login" className="area-signin">Sign in</Link>}
@@ -82,7 +82,7 @@ export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
       {moreOpen && (
         <nav id="area-mobile-more" className="area-mobile-more" aria-label="More AREA sections">
           {primary.slice(4).map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
-          {more.map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
+          {more.map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}{item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</Link>)}
           {!signedIn && <Link href="/login" onClick={() => setMoreOpen(false)}>Sign in</Link>}
           {signedIn && <form action="/auth/signout" method="post"><button type="submit" className="area-mobile-signout">Sign out</button></form>}
         </nav>

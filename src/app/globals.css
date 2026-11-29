@@ -832,3 +832,12 @@ button,a{touch-action:manipulation}
 .area-mobile-nav>button.is-active{color:var(--accent);box-shadow:inset 0 2px var(--accent)}
 .area-more-menu>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:520px){.recovery-page{min-height:calc(100vh - 150px);padding-top:45px}.recovery-links{align-items:stretch;flex-direction:column;width:100%;gap:4px}.recovery-links>a{min-height:42px}.recovery-primary{width:100%}}
+
+
+/* Persistent unread notification signal in shared navigation */
+.area-account-nav{display:inline-flex;align-items:center;gap:6px}
+.area-nav-notice{display:inline-flex;min-width:17px;height:17px;align-items:center;justify-content:center;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font:700 9px/1 Arial,sans-serif;letter-spacing:0}
+.area-more-list .area-nav-notice,.area-mobile-more .area-nav-notice{margin-left:auto}
+.notifications-heading-actions{display:flex;align-items:center;gap:14px}
+.notifications-heading-actions form{margin:0}
+@media(max-width:680px){.area-header-actions .area-account-nav{gap:5px}.area-nav-notice{min-width:16px;height:16px}}
