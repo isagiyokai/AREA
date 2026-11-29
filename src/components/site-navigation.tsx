@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const primary = [
   { href: "/", label: "The street" },
@@ -30,6 +30,19 @@ function active(pathname: string, href: string) {
 export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMoreOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [moreOpen]);
   if (pathname.startsWith("/login") || pathname.startsWith("/signup") || pathname.startsWith("/entry")) return null;
 
   return (
@@ -42,8 +55,8 @@ export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
             {primary.map(item => (
               <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
             ))}
-            <details className="area-more-menu">
-              <summary aria-label="More sections">More <span aria-hidden="true">⌄</span></summary>
+            <details className="area-more-menu" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.open = false; }}>
+              <summary aria-label="More sections" aria-haspopup="true" aria-expanded={undefined}>More <span aria-hidden="true">⌄</span></summary>
               <div className="area-more-list">
                 {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
               </div>
@@ -64,7 +77,7 @@ export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
         {primary.slice(0, 4).map(item => (
           <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
         ))}
-        <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" onClick={() => setMoreOpen(value => !value)}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span></button>
+        <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => setMoreOpen(value => !value)}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span></button>
       </nav>
       {moreOpen && (
         <nav id="area-mobile-more" className="area-mobile-more" aria-label="More AREA sections">
