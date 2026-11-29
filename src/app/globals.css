@@ -768,3 +768,20 @@ button,a{touch-action:manipulation}
 .area-signout:hover,.area-mobile-signout:hover{color:var(--accent)}
 .area-mobile-more form{grid-column:1/-1}
 .area-mobile-signout{width:100%;text-align:left;padding:10px 11px}
+
+
+/* Transaction and decision feedback: restrained, readable, reversible before commit */
+.inline-confirmation{width:100%;margin-top:12px;padding:13px;background:var(--paper-deep);border:1px solid var(--ink);text-align:left}
+.inline-confirmation>strong{display:block;font:700 14px Georgia,serif;color:var(--ink)}
+.inline-confirmation p{margin:7px 0 11px;color:#514c44;font-size:11px;line-height:1.65}
+.inline-confirmation-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.wallet-gift-review{margin-top:14px}
+.wallet-gift-available{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 10px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wallet-gift-available span{font:9px 'Courier New',monospace;letter-spacing:.8px;color:var(--muted)}
+.wallet-gift-available strong{font:700 13px 'Courier New',monospace}
+.wallet-gift-review>.btn{width:100%}
+.market-purchase-confirm{max-width:100%;margin-top:8px}
+:where(.inline-confirmation,.wallet-gift-review) button{min-height:42px}
+:where(.wallet-transfer,.market-item-copy,.territory-board,.gbas-shell,.wolves-shell) :where(input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+[role="alert"]{scroll-margin-top:90px}
+@media(max-width:620px){.inline-confirmation-actions{display:grid;grid-template-columns:1fr 1fr}.wallet-gift-available{align-items:flex-start;flex-direction:column;gap:5px}}
