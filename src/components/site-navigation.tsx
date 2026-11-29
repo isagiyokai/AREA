@@ -24,7 +24,7 @@ const more = [
 ];
 
 function active(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/") || (href === "/account" && pathname.startsWith("/account#"));
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 
 export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
@@ -54,6 +54,7 @@ export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
               <>
                 <Link href="/messages" className={active(pathname, "/messages") ? "is-active" : undefined}>Messages</Link>
                 <Link href="/account" className={active(pathname, "/account") ? "is-active" : undefined}>My account</Link>
+                <form action="/auth/signout" method="post"><button type="submit" className="area-signout">Sign out</button></form>
               </>
             ) : <Link href="/login" className="area-signin">Sign in</Link>}
           </div>
@@ -70,6 +71,7 @@ export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
           {primary.slice(4).map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
           {more.map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
           {!signedIn && <Link href="/login" onClick={() => setMoreOpen(false)}>Sign in</Link>}
+          {signedIn && <form action="/auth/signout" method="post"><button type="submit" className="area-mobile-signout">Sign out</button></form>}
         </nav>
       )}
     </>

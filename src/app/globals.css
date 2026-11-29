@@ -762,3 +762,9 @@ button,a{touch-action:manipulation}
  .shell{padding-left:15px;padding-right:15px}
 }
 @media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
+
+.area-header-actions form{margin:0}
+.area-signout,.area-mobile-signout{border:0;background:transparent;color:#625d55;padding:8px 0;min-height:44px;font-size:11px;font-weight:700;cursor:pointer}
+.area-signout:hover,.area-mobile-signout:hover{color:var(--accent)}
+.area-mobile-more form{grid-column:1/-1}
+.area-mobile-signout{width:100%;text-align:left;padding:10px 11px}
