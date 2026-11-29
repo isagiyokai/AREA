@@ -138,12 +138,9 @@ begin
   if v_membership.id is null then raise exception 'Only the territory owner can release this citizen.'; end if;
   if v_membership.recharge_paid_ac<v_membership.recharge_due_ac
      and v_membership.recharge_obligation is not null and v_membership.recharge_obligation_completed then
-    insert into public.citizen_achievements(user_id,achievement_key,title,description,category,earned_at)
-    select v_membership.citizen_id,'debtless-survivor','Debtless Survivor',
-      'You completed your non-cash Agbero recharge obligation and were released without paying the recharge.',
-      'AGBERO',now()
-    where not exists(select 1 from public.citizen_achievements
-      where user_id=v_membership.citizen_id and achievement_key='debtless-survivor');
+    insert into public.debtless_survivor_awards(citizen_id,earned_at)
+    values(v_membership.citizen_id,now())
+    on conflict(citizen_id) do nothing;
   end if;
   update public.agbero_memberships set status='released',released_at=now() where id=p_membership_id;
 end;

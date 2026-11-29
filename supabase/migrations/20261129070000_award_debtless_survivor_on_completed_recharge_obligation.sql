@@ -1,0 +1,24 @@
+-- Correct the Debtless Survivor award path: citizen_achievements is a view.
+-- The durable award record belongs in debtless_survivor_awards.
+create or replace function public.owner_release_agbero_citizen(p_membership_id uuid)
+returns void language plpgsql security definer set search_path to ''
+as $function$
+declare v_membership public.agbero_memberships;
+begin
+  select m.* into v_membership from public.agbero_memberships m
+  join public.agbero_territories t on t.id=m.territory_id
+  where m.id=p_membership_id and m.status='inside' and t.owner_id=auth.uid()
+  for update of m;
+  if v_membership.id is null then raise exception 'Only the territory owner can release this citizen.'; end if;
+  if v_membership.recharge_paid_ac<v_membership.recharge_due_ac
+     and (v_membership.recharge_obligation is null or not v_membership.recharge_obligation_completed) then
+    raise exception 'Set and complete the non-cash recharge obligation, or have the citizen settle the recharge, before release.';
+  end if;
+  if v_membership.recharge_paid_ac<v_membership.recharge_due_ac then
+    insert into public.debtless_survivor_awards(citizen_id,earned_at)
+    values(v_membership.citizen_id,now())
+    on conflict(citizen_id) do nothing;
+  end if;
+  update public.agbero_memberships set status='released',released_at=now() where id=p_membership_id;
+end;
+$function$;
