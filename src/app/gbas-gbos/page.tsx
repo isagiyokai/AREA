@@ -3,10 +3,11 @@ import GbasGbosBoard from "@/components/gbas-gbos-board";
 export const dynamic="force-dynamic";
 export default async function GbasGbosPage(){
  const supabase=await createClient();
- let signedIn=false;let blockedUserIds:string[]=[];let initialPosts:Parameters<typeof GbasGbosBoard>[0]["initialPosts"]=[];let initialChallenges:Parameters<typeof GbasGbosBoard>[0]["initialChallenges"]=[];
+ let signedIn=false;let blockedUserIds:string[]=[];let areaClass:string|null=null;let economySettings:Record<string,number>={};let initialPosts:Parameters<typeof GbasGbosBoard>[0]["initialPosts"]=[];let initialChallenges:Parameters<typeof GbasGbosBoard>[0]["initialChallenges"]=[];
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();signedIn=!!user;
-  if(user){const {data:blocks}=await supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id);blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);}
+  if(user){const [{data:blocks},{data:profile}]=await Promise.all([supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id),supabase.from("profiles").select("area_class").eq("id",user.id).maybeSingle()]);blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);areaClass=profile?.area_class??null;}
+  const {data:settings}=await supabase.from("area_economy_settings").select("setting_key,setting_value").in("setting_key",["gbas_gbos_level_2_cost_ac","gbas_gbos_level_3_cost_ac"]);for(const row of settings??[])economySettings[row.setting_key]=Number(row.setting_value);
   const blockedSet=new Set(blockedUserIds);
   const [{data:posts},{data:challenges}]=await Promise.all([
    supabase.from("posts").select("id,content,created_at,author_id,profiles(username,display_name,area_class)").order("created_at",{ascending:false}).limit(30),
@@ -20,5 +21,5 @@ export default async function GbasGbosPage(){
   initialPosts=visiblePosts.map(p=>({...p,replyCount:counts.get(p.id)??0})) as typeof initialPosts;
   initialChallenges=visibleChallenges as typeof initialChallenges;
  }
- return <GbasGbosBoard initialPosts={initialPosts} initialChallenges={initialChallenges} signedIn={signedIn}/>;
+ return <GbasGbosBoard initialPosts={initialPosts} initialChallenges={initialChallenges} signedIn={signedIn} areaClass={areaClass} economySettings={economySettings}/>;
 }
