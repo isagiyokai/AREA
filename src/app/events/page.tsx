@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventsBoard from "@/components/events-board";
 export const dynamic="force-dynamic";
-type EventRow={id:string;title:string;description:string;event_type:string;starts_at:string;ends_at:string|null;location_label:string;community_id:string|null;created_by:string;creator:{username:string;display_name:string}|{username:string;display_name:string}[]|null;community:{name:string;slug:string}|{name:string;slug:string}[]|null};
+type EventRow={id:string;title:string;description:string;event_type:string;starts_at:string;ends_at:string|null;location_label:string;community_id:string|null;created_by:string;cancelled_at:string|null;creator:{username:string;display_name:string}|{username:string;display_name:string}[]|null;community:{name:string;slug:string}|{name:string;slug:string}[]|null};
 export default async function EventsPage(){
  const supabase=await createClient();let currentUserId:string|null=null;
  if(supabase){const {data:{user}}=await supabase.auth.getUser();currentUserId=user?.id??null;}
