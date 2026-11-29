@@ -789,3 +789,13 @@ button,a{touch-action:manipulation}
 .territory-entry-confirm,.territory-release-confirm{flex:1 1 100%;min-width:100%;margin-top:8px}
 .territory-card-foot{flex-wrap:wrap}
 .territory-member-actions .inline-confirmation{flex-basis:100%}
+
+/* Gbas Gbos price and daily-limit guide */
+.gbas-cost-line{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 0;margin:0;border-bottom:1px solid var(--line);font:11px/1.5 "Courier New",monospace;color:var(--muted)}
+.gbas-cost-line strong{color:var(--ink);font-weight:700;white-space:nowrap}
+.gbas-limit-table{margin:12px 0;border:1px solid var(--line);font:10px/1.4 "Courier New",monospace}
+.gbas-limit-table>div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+.gbas-limit-table>div:last-child{border-bottom:0}
+.gbas-limit-table>div:first-child{background:var(--paper-deep);color:var(--ink)}
+.gbas-limit-table span{text-align:right}
+@media(max-width:520px){.gbas-limit-table{font-size:9px}.gbas-limit-table>div{gap:3px;padding:7px 5px}}
