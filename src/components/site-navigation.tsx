@@ -1,0 +1,76 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+const primary = [
+  { href: "/", label: "The street" },
+  { href: "/explore", label: "Explore" },
+  { href: "/society", label: "Society" },
+  { href: "/gbas-gbos", label: "Gbas Gbos" },
+  { href: "/wolves", label: "Wolves" },
+];
+const more = [
+  { href: "/society/chat", label: "The Commons" },
+  { href: "/territories", label: "Territories" },
+  { href: "/events", label: "Events" },
+  { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/wallet", label: "AC wallet" },
+  { href: "/market", label: "AREA Market" },
+  { href: "/messages", label: "Messages" },
+  { href: "/notifications", label: "Notifications" },
+  { href: "/bookmarks", label: "Saved posts" },
+];
+
+function active(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+}
+
+export default function SiteNavigation({ signedIn }: { signedIn: boolean }) {
+  const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+  if (pathname.startsWith("/login") || pathname.startsWith("/signup") || pathname.startsWith("/entry")) return null;
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header className="area-global-header">
+        <div className="area-global-inner">
+          <Link href="/" className="area-global-brand" aria-label="AREA home">AREA<span>.</span></Link>
+          <nav className="area-primary-nav" aria-label="Main navigation">
+            {primary.map(item => (
+              <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
+            ))}
+            <details className="area-more-menu">
+              <summary aria-label="More sections">More <span aria-hidden="true">⌄</span></summary>
+              <div className="area-more-list">
+                {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
+              </div>
+            </details>
+          </nav>
+          <div className="area-header-actions">
+            {signedIn ? (
+              <>
+                <Link href="/messages" className={active(pathname, "/messages") ? "is-active" : undefined}>Messages</Link>
+                <Link href="/account" className={active(pathname, "/account") ? "is-active" : undefined}>My account</Link>
+              </>
+            ) : <Link href="/login" className="area-signin">Sign in</Link>}
+          </div>
+        </div>
+      </header>
+      <nav className="area-mobile-nav" aria-label="Mobile navigation">
+        {primary.slice(0, 4).map(item => (
+          <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
+        ))}
+        <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" onClick={() => setMoreOpen(value => !value)}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span></button>
+      </nav>
+      {moreOpen && (
+        <nav id="area-mobile-more" className="area-mobile-more" aria-label="More AREA sections">
+          {more.map(item => <Link key={item.href} href={item.href} onClick={() => setMoreOpen(false)} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}</Link>)}
+          {signedIn ? <Link href="/account" onClick={() => setMoreOpen(false)}>My account</Link> : <Link href="/login" onClick={() => setMoreOpen(false)}>Sign in</Link>}
+        </nav>
+      )}
+    </>
+  );
+}
