@@ -887,3 +887,14 @@ button,a{touch-action:manipulation}
 .citizen-connection-signals span{font:9px 'Courier New',monospace;color:var(--muted);letter-spacing:.4px}
 .citizen-connection-context>p{margin:0;color:var(--muted);font:10px/1.5 'Courier New',monospace}
 @media(max-width:520px){.citizen-connection-signals{gap:5px}.citizen-connection-signals>div{padding:8px 6px}.citizen-connection-signals b{font-size:19px}.citizen-connection-signals span{font-size:8px}}
+
+
+/* The collapsed More menu uses distinct, spaced destinations; fan-out keeps its app-tile layout. */
+@media(max-width:680px){
+ .area-mobile-more:not(.is-expanded){display:block;max-height:min(48vh,390px);overflow-y:auto;padding:10px;overscroll-behavior:contain}
+ .area-mobile-more:not(.is-expanded) .area-mobile-more-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .area-mobile-more:not(.is-expanded) .area-mobile-more-option{min-width:0;min-height:48px;display:flex;align-items:center;gap:7px;padding:10px;border:1px solid var(--line);background:var(--paper-deep);font-size:11px;line-height:1.3}
+ .area-mobile-more:not(.is-expanded) .area-mobile-more-option[aria-current="page"]{border-color:var(--accent);box-shadow:inset 2px 0 var(--accent);color:var(--accent)}
+ .area-mobile-more:not(.is-expanded) .area-mobile-more-options form{grid-column:1/-1}
+ .area-mobile-more:not(.is-expanded) .area-mobile-signout{min-height:44px;padding:10px;border:1px solid var(--line);background:var(--paper-deep);text-align:center}
+}
