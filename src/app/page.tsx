@@ -21,7 +21,7 @@ export default async function Home() {
   signedIn=!!user;
   currentUserId=user?.id??null;
   if(user){
-   const {data:isAreaAdmin}=await supabase.rpc("is_area_admin_profile",{p_user_id:user.id});
+   const {data:isAreaAdmin}=await supabase.rpc("is_area_admin");
    if(!isAreaAdmin){
     const {data:entryProfile}=await supabase.from("profiles").select("area_entry_tier").eq("id",user.id).maybeSingle();
     if(!entryProfile?.area_entry_tier)redirect("/entry");
