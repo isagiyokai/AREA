@@ -25,13 +25,16 @@ export default function CommunityMembersPanel({ communityId, isOwner }: { commun
     setLoading(false);
   },[communityId]);
   useEffect(()=>{ void loadMembers(); },[loadMembers]);
-  async function act(member:Member,action:"promote"|"demote"|"remove") {
+  async function act(member:Member,action:"promote"|"demote"|"remove"|"transfer") {
     const key=member.user_id+":"+action;
     if(confirming!==key){setConfirming(key);return;}
     setBusy(key);setError("");setNotice("");setConfirming(null);
-    const {error:actionError}=await createClient().rpc("manage_area_community_member",{p_community_id:communityId,p_target_user_id:member.user_id,p_action:action});
+    const result=action==="transfer"
+      ?await createClient().rpc("transfer_area_community_ownership",{p_community_id:communityId,p_target_user_id:member.user_id})
+      :await createClient().rpc("manage_area_community_member",{p_community_id:communityId,p_target_user_id:member.user_id,p_action:action});
+    const actionError=result.error;
     if(actionError) setError(actionError.message);
-    else {setNotice(action==="remove"?"Member removed.":action==="promote"?"Moderator appointed.":"Moderator role removed.");await loadMembers();router.refresh();}
+    else {setNotice(action==="remove"?"Member removed.":action==="promote"?"Moderator appointed.":action==="demote"?"Moderator role removed.":"Ownership transferred.");await loadMembers();router.refresh();}
     setBusy(null);
   }
   return <section style={panelStyle} aria-label="Community members">
@@ -53,7 +56,7 @@ export default function CommunityMembersPanel({ communityId, isOwner }: { commun
           <span style={{border:"1px solid var(--line)",padding:"5px 7px",color:member.role==="owner"?"var(--accent)":"var(--muted)",font:"9px 'Courier New',monospace",textTransform:"uppercase"}}>{member.role}</span>
           {isOwner&&member.role!=="owner"&&<>
             {member.role==="member"?<button type="button" style={actionStyle} disabled={!!busy} onClick={()=>void act(member,"promote")}>{busy===key+":promote"?"Working…":confirming===key+":promote"?"Confirm appoint":"Make moderator"}</button>:<button type="button" style={actionStyle} disabled={!!busy} onClick={()=>void act(member,"demote")}>{busy===key+":demote"?"Working…":confirming===key+":demote"?"Confirm demote":"Remove moderator"}</button>}
-            <button type="button" style={{...actionStyle,color:"var(--accent)"}} disabled={!!busy} onClick={()=>void act(member,"remove")}>{busy===key+":remove"?"Working…":confirming===key+":remove"?"Confirm remove":"Remove"}</button>
+            <button type="button" style={{...actionStyle,color:"var(--accent)"}} disabled={!!busy} onClick={()=>void act(member,"remove")}>{busy===key+":remove"?"Working…":confirming===key+":remove"?"Confirm remove":"Remove"}</button><button type="button" style={{...actionStyle,color:"var(--accent)"}} disabled={!!busy} onClick={()=>void act(member,"transfer")}>{busy===key+":transfer"?"Working…":confirming===key+":transfer"?"Confirm transfer":"Transfer ownership"}</button>
           </>}
         </div>
       </div>;
