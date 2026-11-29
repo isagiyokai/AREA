@@ -6,6 +6,7 @@ export const dynamic="force-dynamic";
 type Citizen={id:string;username:string;display_name:string;area_class:string|null;bio:string|null};
 type SearchPost={id:string;content:string;created_at:string;author_id:string;profiles:{id:string;username:string;display_name:string;area_class:string|null;bio:string|null}|{id:string;username:string;display_name:string;area_class:string|null;bio:string|null}[]|null};
 type Trend={tag:string;usage_count:number};
+type Recommendation={citizen_id:string;username:string;display_name:string;area_class:string|null;bio:string|null;mutual_connections:number;shared_communities:number;recent_activity:number;recommendation_reason:string};
 const profileOf=(v:SearchPost["profiles"])=>Array.isArray(v)?v[0]??null:v;
 
 export default async function ExplorePage({searchParams}:{searchParams:Promise<{q?:string;tag?:string}>}){
@@ -15,10 +16,17 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<{
  const query=(params.q??"").trim().slice(0,80);
  const hasSearch=!!tag||!!query;
  const supabase=await createClient();
- let citizens:Citizen[]=[];let posts:SearchPost[]=[];let trends:Trend[]=[];
+ let citizens:Citizen[]=[];let posts:SearchPost[]=[];let trends:Trend[]=[];let recommendations:Recommendation[]=[];
+ let signedIn=false;
  if(supabase){
-  const {data:trendRows}=await supabase.from("trending_tags").select("tag,usage_count").order("usage_count",{ascending:false}).limit(10);
-  trends=(trendRows??[]) as Trend[];
+  const {data:{user}}=await supabase.auth.getUser();
+  signedIn=!!user;
+  const [trendResult,recommendationResult]=await Promise.all([
+   supabase.from("trending_tags").select("tag,usage_count").order("usage_count",{ascending:false}).limit(10),
+   user&&!hasSearch?supabase.rpc("get_area_discovery_recommendations",{p_limit:12}):Promise.resolve({data:[],error:null})
+  ]);
+  trends=(trendResult.data??[]) as Trend[];
+  recommendations=(recommendationResult.data??[]) as Recommendation[];
   if(tag){
    const {data:tagRows}=await supabase.from("area_tags").select("post_id,reply_id").eq("tag",tag).order("created_at",{ascending:false}).limit(60);
    const postIds=new Set<string>((tagRows??[]).flatMap(row=>row.post_id?[row.post_id]:[]));
@@ -58,6 +66,7 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<{
   <header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><nav className="nav"><Link href="/">The street</Link><Link href="/gbas-gbos">Gbas Gbos</Link><Link className="nav-current" href="/explore">Explore</Link></nav><div className="top-actions"><Link className="account-link" href="/account">My account</Link></div></header>
   <section className="explore-intro"><span className="eyebrow">AREA / LOOK AROUND</span><h1>Find your people.<br/><em>Find the gist.</em></h1><p>Search what people are saying, meet active citizens and find conversations worth joining.</p></section>
   <form className="explore-search" action="/explore" method="get"><label htmlFor="area-search">SEARCH THE STREET</label><div><input id="area-search" name="q" type="search" maxLength={80} defaultValue={query} placeholder="Try a name, a handle or a topic…"/><button className="btn primary" type="submit">Search ↗</button></div></form>
+  {!hasSearch&&<section className="explore-section discovery-recommendations"><div className="explore-section-head"><div><span className="mini-label">CONNECTIONS / DISCOVERY</span><h2>People worth knowing</h2></div><span>{recommendations.length} suggestions</span></div>{!signedIn?<p className="notice">Sign in to see recommendations based on your connections and communities. <Link href="/login">Sign in ↗</Link></p>:!recommendations.length?<p className="notice">No strong matches yet. As the street grows and people connect, this space will surface relevant citizens—never invented profiles.</p>:<div className="explore-citizens">{recommendations.map(person=><article className="explore-citizen" key={person.citizen_id}><span className="explore-avatar">{person.display_name.slice(0,1).toUpperCase()}</span><span><strong>{person.display_name}</strong><small>@{person.username}{person.area_class?" · "+person.area_class.toUpperCase():""}</small>{person.bio&&<em>{person.bio}</em>}<small className="recommendation-reason">{person.recommendation_reason}</small></span><Link href={"/u/"+encodeURIComponent(person.username)} aria-label={"View "+person.display_name+"'s profile"}>View ↗</Link></article>)}</div>}</section>}
   {!!trends.length&&<section className="trending-strip"><div><span className="mini-label">MOVING THROUGH THE STREET</span><strong>Trending topics</strong></div><div className="trending-tags">{trends.map(item=><Link key={item.tag} href={"/explore?tag="+encodeURIComponent(item.tag)} className="trending-chip">#{item.tag}<small>{item.usage_count}</small></Link>)}</div></section>}
   <div className="explore-results">
    {!tag&&<section className="explore-section"><div className="explore-section-head"><div><span className="mini-label">{hasSearch?"CITIZENS":"RECENT VOICES"}</span><h2>{hasSearch?"People matching “"+query+"”":"People active on the street"}</h2></div><span>{citizens.length} {hasSearch?"found":"voices"}</span></div>{!citizens.length?<p className="notice">{hasSearch?"No citizens matched that search.":"No recent citizen activity yet."}</p>:<div className="explore-citizens">{citizens.map(c=><Link href={"/u/"+encodeURIComponent(c.username)} className="explore-citizen" key={c.id}><span className="explore-avatar">{c.display_name.slice(0,1).toUpperCase()}</span><span><strong>{c.display_name}</strong><small>@{c.username}{c.area_class?" · "+c.area_class.toUpperCase():""}</small>{c.bio&&<em>{c.bio}</em>}</span><b>↗</b></Link>)}</div>}</section>}
