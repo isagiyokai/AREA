@@ -6,6 +6,7 @@ import CommunityMembershipButton from "@/components/community-membership-button"
 import CommunityMembersPanel from "@/components/community-members-panel";
 import CommunityOwnerPanel from "@/components/community-owner-panel";
 import CommunityModerationPanel from "@/components/community-moderation-panel";
+import CommunityJoinRequestsPanel from "@/components/community-join-requests-panel";
 export const dynamic="force-dynamic";
 type Community={id:string;name:string;slug:string;description:string;rules:string;access_mode:"open"|"approval"|"invite_only";created_by:string;created_at:string;creator:{username:string;display_name:string}|{username:string;display_name:string}[]|null};
 type Post={id:string;content:string;created_at:string;author_id:string;quoted_post_id:string|null;profiles:{username:string;display_name:string;area_class:string|null}[];quoted_post?:{id:string;content:string;created_at:string;author_id:string;profiles:{username:string;display_name:string;area_class:string|null}[]}|null};
@@ -27,6 +28,7 @@ export default async function CommunityPage({params}:{params:Promise<{slug:strin
  <section className="society-community-masthead"><Link className="society-back" href="/society">← All communities</Link><span className="eyebrow">AREA / SOCIETY / {community.slug.toUpperCase()}</span><h1>{community.name}</h1><p>{community.description||"A place for citizens who share this interest."}</p><div className="society-community-meta"><span>{memberCount.toLocaleString("en-NG")} MEMBERS</span><span>Founded by {creator?.display_name||creator?.username||"AREA citizen"}</span><span>/{community.slug}</span></div><CommunityMembershipButton communityId={community.id} isMember={isMember} isOwner={role==="owner"} signedIn={!!userId} accessMode={community.access_mode||"open"}/></section>
  {role==="owner"&&<CommunityOwnerPanel communityId={community.id} initialName={community.name} initialDescription={community.description} initialRules={community.rules||""} initialAccessMode={community.access_mode||"open"}/>}
  {(role==="owner"||role==="moderator")&&<CommunityModerationPanel communityId={community.id}/>}
+ {role==="moderator"&&<CommunityJoinRequestsPanel communityId={community.id}/>}
  {isMember&&<CommunityMembersPanel communityId={community.id} isOwner={role==="owner"} isModerator={role==="moderator"}/>}
  {community.rules&&<section style={{margin:"18px 0",padding:"15px 17px",borderLeft:"2px solid var(--accent)",background:"var(--paper)"}}><span className="mini-label">COMMUNITY CHARTER</span><h2 style={{font:"700 19px Georgia,serif",margin:"7px 0 9px"}}>The rules of this corner</h2><p style={{whiteSpace:"pre-wrap",font:"12px/1.7 Arial,sans-serif",color:"var(--muted)",margin:0}}>{community.rules}</p></section>}
  <div className="section-rule"><span>COMMUNITY CONVERSATION</span><span>{isMember?"MEMBER ACCESS":"PUBLIC PREVIEW"}</span></div>
