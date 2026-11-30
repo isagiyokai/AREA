@@ -100,18 +100,22 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   return <>
     <div className="area-status-controls">
-      <button type="button" className="area-status-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
-        <span className="area-status-glyph" aria-hidden="true">⌘</span><span>STATUS</span>
-      </button>
-      <button type="button" className={voiceOn ? "area-voice-trigger is-listening" : "area-voice-trigger"} onClick={startVoice} aria-pressed={voiceOn} title={voiceOn ? "Turn off voice trigger" : "Enable voice trigger"}>
-        <span aria-hidden="true">{voiceOn ? "●" : "◉"}</span>{voiceOn ? "VOICE ON" : "VOICE"}
+      <button type="button" className={voiceOn ? "area-status-drone is-listening" : "area-status-drone"} onClick={() => setOpen(true)} aria-label="Open citizen status" aria-haspopup="dialog" aria-expanded={open} title={voiceOn ? "Citizen status · voice active" : "Citizen status"}>
+        <span className="area-status-drone-logo" aria-hidden="true">⌘</span>
+        <span className="area-status-drone-signal" aria-hidden="true" />
       </button>
     </div>
-    {voiceMessage && <span className="area-voice-feedback" role="status">{voiceMessage}</span>}
     {open && <div className="area-status-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section className="area-status-window" role="dialog" aria-modal="true" aria-labelledby="area-status-title">
         <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>
         <header className="area-status-heading"><div><span className="area-status-overline">PERSONAL STATUS</span><h2 id="area-status-title">STATUS<span>.</span></h2></div><span className="area-status-live"><i/> ACTIVE PROFILE</span></header>
+        <div className="area-status-voice-row">
+          <div><strong>VOICE ACCESS</strong><span>{voiceOn ? "Listening for the Status command" : "Voice command is optional"}</span></div>
+          <button type="button" className={voiceOn ? "area-status-voice-toggle is-listening" : "area-status-voice-toggle"} onClick={startVoice} aria-pressed={voiceOn}>
+            <span className="area-status-voice-indicator" aria-hidden="true" />{voiceOn ? "Disable voice" : "Enable voice"}
+          </button>
+        </div>
+        {voiceMessage && <p className="area-status-voice-message" role="status">{voiceMessage}</p>}
         {loading ? <div className="area-status-loading">Synchronising citizen record…</div> : <>
           <div className="area-status-identity"><div className="area-status-avatar">{(citizen?.display_name || "A").slice(0,1).toUpperCase()}</div><div><strong>{citizen?.display_name || "Citizen"}</strong><span>@{citizen?.username || "unknown"}</span></div><span className="area-status-class">{(citizen?.area_class || "UNCLASSIFIED").toUpperCase()}</span></div>
           <div className="area-status-grid">
@@ -123,7 +127,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
           <div className="area-status-bottom"><span>ENTRY / {(citizen?.area_entry_tier || "PENDING").toUpperCase()}</span><span>RECORD / LIVE DATA</span></div>
           <nav className="area-status-links" aria-label="Status shortcuts"><Link href={"/u/" + encodeURIComponent(citizen?.username || "")}>View profile ↗</Link><Link href="/wallet">Open wallet ↗</Link><Link href="/leaderboard">Rankings ↗</Link></nav>
         </>}
-        <p className="area-status-footnote">Say “Status” while voice mode is on, or press Escape to close.</p>
+        <p className="area-status-footnote">{voiceOn ? "Say “Status” at any time to reopen this window. Voice recognition can be stopped here." : "Enable voice access to open this window by saying “Status”. Microphone permission is requested only when you enable it."}</p>
       </section>
     </div>}
   </>;
