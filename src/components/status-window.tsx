@@ -65,7 +65,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   const startVoice = useCallback(() => {
     const speechWindow = window as SpeechWindow;
     const Constructor = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
-    if (!Constructor) { setVoiceMessage("Voice trigger is not supported in this browser. Use the Status button."); return; }
+    if (!Constructor) { setVoiceMessage("Voice trigger is not supported in this browser. Tap the floating Status icon."); return; }
     if (recognition.current) { stopVoice(); return; }
     const engine = new Constructor();
     engine.lang = "en-NG";
