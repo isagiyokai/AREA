@@ -1,0 +1,130 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type Citizen = { username: string; display_name: string; area_class: string | null; area_grade: string | null; area_entry_tier: string | null };
+type Standing = { standing_title: string | null; standing_rank: number | null; standing_points: number | null; yard_title: string | null; yard_rank: number | null; influence_title: string | null; influence_rank: number | null };
+type SpeechResultEvent = { results: ArrayLike<ArrayLike<{ transcript: string }>>; resultIndex: number };
+type SpeechRecognitionLike = {
+  lang: string; continuous: boolean; interimResults: boolean;
+  onresult: ((event: SpeechResultEvent) => void) | null;
+  onerror: (() => void) | null; onend: (() => void) | null;
+  start: () => void; stop: () => void;
+};
+type SpeechWindow = Window & { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
+
+const fmt = (value: number) => new Intl.NumberFormat("en-NG").format(value || 0);
+
+export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [citizen, setCitizen] = useState<Citizen | null>(null);
+  const [standing, setStanding] = useState<Standing | null>(null);
+  const [balance, setBalance] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceMessage, setVoiceMessage] = useState("");
+  const recognition = useRef<SpeechRecognitionLike | null>(null);
+  const voiceEnabled = useRef(false);
+
+  const loadStatus = useCallback(async () => {
+    if (!signedIn) return;
+    setLoading(true);
+    const sb = createClient();
+    const { data: auth } = await sb.auth.getUser();
+    const userId = auth.user?.id;
+    if (!userId) { setLoading(false); return; }
+    const [profileResult, walletResult, standingResult] = await Promise.all([
+      sb.from("profiles").select("username,display_name,area_class,area_grade,area_entry_tier").eq("id", userId).maybeSingle(),
+      sb.rpc("get_my_ac_wallet"),
+      sb.from("citizen_standing").select("standing_title,standing_rank,standing_points,yard_title,yard_rank").eq("user_id", userId).maybeSingle(),
+    ]);
+    setCitizen(profileResult.data as Citizen | null);
+    const wallet = walletResult.data as { balance_ac?: number } | null;
+    setBalance(typeof wallet?.balance_ac === "number" ? wallet.balance_ac : null);
+    setStanding(standingResult.data as Standing | null);
+    setLoading(false);
+  }, [signedIn]);
+
+  useEffect(() => { if (open && !citizen) void loadStatus(); }, [open, citizen, loadStatus]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+
+  const stopVoice = useCallback(() => {
+    voiceEnabled.current = false;
+    recognition.current?.stop();
+    recognition.current = null;
+    setVoiceOn(false);
+  }, []);
+
+  const startVoice = useCallback(() => {
+    const speechWindow = window as SpeechWindow;
+    const Constructor = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    if (!Constructor) { setVoiceMessage("Voice trigger is not supported in this browser. Use the Status button."); return; }
+    if (recognition.current) { stopVoice(); return; }
+    const engine = new Constructor();
+    engine.lang = "en-NG";
+    engine.continuous = true;
+    engine.interimResults = true;
+    voiceEnabled.current = true;
+    engine.onresult = (event) => {
+      const spoken = Array.from({ length: event.results.length - event.resultIndex }, (_, index) => event.results[event.resultIndex + index]?.[0]?.transcript ?? "").join(" ").toLowerCase();
+      const normalized = spoken.replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+      if (/\b(status|stat us|status window|my status)\b/.test(normalized)) {
+        setOpen(true);
+        setVoiceMessage("Status opened.");
+      }
+    };
+    engine.onerror = () => setVoiceMessage("Voice recognition paused. Check microphone permission or use the Status button.");
+    engine.onend = () => {
+      if (voiceEnabled.current && recognition.current === engine) {
+        try { engine.start(); } catch { /* Browser is already restarting the recognizer. */ }
+      }
+    };
+    recognition.current = engine;
+    try { engine.start(); setVoiceOn(true); setVoiceMessage("Listening for “Status” · English (Nigeria)"); }
+    catch { recognition.current = null; voiceEnabled.current = false; setVoiceOn(false); setVoiceMessage("Could not start the microphone. Check browser permission."); }
+  }, [stopVoice]);
+
+  useEffect(() => () => {
+    voiceEnabled.current = false;
+    recognition.current?.stop();
+  }, []);
+
+  if (!signedIn) return null;
+
+  return <>
+    <div className="area-status-controls">
+      <button type="button" className="area-status-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
+        <span className="area-status-glyph" aria-hidden="true">⌘</span><span>STATUS</span><kbd>S</kbd>
+      </button>
+      <button type="button" className={voiceOn ? "area-voice-trigger is-listening" : "area-voice-trigger"} onClick={startVoice} aria-pressed={voiceOn} title={voiceOn ? "Turn off voice trigger" : "Enable voice trigger"}>
+        <span aria-hidden="true">{voiceOn ? "●" : "◉"}</span>{voiceOn ? "VOICE ON" : "VOICE"}
+      </button>
+    </div>
+    {voiceMessage && <span className="area-voice-feedback" role="status">{voiceMessage}</span>}
+    {open && <div className="area-status-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <section className="area-status-window" role="dialog" aria-modal="true" aria-labelledby="area-status-title">
+        <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>
+        <header className="area-status-heading"><div><span className="area-status-overline">PERSONAL STATUS</span><h2 id="area-status-title">STATUS<span>.</span></h2></div><span className="area-status-live"><i/> ACTIVE PROFILE</span></header>
+        {loading ? <div className="area-status-loading">Synchronising citizen record…</div> : <>
+          <div className="area-status-identity"><div className="area-status-avatar">{(citizen?.display_name || "A").slice(0,1).toUpperCase()}</div><div><strong>{citizen?.display_name || "Citizen"}</strong><span>@{citizen?.username || "unknown"}</span></div><span className="area-status-class">{(citizen?.area_class || "UNCLASSIFIED").toUpperCase()}</span></div>
+          <div className="area-status-grid">
+            <article><span>CLASS / GRADE</span><strong>{citizen?.area_class || "Unclassified"}</strong><small>{citizen?.area_grade || "Grade pending"}</small></article>
+            <article><span>AVAILABLE AC</span><strong>{balance === null ? "—" : fmt(balance)}</strong><small>Internal currency</small></article>
+            <article><span>STREET STANDING</span><strong>{standing?.standing_title || "New voice"}</strong><small>{standing?.standing_points ?? 0} points · Rank #{standing?.standing_rank ?? "—"}</small></article>
+            <article><span>YARD STANDING</span><strong>{standing?.yard_title || "New to the yard"}</strong><small>Rank #{standing?.yard_rank ?? "—"}</small></article>
+          </div>
+          <div className="area-status-bottom"><span>ENTRY / {(citizen?.area_entry_tier || "PENDING").toUpperCase()}</span><span>RECORD / LIVE DATA</span></div>
+          <nav className="area-status-links" aria-label="Status shortcuts"><Link href={"/u/" + encodeURIComponent(citizen?.username || "")}>View profile ↗</Link><Link href="/wallet">Open wallet ↗</Link><Link href="/leaderboard">Rankings ↗</Link></nav>
+        </>}
+        <p className="area-status-footnote">Say “Status” while voice mode is on, or press Escape to close.</p>
+      </section>
+    </div>}
+  </>;
+}
