@@ -541,7 +541,7 @@ button{color:inherit}
 .society-join-note strong{font:700 16px Georgia,serif}
 .society-join-note p{font-size:11px;color:#625d55;margin:5px 0 0}
 .society-community-feed{max-width:780px;padding:20px 0 45px}
-@media(max-width:850px){.society-layout{grid-template-columns:1fr}.society-create-panel{grid-row:1}.society-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.society-layout{grid-template-columns:1fr}.society-main{grid-row:1}.society-create-panel{grid-row:2}.society-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.society-masthead{padding:32px 0 24px}.society-grid{grid-template-columns:1fr}.society-card>p{min-height:0}.society-layout{padding-top:18px}.society-community-meta{gap:6px 12px}}
 
 /* AREA Events */
@@ -898,3 +898,12 @@ button,a{touch-action:manipulation}
  .area-mobile-more:not(.is-expanded) .area-mobile-more-options form{grid-column:1/-1}
  .area-mobile-more:not(.is-expanded) .area-mobile-signout{min-height:44px;padding:10px;border:1px solid var(--line);background:var(--paper-deep);text-align:center}
 }
+
+
+/* Society interaction layer: responsive, tactile, and motion-safe. */
+.society-card{transition:border-color .18s ease,transform .18s ease,background-color .18s ease}
+.society-card:focus-within{border-color:var(--accent)}
+.society-card-title:focus-visible,.society-filter-tabs button:focus-visible,.society-discovery-tools input:focus-visible,.society-sort select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.society-card-actions .btn{min-height:36px;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.society-card:hover{border-color:var(--ink);transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.society-card,.society-card-actions .btn{transition:none}}
