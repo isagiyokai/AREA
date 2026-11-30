@@ -21,7 +21,11 @@ export async function GET(request: NextRequest) {
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll(items) {
+      setAll(items: {
+        name: string;
+        value: string;
+        options?: Parameters<typeof response.cookies.set>[2];
+      }[]) {
         items.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
