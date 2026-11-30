@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
+import StatusWindow from "@/components/status-window";
 
 const primary = [
   { href: "/", label: "The street" },
@@ -102,6 +103,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
           </div>
         </div>
       </header>
+      <StatusWindow signedIn={signedIn} />
       <nav className="area-mobile-nav" aria-label="Mobile navigation">
         {primary.slice(0, 4).map(item => (
           <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
