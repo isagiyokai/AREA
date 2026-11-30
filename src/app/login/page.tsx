@@ -3,21 +3,29 @@ import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+function safeNextPath(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/entry";
+  return value;
+}
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
+    setMessage("");
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
-      window.location.href = "/entry";
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      window.location.href = safeNextPath(requestedNext);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not sign in.");
     } finally {
@@ -42,6 +50,7 @@ export default function Login() {
             <input id="login-password" type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} />
           </div>
           {error && <p className="error" role="alert">{error}</p>}
+          {message && <p className="success" role="status">{message}</p>}
           <button className="btn primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         </form>
         <p className="notice"><Link className="green" href="/forgot-password">Forgot your password?</Link></p>
