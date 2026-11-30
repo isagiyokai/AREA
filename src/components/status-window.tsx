@@ -101,7 +101,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   return <>
     <div className="area-status-controls">
       <button type="button" className="area-status-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
-        <span className="area-status-glyph" aria-hidden="true">⌘</span><span>STATUS</span><kbd>S</kbd>
+        <span className="area-status-glyph" aria-hidden="true">⌘</span><span>STATUS</span>
       </button>
       <button type="button" className={voiceOn ? "area-voice-trigger is-listening" : "area-voice-trigger"} onClick={startVoice} aria-pressed={voiceOn} title={voiceOn ? "Turn off voice trigger" : "Enable voice trigger"}>
         <span aria-hidden="true">{voiceOn ? "●" : "◉"}</span>{voiceOn ? "VOICE ON" : "VOICE"}
