@@ -1018,3 +1018,42 @@ button,a{touch-action:manipulation}
  .dm-compose-foot span{max-width:58%;line-height:1.4}
 }
 @media(prefers-reduced-motion:reduce){.dm-inbox-row,.dm-message-list{scroll-behavior:auto;transition:none}}
+
+
+/* Postman: notifications as readable, actionable entries rather than a dense activity log. */
+.notifications-panel{padding:clamp(14px,2.5vw,22px);margin-top:24px}
+.notifications-heading{padding-bottom:13px;border-bottom:1px solid var(--line)}
+.notifications-heading .heading{font-size:21px;margin:0}
+.notifications-heading-actions{font:10px 'Courier New',monospace;color:var(--muted);white-space:nowrap}
+.notifications-heading-actions .text-action{font:10px 'Courier New',monospace}
+.notification-list{gap:0}
+.notification-item{align-items:flex-start;padding:15px 10px;border-bottom:1px solid var(--line);transition:background-color .15s ease}
+.notification-item:last-child{border-bottom:0}
+.notification-item.unread{position:relative;padding-left:18px;background:#f5f0e8}
+.notification-item.unread:before{content:"";position:absolute;left:7px;top:21px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.notification-copy{display:grid;gap:3px}
+.notification-type{font-size:9px;letter-spacing:1px}
+.notification-copy p{font:13px/1.55 Georgia,serif;margin:2px 0 3px;overflow-wrap:anywhere}
+.notification-copy time{font-size:9px}
+.notification-actions{align-items:flex-end;gap:8px}
+.notification-actions a,.notification-actions button{min-height:30px;display:inline-flex;align-items:center;padding:3px 0}
+.account-shell>.account-intro{padding-top:32px}
+.account-shell .account-grid{gap:26px}
+.account-shell .account-side{min-width:0}
+.account-stat{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-top:1px solid var(--line)}
+.account-stat span{font:9px 'Courier New',monospace;letter-spacing:.7px;color:var(--muted)}
+.account-stat strong{font:700 11px 'Courier New',monospace}
+@media(hover:hover){.notification-item:hover{background:#f5f2ec}}
+@media(max-width:620px){
+ .notifications-panel{padding:13px 10px}
+ .notifications-heading{align-items:flex-start;flex-wrap:wrap;gap:7px}
+ .notifications-heading-actions{width:100%;display:flex;justify-content:space-between;align-items:center}
+ .notification-item{flex-direction:column;gap:8px;padding:13px 8px}
+ .notification-item.unread{padding-left:17px}
+ .notification-item.unread:before{left:6px;top:19px}
+ .notification-actions{width:100%;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:12px}
+ .notification-actions a,.notification-actions button{min-height:34px}
+ .account-shell .account-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .account-shell .account-side{display:grid;grid-template-columns:1fr;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.notification-item{transition:none}}
