@@ -1057,3 +1057,47 @@ button,a{touch-action:manipulation}
  .account-shell .account-side{display:grid;grid-template-columns:1fr;gap:10px}
 }
 @media(prefers-reduced-motion:reduce){.notification-item{transition:none}}
+
+
+/* Economy layout pass: wallet, gifting and the Market share one navigation rhythm. */
+.economy-switch{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.economy-switch a,.economy-switch span{display:inline-flex;align-items:center;min-height:34px;padding:7px 11px;font:10px 'Courier New',monospace;letter-spacing:.5px;text-decoration:none}
+.economy-switch a{color:var(--muted);border:1px solid var(--line);background:transparent}
+.economy-switch a:hover{border-color:var(--accent);color:var(--ink)}
+.economy-switch span[aria-current="page"]{background:#25231f;color:#f7f3e9;border:1px solid #25231f}
+.wallet-layout{grid-template-areas:"balance transfer" "topup topup" "history history" "footnote footnote";grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:14px}
+.wallet-balance{grid-area:balance;min-height:100%;border:1px solid #25231f}
+.wallet-transfer{grid-area:transfer;height:100%}
+.wallet-topup{grid-area:topup}
+.wallet-history{grid-area:history}
+.wallet-footnote{grid-area:footnote}
+.wallet-balance .wallet-amount{font-size:clamp(34px,4.5vw,54px)}
+.wallet-transfer,.wallet-history,.wallet-topup{min-width:0}
+.wallet-transfer label{line-height:1.5}
+.wallet-transfer input{min-height:44px;border-radius:0}
+.wallet-package{transition:border-color .15s ease,transform .15s ease}
+.wallet-package:hover{border-color:var(--accent);transform:translateY(-2px)}
+.wallet-ledger-row{align-items:flex-start}
+.wallet-ledger-row>div{min-width:0}
+.wallet-ledger-row small{overflow-wrap:anywhere}
+.market-intro-row{padding:12px 0 16px;border-bottom:1px solid var(--line)}
+.market-grid{align-items:stretch}
+.market-item{min-height:230px;transition:border-color .15s ease}
+.market-item:hover{border-color:#a99a84}
+.market-item-art{position:relative;overflow:hidden}
+.market-item-art strong{max-width:12ch}
+.market-item-copy{gap:4px}
+.market-item-copy p{line-height:1.65}
+.market-item-buy{align-items:flex-end;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.market-item-buy>strong{min-width:0}
+.market-item-buy .btn{min-height:40px}
+.market-member-benefit{flex-wrap:wrap}
+@media(max-width:760px){
+ .wallet-layout{grid-template-areas:"balance" "transfer" "topup" "history" "footnote";grid-template-columns:minmax(0,1fr);gap:12px}
+ .wallet-balance,.wallet-transfer,.wallet-topup,.wallet-history,.wallet-footnote{grid-column:auto}
+ .wallet-balance{min-height:190px}
+ .wallet-ledger-row{gap:9px}
+ .wallet-ledger-row>b{font-size:12px}
+ .market-member-benefit{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.wallet-package,.market-item{transition:none}}
