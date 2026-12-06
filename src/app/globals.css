@@ -1180,3 +1180,11 @@ button,a{touch-action:manipulation}
  .admin-market-price-row button{grid-column:2;grid-row:2}
 }
 @media(max-width:420px){.wallet-package-grid{grid-template-columns:minmax(0,1fr)}}
+
+.market-inventory-filter{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:-6px 0 18px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.market-inventory-filter>span{margin-right:5px;color:var(--muted);font:9px 'Courier New',monospace;letter-spacing:.7px}
+.market-inventory-filter button{min-height:32px;padding:6px 9px;border:1px solid var(--line);background:transparent;color:var(--muted);font:9px 'Courier New',monospace;cursor:pointer}
+.market-inventory-filter button.active{background:#25231f;border-color:#25231f;color:#f7f3e9}
+.market-inventory-filter button small{margin-left:5px;opacity:.75}
+.market-inventory-filter button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:560px){.market-inventory-filter{gap:5px}.market-inventory-filter>span{width:100%}.market-inventory-filter button{flex:1 1 auto;text-align:center}}
