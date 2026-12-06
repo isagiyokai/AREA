@@ -77,22 +77,6 @@ export default async function Home() {
   }
  }
  return <main className="shell">
-  <header className="top">
-   <Link href="/" className="brand" aria-label="AREA home">AREA<span>.</span></Link>
-   <nav className="nav" aria-label="Main navigation">
-    <a className="nav-current" href="#feed">The street</a>
-    <Link href="/gbas-gbos">Gbas Gbos</Link>
-    <Link href="/explore">Explore</Link>
-    <Link href="/leaderboard">Leaderboard</Link><Link href="/wolves">Community court</Link>
-    {signedIn&&<Link href="/bookmarks">Saved</Link>}{signedIn&&<Link href="/messages">Messages</Link>}{signedIn&&<Link href="/wallet">AC Wallet</Link>}
-    <Link href="/market">Market</Link>
-    <Link href="/territories">Territories</Link><Link href="/society">Society</Link><Link href="/events">Events</Link>
-   </nav>
-   <div className="top-actions">
-    {signedIn?<Link href="/account" className="account-link">My account{unreadCount>0?<span className="nav-notice">{unreadCount>9?"9+":unreadCount}</span>:""} ↗</Link>:<Link href="/login" className="account-link">Sign in</Link>}
-    <Link className="btn primary" href={signedIn?"/account":"/signup"}>{signedIn?"Your corner":"Join the street"}</Link>
-   </div>
-  </header>
   <section className="front-note">
    <div className="front-copy">
     <div className="eyebrow"><span className="live-dot"/> A Nigerian digital society</div>
