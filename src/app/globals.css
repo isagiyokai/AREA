@@ -1112,3 +1112,9 @@ button,a{touch-action:manipulation}
 .wallet-history .wallet-section-head{align-items:center;flex-wrap:wrap}
 .wallet-history-filters button:focus-visible,.market-category-filter button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:560px){.wallet-history .wallet-section-head{align-items:flex-start;flex-direction:column}.market-category-filter{gap:5px}.market-category-filter button{flex:1 1 auto;text-align:center}}
+
+.market-wallet-shortcut{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.market-wallet-shortcut>span{display:flex;flex-direction:column;gap:2px;padding-right:12px;border-right:1px solid var(--line)}
+.market-wallet-shortcut small{font:9px 'Courier New',monospace;color:var(--muted);letter-spacing:.6px}
+.market-wallet-shortcut strong{font-size:14px;font-variant-numeric:tabular-nums}
+.market-intro-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
