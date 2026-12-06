@@ -1166,3 +1166,17 @@ button,a{touch-action:manipulation}
 .society-chat-compose textarea{max-width:100%;min-height:72px}
 .society-chat-compose-foot span{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.territory-duty .btn{width:100%}.territory-progress{max-width:none}.territory-member-actions .btn{min-height:38px}.society-chat-compose-foot{gap:8px}.society-chat-compose-foot .btn{white-space:nowrap}}
+
+/* Final economy/admin control polish */
+.admin-save-status{display:block;margin-top:8px;color:var(--green);font-size:11px;font-weight:700}
+.admin-economy-field input,.admin-market-price-row input{min-width:0}
+.wallet-package button[aria-busy="true"]{cursor:progress}
+.market-wallet-shortcut>span{font-variant-numeric:tabular-nums}
+@media(max-width:680px){
+ .wallet-package-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .market-wallet-shortcut{width:100%;justify-content:space-between}
+ .admin-market-price-row{grid-template-columns:minmax(0,1fr) auto}
+ .admin-market-price-row input{width:100%;grid-column:1}
+ .admin-market-price-row button{grid-column:2;grid-row:2}
+}
+@media(max-width:420px){.wallet-package-grid{grid-template-columns:minmax(0,1fr)}}
