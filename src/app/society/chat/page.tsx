@@ -20,7 +20,6 @@ export default async function SocietyChatPage(){
  const people=new Map(((profiles??[]) as Citizen[]).map(person=>[person.id,person]));
  const initialMessages=rows.map(row=>({...row,sender:people.get(row.sender_id)??null}));
  return <main className="shell society-chat-shell">
-  <header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><nav className="nav"><Link href="/">The street</Link><Link href="/society">Society</Link><Link className="nav-current" href="/society/chat">The Commons</Link><Link href="/messages">Private line</Link><Link href="/events">Events</Link></nav><div className="top-actions"><Link className="account-link" href="/account">My account</Link></div></header>
   <section className="society-chat-masthead"><span className="eyebrow">AREA / THE COMMONS</span><h1>Different corners.<br/><em>One conversation.</em></h1><p>A shared public room for the whole society. Communities keep their own spaces, but the street doesn't stop at their borders. Meet people from other corners and talk.</p></section>
   <section className="society-chat-panel"><div className="society-chat-head"><strong>The Commons</strong><span>OPEN TO ALL AREA CITIZENS</span></div><SocietyChat currentUserId={user.id} currentUser={profile as Citizen} initialMessages={initialMessages}/></section>
   <p className="society-chat-note">Messages are public to signed-in citizens. Blocking someone hides their messages from your view. Active penance pauses posting; ordinary disagreement and banter remain part of the street.</p>
