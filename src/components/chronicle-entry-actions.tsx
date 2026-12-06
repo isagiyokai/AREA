@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Comment = { id: string; author_id: string; content: string; created_at: string; username: string; display_name: string };
@@ -15,7 +15,7 @@ export default function ChronicleEntryActions({ entryId, entryType }: { entryId:
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
   const [expanded,setExpanded] = useState(false);
-  const sb = createClient();
+  const sb = useMemo(() => createClient(), []);
 
   const refresh = useCallback(async () => {
     const {data:{user}} = await sb.auth.getUser();
