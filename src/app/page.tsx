@@ -103,6 +103,7 @@ export default async function Home() {
      <Link className="rail-link" href="/territories"><span>09</span> Territories</Link>
      <Link className="rail-link" href="/society"><span>10</span> Society</Link>
      <Link className="rail-link" href="/events"><span>11</span> Events</Link>
+     <Link className="rail-link" href="/chronicle"><span>12</span> Living Chronicle</Link>
     </div>
     <div className="rail-block start-block">
      <span className="mini-label">NEW AROUND HERE?</span>

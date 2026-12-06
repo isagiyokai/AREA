@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+export const dynamic = "force-dynamic";
+
+type PulseRow = {
+  territory_id: string;
+  territory_name: string;
+  description: string;
+  owner_username: string;
+  active_citizens: number;
+  arrivals_last_7d: number;
+};
+type ChronicleRow = {
+  id: string;
+  title: string;
+  body: string;
+  entry_type: "chapter" | "clue" | "decision" | "outcome";
+  published_at: string | null;
+  territory: { name: string } | { name: string }[] | null;
+};
+
+const typeLabel: Record<ChronicleRow["entry_type"], string> = {
+  chapter: "Chronicle",
+  clue: "A loose thread",
+  decision: "Citizen decision",
+  outcome: "Recorded outcome",
+};
+const number = (value: number) => new Intl.NumberFormat("en-NG").format(Number(value || 0));
+
+export default async function ChroniclePage() {
+  const supabase = await createClient();
+  let pulse: PulseRow[] = [];
+  let entries: ChronicleRow[] = [];
+  if (supabase) {
+    const [pulseResult, entryResult] = await Promise.all([
+      supabase.rpc("get_area_territory_pulse"),
+      supabase.from("area_chronicle_entries")
+        .select("id,title,body,entry_type,published_at,territory:agbero_territories(name)")
+        .eq("status", "published")
+        .order("published_at", { ascending: false })
+        .limit(40),
+    ]);
+    pulse = (pulseResult.data ?? []) as PulseRow[];
+    entries = (entryResult.data ?? []) as unknown as ChronicleRow[];
+  }
+  const activeCitizens = pulse.reduce((sum, item) => sum + Number(item.active_citizens || 0), 0);
+  const arrivals = pulse.reduce((sum, item) => sum + Number(item.arrivals_last_7d || 0), 0);
+
+  return (
+    <main className="shell chronicle-shell">
+      <section className="chronicle-masthead">
+        <span className="eyebrow">AREA / THE LIVING WORLD</span>
+        <h1>The street has a memory.<br /><em>What happens next is unwritten.</em></h1>
+        <p>The Chronicle records the things that shape this society. The Territory Pulse shows the ground as it actually stands. Some stories are familiar. Some details do not quite add up. Citizens decide what matters.</p>
+      </section>
+      <div className="section-rule"><span>THE RECORD & THE GROUND</span><span>BUILT FROM REAL PARTICIPATION</span></div>
+      <div className="chronicle-layout">
+        <section className="chronicle-feed">
+          <div className="chronicle-section-head"><div><span className="mini-label">THE LIVING CHRONICLE</span><h2>What the street remembers</h2></div><span>{entries.length} entries</span></div>
+          {!entries.length ? (
+            <div className="chronicle-empty">
+              <strong>The record is still open.</strong>
+              <p>There are no published chapters yet. AREA will not invent a past or pretend citizens have done things they have not. The first entry will begin the shared record.</p>
+            </div>
+          ) : entries.map(entry => {
+            const territory = Array.isArray(entry.territory) ? entry.territory[0] ?? null : entry.territory;
+            return (
+              <article className="chronicle-entry" key={entry.id}>
+                <div className="chronicle-entry-top"><span className="chronicle-entry-type">{typeLabel[entry.entry_type]}</span><time>{entry.published_at ? new Date(entry.published_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "Recently published"}</time></div>
+                <h3>{entry.title}</h3>
+                <p>{entry.body}</p>
+                {territory && <span className="chronicle-entry-territory">TIED TO / {territory.name}</span>}
+              </article>
+            );
+          })}
+        </section>
+        <aside className="territory-pulse">
+          <div className="chronicle-section-head"><div><span className="mini-label">TERRITORY PULSE</span><h2>Where things stand</h2></div><span>LIVE COUNTS</span></div>
+          <div className="pulse-summary">
+            <div className="pulse-stat"><strong>{pulse.length}</strong><span>Active territories</span></div>
+            <div className="pulse-stat"><strong>{number(activeCitizens)}</strong><span>Citizens inside</span></div>
+            <div className="pulse-stat"><strong>{number(arrivals)}</strong><span>Entries · 7 days</span></div>
+          </div>
+          {!pulse.length ? <p className="notice">No active territories have been established yet.</p> : pulse.map(item => (
+            <article className="pulse-territory" key={item.territory_id}>
+              <h3>{item.territory_name}</h3>
+              <p>{item.description || "An active territory in the AREA society."}</p>
+              <div className="pulse-territory-foot"><span>{number(item.active_citizens)} inside</span><span>{number(item.arrivals_last_7d)} new entries · 7d</span><span>Owner @{item.owner_username}</span></div>
+            </article>
+          ))}
+          <p className="pulse-note">This is a snapshot, not a popularity contest. Counts come from active territory memberships; AC cannot buy influence here.</p>
+          <Link className="text-action" href="/territories">Visit the territories ↗</Link>
+        </aside>
+      </div>
+      <footer className="site-footer"><span>AREA / THE LIVING WORLD</span><span>Curiosity. Connection. Consequence.</span><Link href="/">Back to the street ↗</Link></footer>
+    </main>
+  );
+}

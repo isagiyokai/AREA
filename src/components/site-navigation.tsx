@@ -16,6 +16,7 @@ const more = [
   { href: "/society/chat", label: "The Commons", mark: "CM" },
   { href: "/territories", label: "Territories", mark: "TR" },
   { href: "/events", label: "Events", mark: "EV" },
+  { href: "/chronicle", label: "Living Chronicle", mark: "CH" },
   { href: "/leaderboard", label: "Leaderboard", mark: "LB" },
   { href: "/wallet", label: "AC wallet", mark: "AC" },
   { href: "/market", label: "AREA Market", mark: "MK" },

@@ -1210,3 +1210,47 @@ button,a{touch-action:manipulation}
 .admin-waitlist-row strong{font-size:13px}
 .admin-waitlist-row small,.admin-waitlist-row time{color:var(--muted);font-size:10px;overflow-wrap:anywhere}
 @media(max-width:600px){.admin-signup-stats{grid-template-columns:1fr 1fr}.admin-signup-capacity-control{grid-template-columns:1fr 1fr}.admin-signup-capacity-control label{grid-column:1/-1}.admin-signup-capacity-control button{width:100%}}
+
+/* Living Chronicle and Territory Pulse */
+.chronicle-shell{padding-bottom:30px}
+.chronicle-masthead{padding:42px 0 30px;border-bottom:1px solid var(--ink)}
+.chronicle-masthead h1{font:700 clamp(42px,6vw,68px)/.98 Georgia,serif;letter-spacing:-2.8px;margin:13px 0}
+.chronicle-masthead h1 em{color:var(--accent);font-weight:400}
+.chronicle-masthead p{max-width:620px;color:#625d55;font:14px/1.7 Arial,sans-serif}
+.chronicle-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.8fr);gap:24px;padding-top:24px;align-items:start}
+.chronicle-feed,.territory-pulse{background:var(--paper);border:1px solid var(--line);padding:19px}
+.chronicle-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:4px}
+.chronicle-section-head h2{font:700 23px Georgia,serif;margin:7px 0 0}
+.chronicle-section-head>span{font:9px 'Courier New',monospace;color:var(--muted)}
+.chronicle-entry{padding:17px 0;border-bottom:1px solid var(--line)}
+.chronicle-entry:last-child{border-bottom:0}
+.chronicle-entry-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chronicle-entry-type{font:9px 'Courier New',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.chronicle-entry time{font:9px 'Courier New',monospace;color:var(--muted)}
+.chronicle-entry h3{font:700 21px/1.2 Georgia,serif;margin:10px 0 7px}
+.chronicle-entry p{font:13px/1.75 Georgia,serif;color:#4f4a42;margin:0;white-space:pre-wrap}
+.chronicle-entry-territory{display:inline-block;margin-top:11px;padding:5px 7px;background:var(--paper-deep);font:9px 'Courier New',monospace;color:var(--muted)}
+.chronicle-empty{padding:28px 0}
+.chronicle-empty strong{font:700 18px Georgia,serif}
+.chronicle-empty p{max-width:470px;color:var(--muted);font:13px/1.7 Georgia,serif}
+.pulse-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.pulse-stat{padding:11px 9px;background:var(--paper-deep);min-width:0}
+.pulse-stat strong{display:block;font:700 24px Georgia,serif;color:var(--accent)}
+.pulse-stat span{display:block;margin-top:4px;font:8px/1.4 'Courier New',monospace;color:var(--muted);text-transform:uppercase}
+.pulse-territory{padding:14px 0;border-top:1px solid var(--line)}
+.pulse-territory h3{font:700 16px Georgia,serif;margin:0 0 5px}
+.pulse-territory p{font:11px/1.6 Arial,sans-serif;color:var(--muted);margin:0 0 9px}
+.pulse-territory-foot{display:flex;flex-wrap:wrap;gap:8px 14px;font:9px 'Courier New',monospace;color:var(--muted)}
+.pulse-note{border-left:2px solid var(--accent);padding:3px 0 3px 11px;margin-top:16px;color:var(--muted);font:11px/1.65 Georgia,serif}
+.chronicle-admin{margin:24px 0;background:var(--paper);border:1px solid var(--line);padding:18px}
+.chronicle-admin h2{font:700 21px Georgia,serif;margin:8px 0}
+.chronicle-admin p{color:var(--muted);font-size:11px;line-height:1.6}
+.chronicle-admin form{display:grid;grid-template-columns:1fr 190px;gap:11px}
+.chronicle-admin label{display:grid;gap:6px;font:9px 'Courier New',monospace;color:var(--muted)}
+.chronicle-admin label:first-child,.chronicle-admin label:nth-child(3){grid-column:1/-1}
+.chronicle-admin input,.chronicle-admin textarea,.chronicle-admin select{width:100%;border:1px solid var(--line);background:#fffefa;padding:10px;color:var(--ink);font:12px Arial,sans-serif}
+.chronicle-admin textarea{resize:vertical;line-height:1.6}
+.chronicle-admin form button{justify-self:start}
+.chronicle-admin-status{font-size:11px;color:var(--green)}
+@media(max-width:760px){.chronicle-layout{grid-template-columns:1fr}.chronicle-feed,.territory-pulse{padding:15px}.chronicle-masthead{padding:30px 0 23px}}
+@media(max-width:520px){.chronicle-admin form{grid-template-columns:1fr}.chronicle-admin label:first-child,.chronicle-admin label:nth-child(3){grid-column:auto}.pulse-stat strong{font-size:21px}}
