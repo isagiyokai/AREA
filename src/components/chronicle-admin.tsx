@@ -3,7 +3,9 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function ChronicleAdmin() {
+type TerritoryOption = { id: string; name: string };
+
+export default function ChronicleAdmin({ territories }: { territories: TerritoryOption[] }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -47,7 +49,7 @@ export default function ChronicleAdmin() {
         <label>ENTRY TITLE<input value={title} onChange={event => setTitle(event.target.value)} minLength={4} maxLength={120} required placeholder="Give the entry a title" /></label>
         <label>ENTRY TYPE<select value={entryType} onChange={event => setEntryType(event.target.value as typeof entryType)}><option value="chapter">Chapter</option><option value="clue">Clue</option><option value="decision">Decision</option><option value="outcome">Outcome</option></select></label>
         <label>THE RECORD<textarea value={body} onChange={event => setBody(event.target.value)} minLength={1} maxLength={5000} rows={5} required placeholder="Write what happened, what is uncertain, or what citizens need to decide." /></label>
-        <label>LINK TO TERRITORY (OPTIONAL)<input value={territoryId} onChange={event => setTerritoryId(event.target.value)} placeholder="Territory UUID, or leave blank" /></label>
+        <label>LINK TO TERRITORY (OPTIONAL)<select value={territoryId} onChange={event => setTerritoryId(event.target.value)}><option value="">No territory link</option>{territories.map(territory => <option key={territory.id} value={territory.id}>{territory.name}</option>)}</select></label>
         <button className="btn primary" type="submit" disabled={busy || title.trim().length < 4 || !body.trim()}>{busy ? "Publishing…" : "Publish to Chronicle ↗"}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
