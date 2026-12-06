@@ -28,8 +28,8 @@ export default function Signup() {
     setWaitlisted(true);
     setPassword("");
     setMessage(result?.queue_position
-      ? `AREA is currently at capacity. You're on the waitlist at position #${result.queue_position}. We'll keep your place and contact you when registration reopens.`
-      : "AREA is currently at capacity. You're on the waitlist. We'll keep your place and contact you when registration reopens.");
+      ? `AREA is currently at capacity. You're on the waitlist at position #${result.queue_position}. We'll keep your place in the queue. The AREA team can use your email when the next admission batch opens.`
+      : "AREA is currently at capacity. You're on the waitlist. We'll keep your place in the queue, and the AREA team can use your email when the next admission batch opens.");
     return true;
   }
 
@@ -55,8 +55,11 @@ export default function Signup() {
       });
       if (signupError) {
         const reason = signupError.message || "";
-        if (reason.includes("AREA_SIGNUP_CAPACITY_REACHED") || /capacity|maximum.*users/i.test(reason)) {
-          if (await joinWaitlist(supabase)) return;
+        if (!/already registered|already exists/i.test(reason)) {
+          const { data: latestAvailability } = await supabase.rpc("get_area_signup_status");
+          if ((latestAvailability as SignupStatus | null)?.signup_open === false) {
+            if (await joinWaitlist(supabase)) return;
+          }
         }
         throw signupError;
       }
@@ -79,7 +82,7 @@ export default function Signup() {
     <p className="muted">Join the people. Find your people. Make AREA yours.</p>
     {waitlisted ? <div className="area-waitlist-confirmation" role="status">
       <span className="mini-label">AREA / WAITLIST</span><p>{message}</p>
-      <p className="notice">You don't need to create another account or submit again. Your place is recorded against your email.</p>
+      <p className="notice">Your password was not stored. Your email and requested username are held privately so the team can manage the next admission batch.</p>
       <Link className="btn primary" href="/">Back to AREA</Link>
     </div> : <form onSubmit={submit}>
       <div className="field"><label>Display name</label><input required maxLength={40} value={name} onChange={e => setName(e.target.value)} placeholder="What should people call you?" /></div>
