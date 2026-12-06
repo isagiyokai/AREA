@@ -1118,3 +1118,40 @@ button,a{touch-action:manipulation}
 .market-wallet-shortcut small{font:9px 'Courier New',monospace;color:var(--muted);letter-spacing:.6px}
 .market-wallet-shortcut strong{font-size:14px;font-variant-numeric:tabular-nums}
 .market-intro-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+
+/* Economy and society interface refinements — presentation only */
+.society-card-top{align-items:flex-start}
+.society-access-tag{display:inline-flex;align-items:center;padding:4px 6px;border:1px solid var(--line);font:8px 'Courier New',monospace;letter-spacing:.7px;color:var(--muted);white-space:nowrap}
+.society-access-tag.open{border-color:#8b9b82;color:#456345;background:#edf1e8}
+.society-access-tag.approval{border-color:#c4a16c;color:#795b2d;background:#f4eee2}
+.society-access-tag.invite_only{border-color:#8c8796;color:#625b70;background:#eeeaf2}
+.society-clear-search{justify-self:start;border:0;background:transparent;color:var(--accent);font:10px 'Courier New',monospace;text-decoration:underline;cursor:pointer;padding:0}
+.society-character-count{justify-self:end;font:9px 'Courier New',monospace;color:var(--muted)}
+.society-create-panel label:has(.society-character-count){gap:5px}
+.wallet-package-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wallet-package{min-width:0}
+.market-wallet-shortcut{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.market-wallet-shortcut>span{display:grid;gap:3px;padding-right:12px;border-right:1px solid var(--line)}
+.market-wallet-shortcut>span small{font:9px 'Courier New',monospace;color:var(--muted);letter-spacing:.8px}
+.market-wallet-shortcut>span strong{font:700 14px 'Courier New',monospace}
+@media(max-width:760px){
+ .society-layout{grid-template-columns:1fr}
+ .society-create-panel{order:-1}
+ .society-grid{grid-template-columns:1fr}
+ .territory-grid{grid-template-columns:1fr}
+ .territory-duty{align-items:flex-start;flex-direction:column}
+ .territory-card-foot{align-items:flex-start;flex-direction:column}
+ .territory-member{flex-direction:column}
+ .territory-member-actions{justify-content:flex-start}
+ .owner-territory-head{flex-direction:column}
+ .owner-duty-setting{width:100%;flex-wrap:wrap}
+ .wallet-package-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ .wallet-package-grid{grid-template-columns:1fr}
+ .market-intro-row{align-items:flex-start;flex-direction:column}
+ .market-wallet-shortcut{width:100%;justify-content:space-between}
+ .society-card-actions{align-items:stretch}
+ .society-card-actions .btn{flex:1;text-align:center}
+}
