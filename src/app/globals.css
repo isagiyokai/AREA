@@ -1155,3 +1155,14 @@ button,a{touch-action:manipulation}
  .society-card-actions{align-items:stretch}
  .society-card-actions .btn{flex:1;text-align:center}
 }
+
+/* Territory duty visibility and small-screen controls */
+.territory-progress{height:5px;width:min(240px,100%);margin-top:7px;overflow:hidden;background:#5b564d;border-radius:99px}
+.territory-progress span{display:block;height:100%;background:#e6a34c;border-radius:inherit;transition:width .2s ease}
+.territory-duty>div{min-width:0;flex:1}
+.territory-duty .territory-progress{width:100%;max-width:260px}
+.territory-card-foot .inline-confirmation{flex-basis:100%;min-width:100%}
+.society-chat-messages{overscroll-behavior:contain;scrollbar-gutter:stable}
+.society-chat-compose textarea{max-width:100%;min-height:72px}
+.society-chat-compose-foot span{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.territory-duty .btn{width:100%}.territory-progress{max-width:none}.territory-member-actions .btn{min-height:38px}.society-chat-compose-foot{gap:8px}.society-chat-compose-foot .btn{white-space:nowrap}}

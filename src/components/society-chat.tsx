@@ -35,10 +35,10 @@ export default function SocietyChat({currentUserId,currentUser,initialMessages}:
   }catch(reason){setError(reason instanceof Error?reason.message:"Could not send your message.");}
   finally{setBusy(false);}
  }
- return <><div className="society-chat-messages" ref={listRef} aria-live="polite">
+ return <><div className="society-chat-messages" ref={listRef} role="log" aria-label="Public society conversation" aria-live="polite" aria-relevant="additions">
   {!messages.length?<div className="society-chat-empty"><strong>The room is open.</strong><p>Bring the first topic. Someone from another corner might have something to say.</p></div>:messages.map(message=><article className={"society-chat-message "+(message.sender_id===currentUserId?"mine":"")} key={message.id}>
    <div className="society-chat-meta">{message.sender?<><Link href={"/u/"+encodeURIComponent(message.sender.username)}>{message.sender.display_name}</Link><span>@{message.sender.username}</span>{message.sender.area_class&&<b>{message.sender.area_class}{message.sender.area_grade?" · "+message.sender.area_grade:""}</b>}</>:<span>AREA citizen</span>}</div>
    <p>{message.body}</p><time>{new Date(message.created_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"})}</time>
   </article>)}
- </div><form className="society-chat-compose" onSubmit={send}><textarea value={draft} onChange={event=>setDraft(event.target.value)} maxLength={1500} rows={2} placeholder="What's happening across the street?"/><div className="society-chat-compose-foot"><span>{draft.length}/1500 · Public room · Keep it human</span><button className="btn primary" disabled={busy||!draft.trim()}>{busy?"Sending…":"Send to the street ↗"}</button></div>{error&&<p className="error" role="alert">{error}</p>}</form></>;
+ </div><form className="society-chat-compose" onSubmit={send}><textarea aria-label="Write to the public society room" value={draft} onChange={event=>setDraft(event.target.value)} maxLength={1500} rows={2} placeholder="What's happening across the street?"/><div className="society-chat-compose-foot"><span>{draft.length}/1500 · Public room · Keep it human</span><button className="btn primary" disabled={busy||!draft.trim()}>{busy?"Sending…":"Send to the street ↗"}</button></div>{error&&<p className="error" role="alert">{error}</p>}</form></>;
 }
