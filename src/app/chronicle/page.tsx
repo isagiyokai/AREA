@@ -11,6 +11,12 @@ type PulseRow = {
   active_citizens: number;
   arrivals_last_7d: number;
 };
+type ChronicleOutcome = {
+  selected_option_index: number;
+  vote_counts: number[];
+  total_votes: number;
+  decision: { options: string[] } | { options: string[] }[] | null;
+};
 type ChronicleRow = {
   id: string;
   title: string;
@@ -18,6 +24,7 @@ type ChronicleRow = {
   entry_type: "chapter" | "clue" | "decision" | "outcome";
   published_at: string | null;
   territory: { name: string } | { name: string }[] | null;
+  outcome?: ChronicleOutcome | null;
 };
 
 const typeLabel: Record<ChronicleRow["entry_type"], string> = {
@@ -43,6 +50,19 @@ export default async function ChroniclePage() {
     ]);
     pulse = (pulseResult.data ?? []) as PulseRow[];
     entries = (entryResult.data ?? []) as unknown as ChronicleRow[];
+    const outcomeEntryIds = entries.filter(entry => entry.entry_type === "outcome").map(entry => entry.id);
+    if (outcomeEntryIds.length) {
+      const { data: outcomeRows } = await supabase.from("area_chronicle_decision_outcomes")
+        .select("outcome_entry_id,selected_option_index,vote_counts,total_votes,decision:area_chronicle_decisions(options)")
+        .in("outcome_entry_id", outcomeEntryIds);
+      const outcomes = new Map((outcomeRows ?? []).map(row => [row.outcome_entry_id, {
+        selected_option_index: row.selected_option_index,
+        vote_counts: row.vote_counts,
+        total_votes: row.total_votes,
+        decision: row.decision,
+      }]));
+      entries = entries.map(entry => ({ ...entry, outcome: outcomes.get(entry.id) ?? null }));
+    }
   }
   const activeCitizens = pulse.reduce((sum, item) => sum + Number(item.active_citizens || 0), 0);
   const arrivals = pulse.reduce((sum, item) => sum + Number(item.arrivals_last_7d || 0), 0);
@@ -70,6 +90,16 @@ export default async function ChroniclePage() {
                 <div className="chronicle-entry-top"><span className="chronicle-entry-type">{typeLabel[entry.entry_type]}</span><time>{entry.published_at ? new Date(entry.published_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "Recently published"}</time></div>
                 <h3>{entry.title}</h3>
                 <p>{entry.body}</p>
+                {entry.entry_type === "outcome" && entry.outcome && (() => {
+                  const decision = Array.isArray(entry.outcome.decision) ? entry.outcome.decision[0] : entry.outcome.decision;
+                  const selected = decision?.options?.[entry.outcome.selected_option_index] ?? "Recorded choice";
+                  return <div className="chronicle-outcome-result">
+                    <span className="mini-label">CITIZEN DECISION / FINAL TALLY</span>
+                    <strong>{selected}</strong>
+                    <span>{number(entry.outcome.total_votes)} votes recorded</span>
+                    <div>{(decision?.options ?? []).map((option, index) => <span key={index}>{option} · {number(entry.outcome?.vote_counts?.[index] ?? 0)}</span>)}</div>
+                  </div>;
+                })()}
                 {territory && <span className="chronicle-entry-territory">TIED TO / {territory.name}</span>}
                 <ChronicleEntryActions entryId={entry.id} entryType={entry.entry_type}/>
               </article>
