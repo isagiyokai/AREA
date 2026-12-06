@@ -13,7 +13,8 @@ export default function AreaMarket({userId}:{userId:string|null}){
   sb.from("area_market_items").select("id,slug,name,description,category,price_ac").eq("active",true).order("price_ac",{ascending:true}),
   userId?sb.from("citizen_inventory").select("item_id,equipped").eq("user_id",userId):Promise.resolve({data:[] as Owned[],error:null}),
   sb.from("area_economy_settings").select("setting_value").eq("setting_key","ac_per_ngn").maybeSingle(),
-  userId?sb.rpc("get_market_member_benefits"):Promise.resolve({data:null,error:null})
+  userId?sb.rpc("get_market_member_benefits"):Promise.resolve({data:null,error:null}),
+  userId?sb.rpc("get_my_ac_wallet"):Promise.resolve({data:null,error:null})
  ]);if(catalogError)throw catalogError;if(memberBenefits?.error)throw memberBenefits.error;setItems((catalog??[]) as Item[]);setOwned((inventory??[]) as Owned[]);setAcPerNgn(Number(rate?.setting_value)||0);setBenefits((memberBenefits?.data??null) as Benefits|null);setWalletBalance(wallet?.balance_ac===undefined||wallet?.balance_ac===null?null:Number(wallet.balance_ac));setLoading(false);}
  useEffect(()=>{void refresh().catch(e=>{setError(e instanceof Error?e.message:"Market unavailable.");setLoading(false);});},[userId]);
  const categories=Array.from(new Set(items.map(item=>item.category))).sort();
