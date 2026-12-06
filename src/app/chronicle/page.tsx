@@ -25,6 +25,7 @@ type ChronicleRow = {
   published_at: string | null;
   territory: { name: string } | { name: string }[] | null;
   outcome?: ChronicleOutcome | null;
+  follows?: { id: string; title: string } | { id: string; title: string }[] | null;
 };
 
 const typeLabel: Record<ChronicleRow["entry_type"], string> = {
@@ -43,7 +44,7 @@ export default async function ChroniclePage() {
     const [pulseResult, entryResult] = await Promise.all([
       supabase.rpc("get_area_territory_pulse"),
       supabase.from("area_chronicle_entries")
-        .select("id,title,body,entry_type,published_at,territory:agbero_territories(name)")
+        .select("id,title,body,entry_type,published_at,territory:agbero_territories(name),follows:area_chronicle_entries!follows_entry_id(id,title)")
         .eq("status", "published")
         .order("published_at", { ascending: false })
         .limit(40),
@@ -86,7 +87,7 @@ export default async function ChroniclePage() {
           ) : entries.map(entry => {
             const territory = Array.isArray(entry.territory) ? entry.territory[0] ?? null : entry.territory;
             return (
-              <article className="chronicle-entry" key={entry.id}>
+              <article className="chronicle-entry" id={"chronicle-"+entry.id} key={entry.id}>
                 <div className="chronicle-entry-top"><span className="chronicle-entry-type">{typeLabel[entry.entry_type]}</span><time>{entry.published_at ? new Date(entry.published_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "Recently published"}</time></div>
                 <h3>{entry.title}</h3>
                 <p>{entry.body}</p>
@@ -100,6 +101,7 @@ export default async function ChroniclePage() {
                     <div>{(decision?.options ?? []).map((option, index) => <span key={index}>{option} · {number(entry.outcome?.vote_counts?.[index] ?? 0)}</span>)}</div>
                   </div>;
                 })()}
+                {entry.follows && (() => { const previous = Array.isArray(entry.follows) ? entry.follows[0] : entry.follows; return previous ? <Link className="chronicle-entry-territory" href={"#chronicle-"+previous.id}>CONTINUES FROM / {previous.title}</Link> : null; })()}
                 {territory && <span className="chronicle-entry-territory">TIED TO / {territory.name}</span>}
                 <ChronicleEntryActions entryId={entry.id} entryType={entry.entry_type}/>
               </article>

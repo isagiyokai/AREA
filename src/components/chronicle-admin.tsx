@@ -5,13 +5,15 @@ import { createClient } from "@/lib/supabase/client";
 
 type TerritoryOption = { id: string; name: string };
 type ClosedDecision = { decision_id: string; entry_id: string; title: string; options: string[]; closes_at: string };
+type FollowupEntry = { id: string; title: string };
 
-export default function ChronicleAdmin({ territories, closedDecisions }: { territories: TerritoryOption[]; closedDecisions: ClosedDecision[] }) {
+export default function ChronicleAdmin({ territories, closedDecisions, followupEntries }: { territories: TerritoryOption[]; closedDecisions: ClosedDecision[]; followupEntries: FollowupEntry[] }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [entryType, setEntryType] = useState<"chapter" | "clue" | "decision" | "outcome">("chapter");
   const [territoryId, setTerritoryId] = useState("");
+  const [followsEntryId, setFollowsEntryId] = useState("");
   const [decisionOptions, setDecisionOptions] = useState(["",""]);
   const [decisionDuration, setDecisionDuration] = useState("7");
   const [busy, setBusy] = useState(false);
@@ -39,6 +41,12 @@ export default function ChronicleAdmin({ territories, closedDecisions }: { terri
           p_closes_at: closesAt, p_territory_id: territoryId || null,
         });
         if (publishError) throw publishError;
+      } else if ((entryType === "chapter" || entryType === "clue") && followsEntryId) {
+        const { error: publishError } = await supabase.rpc("admin_publish_area_chronicle_followup", {
+          p_title: title.trim(), p_body: body.trim(), p_entry_type: entryType,
+          p_territory_id: territoryId || null, p_follows_entry_id: followsEntryId,
+        });
+        if (publishError) throw publishError;
       } else {
         const { error: publishError } = await supabase.rpc("admin_publish_area_chronicle_entry", {
           p_title: title.trim(), p_body: body.trim(), p_entry_type: entryType, p_territory_id: territoryId || null,
@@ -48,6 +56,7 @@ export default function ChronicleAdmin({ territories, closedDecisions }: { terri
       setTitle("");
       setBody("");
       setTerritoryId("");
+      setFollowsEntryId("");
       setDecisionOptions(["",""]);
       setMessage("Chronicle entry published.");
       router.refresh();
@@ -88,6 +97,7 @@ export default function ChronicleAdmin({ territories, closedDecisions }: { terri
         <label>ENTRY TYPE<select value={entryType} onChange={event => setEntryType(event.target.value as typeof entryType)}><option value="chapter">Chapter</option><option value="clue">Clue</option><option value="decision">Decision</option><option value="outcome">Outcome</option></select></label>
         {entryType === "decision" && <div className="chronicle-admin-options"><span className="mini-label">DECISION OPTIONS / 2–4</span>{decisionOptions.map((option,index)=><input key={index} value={option} maxLength={100} placeholder={"Option "+(index+1)} onChange={event=>setDecisionOptions(values=>values.map((value,i)=>i===index?event.target.value:value))} />)}<div className="chronicle-admin-option-tools">{decisionOptions.length<4&&<button type="button" className="text-action" onClick={()=>setDecisionOptions(values=>[...values,""])}>+ Add option</button>}{decisionOptions.length>2&&<button type="button" className="text-action" onClick={()=>setDecisionOptions(values=>values.slice(0,-1))}>Remove last</button>}<label>VOTING CLOSES<select value={decisionDuration} onChange={event=>setDecisionDuration(event.target.value)}><option value="1">In 24 hours</option><option value="3">In 3 days</option><option value="7">In 7 days</option><option value="14">In 14 days</option><option value="0">No closing date</option></select></label></div></div>}
         <label>THE RECORD<textarea value={body} onChange={event => setBody(event.target.value)} minLength={1} maxLength={5000} rows={5} required placeholder="Write what happened, what is uncertain, or what citizens need to decide." /></label>
+        {(entryType === "chapter" || entryType === "clue") && followupEntries.length > 0 && <label>CONTINUES FROM (OPTIONAL)<select value={followsEntryId} onChange={event => setFollowsEntryId(event.target.value)}><option value="">No linked consequence</option>{followupEntries.map(entry => <option key={entry.id} value={entry.id}>{entry.title}</option>)}</select></label>}
         <label>LINK TO TERRITORY (OPTIONAL)<select value={territoryId} onChange={event => setTerritoryId(event.target.value)}><option value="">No territory link</option>{territories.map(territory => <option key={territory.id} value={territory.id}>{territory.name}</option>)}</select></label>
         <button className="btn primary" type="submit" disabled={busy || title.trim().length < 4 || !body.trim() || (entryType === "decision" && (decisionOptions.filter(value=>value.trim()).length<2 || new Set(decisionOptions.filter(value=>value.trim()).map(value=>value.trim().toLowerCase())).size!==decisionOptions.filter(value=>value.trim()).length))}>{busy ? "Publishing…" : "Publish to Chronicle ↗"}</button>
       </form>
