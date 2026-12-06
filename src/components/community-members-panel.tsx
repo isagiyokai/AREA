@@ -24,6 +24,8 @@ export default function CommunityMembersPanel({ communityId, isOwner, isModerato
   const [banTarget,setBanTarget] = useState<string|null>(null);
   const [banReason,setBanReason] = useState("");
   const [banDuration,setBanDuration] = useState("168");
+  const [memberSearch,setMemberSearch] = useState("");
+  const [roleFilter,setRoleFilter] = useState<"all"|"owner"|"moderator"|"member">("all");
 
   const loadMembers = useCallback(async () => {
     setLoading(true);
@@ -76,17 +78,26 @@ export default function CommunityMembersPanel({ communityId, isOwner, isModerato
     setBusy(null);
   }
 
-  const formatExpiry=(value:string|null)=>value?new Intl.DateTimeFormat("en-NG",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"Permanent";
+  const formatExpiry=(value:string|null)=>value?new Intl.DateTimeFormat("en-NG",{dateStyle:"medium",timeStyle:"short",timeZone:"Africa/Lagos"}).format(new Date(value)):"Permanent";
+  const visibleMembers=members.filter(member=>{
+    const query=memberSearch.trim().toLowerCase();
+    const matchesQuery=!query||(member.username+" "+member.display_name+" "+(member.area_grade??"")+" "+(member.area_class??"")).toLowerCase().includes(query);
+    return matchesQuery&&(roleFilter==="all"||member.role===roleFilter);
+  });
 
   return <section style={panelStyle} aria-label="Community members and restrictions">
     <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:10,marginBottom:8}}>
       <div><span className="mini-label">THE PEOPLE HERE</span><h2 style={{font:"700 21px Georgia,serif",margin:"7px 0 2px"}}>Members</h2></div>
-      <span style={{color:"var(--muted)",font:"10px 'Courier New',monospace"}}>{members.length}{members.length===200?"+":""} shown</span>
+      <span style={{color:"var(--muted)",font:"10px 'Courier New',monospace"}}>{visibleMembers.length} of {members.length}{members.length===200?"+":""} shown</span>
     </div>
     <p style={{margin:"0 0 12px",color:"var(--muted)",fontSize:11,lineHeight:1.6}}>The member directory is visible only to people who have joined this community.</p>
     {error&&<p role="alert" style={{color:"var(--accent)",fontSize:11}}>{error}</p>}
     {notice&&<p role="status" style={{color:"var(--green)",fontSize:11}}>{notice}</p>}
-    {loading?<p style={{color:"var(--muted)",fontSize:11}}>Loading members…</p>:members.length===0?<p style={{color:"var(--muted)",fontSize:11}}>No members to show yet.</p>:members.map(member=>{
+    {!loading&&members.length>0&&<div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) auto",gap:8,margin:"12px 0"}}>
+      <input aria-label="Search community members" type="search" value={memberSearch} onChange={e=>setMemberSearch(e.target.value)} placeholder="Find a citizen by name, username or grade…" style={fieldStyle}/>
+      <select aria-label="Filter members by role" value={roleFilter} onChange={e=>setRoleFilter(e.target.value as typeof roleFilter)} style={{...fieldStyle,width:"auto",minWidth:112}}><option value="all">All roles</option><option value="owner">Owners</option><option value="moderator">Moderators</option><option value="member">Members</option></select>
+    </div>}
+    {loading?<p aria-live="polite" style={{color:"var(--muted)",fontSize:11}}>Loading members…</p>:members.length===0?<p style={{color:"var(--muted)",fontSize:11}}>No members to show yet.</p>:visibleMembers.length===0?<p style={{color:"var(--muted)",fontSize:11}}>No members match those filters.</p>:visibleMembers.map(member=>{
       const key=member.user_id;
       const canBan=member.role==="member"||(isOwner&&member.role==="moderator");
       return <div key={member.user_id} style={{borderTop:"1px solid var(--line)"}}>
