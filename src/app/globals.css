@@ -1101,3 +1101,14 @@ button,a{touch-action:manipulation}
  .market-member-benefit{align-items:flex-start;flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){.wallet-package,.market-item{transition:none}}
+
+
+/* Economy controls: quick filters stay compact and keyboard accessible. */
+.wallet-history-filters,.market-category-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wallet-history-filters button,.market-category-filter button{min-height:34px;padding:7px 10px;border:1px solid var(--line);background:transparent;color:var(--muted);font:9px 'Courier New',monospace;letter-spacing:.4px;cursor:pointer}
+.wallet-history-filters button.active,.market-category-filter button.active{background:#25231f;border-color:#25231f;color:#f7f3e9}
+.market-category-filter{margin:18px 0}
+.market-category-filter button small{margin-left:5px;opacity:.75}
+.wallet-history .wallet-section-head{align-items:center;flex-wrap:wrap}
+.wallet-history-filters button:focus-visible,.market-category-filter button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:560px){.wallet-history .wallet-section-head{align-items:flex-start;flex-direction:column}.market-category-filter{gap:5px}.market-category-filter button{flex:1 1 auto;text-align:center}}
