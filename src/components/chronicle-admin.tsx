@@ -4,8 +4,9 @@ import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type TerritoryOption = { id: string; name: string };
+type ClosedDecision = { decision_id: string; entry_id: string; title: string; options: string[]; closes_at: string };
 
-export default function ChronicleAdmin({ territories }: { territories: TerritoryOption[] }) {
+export default function ChronicleAdmin({ territories, closedDecisions }: { territories: TerritoryOption[]; closedDecisions: ClosedDecision[] }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -16,6 +17,12 @@ export default function ChronicleAdmin({ territories }: { territories: Territory
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [resolutionDecisionId, setResolutionDecisionId] = useState("");
+  const [resolutionOptionIndex, setResolutionOptionIndex] = useState("0");
+  const [resolutionText, setResolutionText] = useState("");
+  const [resolutionBusy, setResolutionBusy] = useState(false);
+  const [resolutionError, setResolutionError] = useState("");
+  const [resolutionMessage, setResolutionMessage] = useState("");
 
   async function publish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,6 +58,26 @@ export default function ChronicleAdmin({ territories }: { territories: Territory
     }
   }
 
+  async function recordOutcome(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!resolutionDecisionId) return;
+    setResolutionBusy(true); setResolutionError(""); setResolutionMessage("");
+    try {
+      const supabase = createClient();
+      const { error: recordError } = await supabase.rpc("admin_record_area_chronicle_outcome", {
+        p_decision_id: resolutionDecisionId,
+        p_selected_option_index: Number(resolutionOptionIndex),
+        p_outcome_text: resolutionText.trim(),
+      });
+      if (recordError) throw recordError;
+      setResolutionText(""); setResolutionDecisionId("");
+      setResolutionMessage("The outcome has been added to the public Chronicle.");
+      router.refresh();
+    } catch (cause) {
+      setResolutionError(cause instanceof Error ? cause.message : "Could not record this outcome.");
+    } finally { setResolutionBusy(false); }
+  }
+
   return (
     <section className="chronicle-admin">
       <span className="mini-label">LIVING WORLD / CHRONICLE DESK</span>
@@ -64,6 +91,23 @@ export default function ChronicleAdmin({ territories }: { territories: Territory
         <label>LINK TO TERRITORY (OPTIONAL)<select value={territoryId} onChange={event => setTerritoryId(event.target.value)}><option value="">No territory link</option>{territories.map(territory => <option key={territory.id} value={territory.id}>{territory.name}</option>)}</select></label>
         <button className="btn primary" type="submit" disabled={busy || title.trim().length < 4 || !body.trim() || (entryType === "decision" && (decisionOptions.filter(value=>value.trim()).length<2 || new Set(decisionOptions.filter(value=>value.trim()).map(value=>value.trim().toLowerCase())).size!==decisionOptions.filter(value=>value.trim()).length))}>{busy ? "Publishing…" : "Publish to Chronicle ↗"}</button>
       </form>
+      {closedDecisions.length > 0 && <div className="chronicle-admin-options" style={{ marginTop: 28, paddingTop: 22, borderTop: "1px solid var(--line, rgba(255,255,255,.12))" }}>
+        <span className="mini-label">CLOSED DECISIONS / RECORD THE CONSEQUENCE</span>
+        <p>Choose a decision whose voting window has ended. The selected option must hold or share the highest vote count. If there is a tie, explain how the society is proceeding.</p>
+        <form onSubmit={recordOutcome}>
+          <label>DECISION TO RESOLVE<select value={resolutionDecisionId} onChange={event => { setResolutionDecisionId(event.target.value); setResolutionOptionIndex("0"); }} required>
+            <option value="">Choose a closed decision</option>
+            {closedDecisions.map(item => <option key={item.decision_id} value={item.decision_id}>{item.title}</option>)}
+          </select></label>
+          {resolutionDecisionId && <label>RESULT<select value={resolutionOptionIndex} onChange={event => setResolutionOptionIndex(event.target.value)}>
+            {(closedDecisions.find(item => item.decision_id === resolutionDecisionId)?.options ?? []).map((option, index) => <option key={index} value={index}>{option}</option>)}
+          </select></label>}
+          <label>WHAT HAPPENED NEXT<textarea value={resolutionText} onChange={event => setResolutionText(event.target.value)} minLength={1} maxLength={3000} rows={4} required placeholder="Record what was carried out, what changed, or why the result led somewhere unexpected." /></label>
+          <button className="btn primary" type="submit" disabled={resolutionBusy || !resolutionDecisionId || !resolutionText.trim()}>{resolutionBusy ? "Recording…" : "Publish recorded outcome ↗"}</button>
+        </form>
+        {resolutionError && <p className="error" role="alert">{resolutionError}</p>}
+        {resolutionMessage && <p className="chronicle-admin-status" role="status">{resolutionMessage}</p>}
+      </div>}
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="chronicle-admin-status" role="status">{message}</p>}
     </section>
