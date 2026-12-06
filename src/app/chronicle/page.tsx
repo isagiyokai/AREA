@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ChronicleEntryActions from "@/components/chronicle-entry-actions";
 import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,7 @@ export default async function ChroniclePage() {
                 <h3>{entry.title}</h3>
                 <p>{entry.body}</p>
                 {territory && <span className="chronicle-entry-territory">TIED TO / {territory.name}</span>}
+                <ChronicleEntryActions entryId={entry.id} entryType={entry.entry_type}/>
               </article>
             );
           })}
