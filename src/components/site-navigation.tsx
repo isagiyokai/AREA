@@ -124,14 +124,14 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
             <button type="button" onClick={() => setMoreExpanded(false)} aria-expanded="true">Collapse ↑</button>
           </div>}
           <div className="area-mobile-more-options">
-            {mobileOptions.map(item => (
-              <Link key={item.href} href={item.href} className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }} aria-current={active(pathname, item.href) ? "page" : undefined}>
+            {mobileOptions.map((item, index) => (
+              <Link key={item.href} href={item.href} style={{ animationDelay: `${index * 28}ms` }} className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }} aria-current={active(pathname, item.href) ? "page" : undefined}>
                 {moreExpanded && <span className="area-mobile-app-mark" aria-hidden="true">{item.mark}</span>}
                 <span className="area-mobile-option-label">{item.label}</span>
                 {item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}
               </Link>
             ))}
-            {!signedIn && <Link href="/login" className="area-mobile-more-option" onClick={() => setMoreOpen(false)}>Sign in</Link>}
+            {!signedIn && <Link href="/login" className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }}><span className="area-mobile-app-mark" aria-hidden="true">IN</span><span className="area-mobile-option-label">Sign in</span></Link>}
             {signedIn && <form action="/auth/signout" method="post"><button type="submit" className="area-mobile-signout">Sign out</button></form>}
           </div>
         </nav>
