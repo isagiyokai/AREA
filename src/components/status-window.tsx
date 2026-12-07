@@ -26,6 +26,8 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   const [voiceOn, setVoiceOn] = useState(false);
   const [voiceMessage, setVoiceMessage] = useState("");
   const recognition = useRef<SpeechRecognitionLike | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
   const voiceEnabled = useRef(false);
 
   const loadStatus = useCallback(async () => {
@@ -49,10 +51,24 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   useEffect(() => { if (open && !citizen) void loadStatus(); }, [open, citizen, loadStatus]);
   useEffect(() => {
-    if (!open) return;
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    if (!open) {
+      triggerRef.current?.focus();
+      return;
+    }
+    const dialog = dialogRef.current;
+    dialog?.focus();
+    const manageDialog = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); return; }
+      if (event.key !== "Tab" || !dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+      if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", manageDialog);
+    return () => window.removeEventListener("keydown", manageDialog);
   }, [open]);
 
   const stopVoice = useCallback(() => {
@@ -80,7 +96,12 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
         setVoiceMessage("Status opened.");
       }
     };
-    engine.onerror = () => setVoiceMessage("Voice recognition paused. Check microphone permission or use the Status button.");
+    engine.onerror = () => {
+      voiceEnabled.current = false;
+      recognition.current = null;
+      setVoiceOn(false);
+      setVoiceMessage("Voice access stopped. Check microphone permission or use the Status button.");
+    };
     engine.onend = () => {
       if (voiceEnabled.current && recognition.current === engine) {
         try { engine.start(); } catch { /* Browser is already restarting the recognizer. */ }
@@ -100,13 +121,13 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   return <>
     <div className="area-status-controls">
-      <button type="button" className={voiceOn ? "area-status-drone is-listening" : "area-status-drone"} onClick={() => setOpen(true)} aria-label="Open citizen status" aria-haspopup="dialog" aria-expanded={open} title={voiceOn ? "Citizen status · voice active" : "Citizen status"}>
+      <button ref={triggerRef} type="button" className={voiceOn ? "area-status-drone is-listening" : "area-status-drone"} onClick={() => setOpen(true)} aria-label="Open citizen status" aria-haspopup="dialog" aria-expanded={open} title={voiceOn ? "Citizen status · voice active" : "Citizen status"}>
         <span className="area-status-drone-logo" aria-hidden="true">⌘</span>
         <span className="area-status-drone-signal" aria-hidden="true" />
       </button>
     </div>
     {open && <div className="area-status-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="area-status-window" role="dialog" aria-modal="true" aria-labelledby="area-status-title">
+      <section ref={dialogRef} tabIndex={-1} className="area-status-window" role="dialog" aria-modal="true" aria-labelledby="area-status-title">
         <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>
         <header className="area-status-heading"><div><span className="area-status-overline">PERSONAL STATUS</span><h2 id="area-status-title">STATUS<span>.</span></h2></div><span className="area-status-live"><i/> ACTIVE PROFILE</span></header>
         <div className="area-status-voice-row">
@@ -115,7 +136,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
             <span className="area-status-voice-indicator" aria-hidden="true" />{voiceOn ? "Disable voice" : "Enable voice"}
           </button>
         </div>
-        {voiceMessage && <p className="area-status-voice-message" role="status">{voiceMessage}</p>}
+        {voiceMessage && <p className="area-status-voice-message" role="status" aria-live="polite">{voiceMessage}</p>}
         {loading ? <div className="area-status-loading">Synchronising citizen record…</div> : <>
           <div className="area-status-identity"><div className="area-status-avatar">{(citizen?.display_name || "A").slice(0,1).toUpperCase()}</div><div><strong>{citizen?.display_name || "Citizen"}</strong><span>@{citizen?.username || "unknown"}</span></div><span className="area-status-class">{(citizen?.area_class || "UNCLASSIFIED").toUpperCase()}</span></div>
           <div className="area-status-grid">
