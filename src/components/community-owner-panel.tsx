@@ -75,7 +75,7 @@ export default function CommunityOwnerPanel({communityId,initialName,initialDesc
    <small style={{color:"var(--muted)",fontSize:10,lineHeight:1.5}}>Changing this affects new entries only. Existing members keep their membership. Active bans still take priority.</small>
    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}><small style={{color:"var(--muted)",fontSize:10}}>Community URL stays fixed.</small><button className="btn primary" type="submit" disabled={busy||name.trim().length<3}>{busy?"Saving…":"Save changes"}</button></div>
   </form>}
-  <div style={{borderTop:"1px solid var(--line)",marginTop:16,paddingTop:14}}>
+  <div id="join-requests" style={{borderTop:"1px solid var(--line)",marginTop:16,paddingTop:14}}>
    <span className="mini-label">JOIN REQUESTS</span><h3 style={{font:"700 17px Georgia,serif",margin:"6px 0 8px"}}>People asking to enter</h3>
    {!requests.length?<p style={{fontSize:11,color:"var(--muted)"}}>No pending requests.</p>:requests.map(row=><div key={row.request_id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap",padding:"10px 0",borderTop:"1px solid var(--line)"}}>
     <div style={{minWidth:0,flex:"1 1 180px"}}><strong style={{fontSize:12}}>{row.display_name||row.username}</strong><div style={{font:"10px 'Courier New',monospace",color:"var(--muted)"}}>@{row.username} · {date(row.created_at)}</div>{row.message&&<p style={{fontSize:11,margin:"5px 0 0",color:"var(--muted)"}}>{row.message}</p>}</div>
