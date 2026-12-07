@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import BlockCitizen from "@/components/block-citizen";
@@ -38,6 +39,7 @@ function renderStreetText(value:string){
  return nodes;
 }
 export default function Feed({initialPosts,initialFollowingPosts,signedIn,currentUserId,blockedUserIds,loadFallback=true,emptyMessage,streamTitle,communityId=null}:{initialPosts:Post[];initialFollowingPosts:Post[];signedIn:boolean;currentUserId:string|null;blockedUserIds:string[];loadFallback?:boolean;emptyMessage?:string;streamTitle?:string;communityId?:string|null}){
+ const router=useRouter();
  const [posts,setPosts]=useState(initialPosts),[followingPosts,setFollowingPosts]=useState(initialFollowingPosts),[activeStream,setActiveStream]=useState<"street"|"following">("street"),[content,setContent]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const [actionNotice,setActionNotice]=useState("");
  const [composeMode,setComposeMode]=useState<"post"|"poll">("post"),[pollOptions,setPollOptions]=useState(["",""]),[pollDuration,setPollDuration]=useState("3"),[quoteTarget,setQuoteTarget]=useState<Post|null>(null);
@@ -68,13 +70,28 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
   try{const sb=createClient();const [rr]=await Promise.all([sb.from("replies").select("id,post_id,content,created_at,author_id,profiles!replies_author_id_fkey(username,display_name,area_class)").eq("post_id",postId).order("created_at",{ascending:true}),loadChallenges(postId)]);if(rr.error)throw rr.error;setReplies(v=>({...v,[postId]:((rr.data??[]) as Reply[]).filter(reply=>!blockedSet.has(reply.author_id))}));}
   catch(e){setErrors(v=>({...v,[postId]:e instanceof Error?e.message:"Could not load this conversation."}));}finally{setLoading(null);}}
  async function submitReply(postId:string){const text=(drafts[postId]??"").trim();if(!text||text.length>300)return;if(!signedIn){window.location.href="/login";return;}setReplyBusy(postId);setErrors(v=>({...v,[postId]:""}));
-  try{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error("Please sign in again.");const {data,error}=await sb.from("replies").insert({post_id:postId,author_id:user.id,content:text}).select("id,post_id,content,created_at,author_id,profiles!replies_author_id_fkey(username,display_name,area_class)").single();if(error)throw error;setReplies(v=>({...v,[postId]:[...(v[postId]??[]),data as Reply]}));setDrafts(v=>({...v,[postId]:""}));setActionNotice("Your reply is in the conversation.");}
-  catch(e){setErrors(v=>({...v,[postId]:e instanceof Error?e.message:"Could not send your reply."}));}finally{setReplyBusy(null);}}
+  try{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error("Please sign in again.");
+   const {error:insertError}=await sb.from("replies").insert({post_id:postId,author_id:user.id,content:text});if(insertError)throw insertError;
+   setDrafts(v=>({...v,[postId]:""}));setActionNotice("Your reply is in the conversation.");
+   const {data:freshReplies,error:refreshError}=await sb.from("replies").select("id,post_id,content,created_at,author_id,profiles!replies_author_id_fkey(username,display_name,area_class)").eq("post_id",postId).order("created_at",{ascending:true});
+   if(refreshError){router.refresh();setErrors(v=>({...v,[postId]:"Your reply was sent, but the conversation could not refresh. Reopen it to see the reply."}));return;}
+   setReplies(v=>({...v,[postId]:((freshReplies??[]) as Reply[]).filter(reply=>!blockedSet.has(reply.author_id))}));
+  }catch(e){setErrors(v=>({...v,[postId]:e instanceof Error?e.message:"Could not send your reply."}));}finally{setReplyBusy(null);}}
  function callOut(postId:string,userId:string,name:string){if(!signedIn){window.location.href="/login";return;}setTarget({postId,userId,name});setChallengeError("");if(openPostId!==postId)void toggleThread(postId);}
- async function sendChallenge(){if(!target||!currentUserId)return;setChallengeBusy(true);setChallengeError("");try{const sb=createClient();const {error}=await sb.rpc("create_argument_challenge",{p_post_id:target.postId,p_opponent_id:target.userId,p_intensity:1});if(error)throw error;await loadChallenges(target.postId);setTarget(null);}catch(e){setChallengeError(e instanceof Error?e.message:"Could not publish callout.");}finally{setChallengeBusy(false);}}
+ async function sendChallenge(){if(!target||!currentUserId)return;setChallengeBusy(true);setChallengeError("");try{
+  const sb=createClient();const calloutTarget=target;const {data,error}=await sb.rpc("create_argument_challenge",{p_post_id:calloutTarget.postId,p_opponent_id:calloutTarget.userId,p_intensity:1});if(error)throw error;
+  const created={...(data as Challenge),challenger:null,challenged:{username:"",display_name:calloutTarget.name}} as Challenge;
+  setChallenges(v=>({...v,[calloutTarget.postId]:[created,...(v[calloutTarget.postId]??[]).filter(item=>item.id!==created.id)]}));setLoaded(v=>({...v,[calloutTarget.postId]:true}));setTarget(null);setActionNotice("Your public callout is live in the conversation.");
+  void loadChallenges(calloutTarget.postId).catch(()=>{});router.refresh();
+ }catch(e){setChallengeError(e instanceof Error?e.message:"Could not publish callout.");}finally{setChallengeBusy(false);}}
  async function respond(c:Challenge,accept:boolean){setChallengeBusy(true);setChallengeError("");try{const sb=createClient();const {error}=await sb.rpc("respond_argument_challenge",{p_challenge_id:c.id,p_accept:accept});if(error)throw error;await loadChallenges(c.post_id);}catch(e){setChallengeError(e instanceof Error?e.message:"Could not update invitation.");}finally{setChallengeBusy(false);}}
  async function end(c:Challenge){setChallengeBusy(true);setChallengeError("");try{const sb=createClient();const {error}=await sb.rpc("end_argument_challenge",{p_challenge_id:c.id});if(error)throw error;await loadChallenges(c.post_id);}catch(e){setChallengeError(e instanceof Error?e.message:"Could not end exchange.");}finally{setChallengeBusy(false);}}
- async function escalate(c:Challenge,nextIntensity:2|3){setChallengeBusy(true);setChallengeError("");try{const sb=createClient();const {error}=await sb.rpc("request_argument_escalation",{p_challenge_id:c.id,p_requested_intensity:nextIntensity});if(error)throw error;await loadChallenges(c.post_id);}catch(e){setChallengeError(e instanceof Error?e.message:"Could not raise the intensity.");}finally{setChallengeBusy(false);}}
+ async function escalate(c:Challenge,nextIntensity:2|3){setChallengeBusy(true);setChallengeError("");try{
+  const sb=createClient();const {error}=await sb.rpc("request_argument_escalation",{p_challenge_id:c.id,p_requested_intensity:nextIntensity});if(error)throw error;
+  setChallenges(v=>({...v,[c.post_id]:(v[c.post_id]??[]).map(item=>item.id===c.id?{...item,intensity:nextIntensity}:item)}));
+  setActionNotice(nextIntensity===2?"Escalation confirmed. The exchange is now Heated.": "Escalation confirmed. The exchange is now Full Wahala.");
+  void loadChallenges(c.post_id).catch(()=>{});router.refresh();
+ }catch(e){setChallengeError(e instanceof Error?e.message:"Could not raise the intensity.");}finally{setChallengeBusy(false);}}
  useEffect(()=>{if(!signedIn||!currentUserId){setBookmarkData({});return;}let cancelled=false;const ids=Array.from(new Set([...posts,...followingPosts].map(p=>p.id)));if(!ids.length){setBookmarkData({});return;}const sb=createClient();void sb.from("post_bookmarks").select("post_id").eq("user_id",currentUserId).in("post_id",ids).then(({data,error})=>{if(cancelled)return;if(error){setBookmarkError("Saved posts are temporarily unavailable.");return;}const next:Record<string,boolean>={};for(const row of data??[])next[row.post_id]=true;setBookmarkData(next);});return()=>{cancelled=true;};},[posts,followingPosts,signedIn,currentUserId]);
  async function toggleBookmark(postId:string){if(!signedIn||!currentUserId){window.location.href="/login";return;}setBookmarkError("");const saved=!!bookmarkData[postId];try{const sb=createClient();const result=saved?await sb.from("post_bookmarks").delete().eq("post_id",postId).eq("user_id",currentUserId):await sb.from("post_bookmarks").insert({post_id:postId,user_id:currentUserId});if(result.error)throw result.error;setBookmarkData(v=>({...v,[postId]:!saved}));setActionNotice(saved?"Removed from your saved posts.":"Saved to your bookmarks.");if(saved&&!loadFallback)setPosts(v=>v.filter(post=>post.id!==postId));}catch(e){setBookmarkError(e instanceof Error?e.message:"Could not update saved posts.");}}
  useEffect(()=>{let cancelled=false;const ids=Array.from(new Set([...posts,...followingPosts].map(p=>p.id)));if(!ids.length){setRepostData({});return;}const sb=createClient();void sb.from("post_reposts").select("post_id,user_id").in("post_id",ids).then(({data,error})=>{if(cancelled)return;if(error){setRepostError("Reposts are temporarily unavailable.");return;}const next:Record<string,{count:number;mine:boolean}>={};for(const row of (data??[]) as RepostRow[]){const item=next[row.post_id]??{count:0,mine:false};item.count+=1;if(row.user_id===currentUserId)item.mine=true;next[row.post_id]=item;}setRepostData(next);});return()=>{cancelled=true;};},[posts,followingPosts,currentUserId]);

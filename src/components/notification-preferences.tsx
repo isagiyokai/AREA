@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Preferences = {
@@ -21,6 +21,7 @@ const categories: { key: keyof Preferences; title: string; detail: string }[] = 
 
 export default function NotificationPreferences({ userId, initial }: { userId: string; initial: Preferences }) {
   const [values, setValues] = useState(initial);
+  const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState<keyof Preferences | null>(null);
   const [error, setError] = useState("");
   async function toggle(key: keyof Preferences, checked: boolean) {
@@ -40,15 +41,32 @@ export default function NotificationPreferences({ userId, initial }: { userId: s
     }
     setSaving(null);
   }
-  return <section className="panel notification-preferences">
-    <div className="notifications-heading"><div><span className="mini-label">YOUR SIGNAL SETTINGS</span><h2 className="heading">What reaches you</h2></div><span className="notification-save-state">{saving ? "Saving…" : "Changes save automatically"}</span></div>
-    <div className="notification-preference-list">
-      {categories.map(category => <label className="notification-preference" key={category.key}>
-        <span><strong>{category.title}</strong><small>{category.detail}</small></span>
-        <input type="checkbox" checked={values[category.key]} disabled={saving !== null} onChange={event => void toggle(category.key, event.target.checked)} />
-      </label>)}
-    </div>
-    {error && <p className="error" role="alert">{error}</p>}
-    <p className="notification-preference-note">Turning a category off stops new notifications in that category. It does not delete your existing notification history.</p>
-  </section>;
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+  return <>
+    <button type="button" className="notification-settings-launcher" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
+      <span className="notification-settings-icon" aria-hidden="true">⚙</span>
+      <span><strong>Notification settings</strong><small>Choose what reaches you · 5 controls</small></span>
+      <span className="notification-settings-open" aria-hidden="true">↗</span>
+    </button>
+    {open && <div className="notification-drawer-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <section className="notification-drawer" role="dialog" aria-modal="true" aria-labelledby="notification-drawer-title">
+        <div className="notification-drawer-grip" aria-hidden="true"/>
+        <div className="notification-drawer-heading"><div><span className="mini-label">YOUR SIGNAL SETTINGS</span><h2 id="notification-drawer-title">What reaches you</h2></div><button type="button" className="notification-drawer-close" onClick={() => setOpen(false)} aria-label="Close notification settings">×</button></div>
+        <span className="notification-save-state">{saving ? "Saving…" : "Changes save automatically"}</span>
+        <div className="notification-preference-list">
+          {categories.map(category => <label className="notification-preference" key={category.key}>
+            <span><strong>{category.title}</strong><small>{category.detail}</small></span>
+            <input type="checkbox" checked={values[category.key]} disabled={saving !== null} onChange={event => void toggle(category.key, event.target.checked)} />
+          </label>)}
+        </div>
+        {error && <p className="error" role="alert">{error}</p>}
+        <p className="notification-preference-note">Turning a category off stops new notifications in that category. It does not delete your existing notification history.</p>
+      </section>
+    </div>}
+  </>;
 }

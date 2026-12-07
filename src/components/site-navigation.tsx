@@ -129,8 +129,8 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {moreExpanded && <div className="area-mobile-more-head">
-            <span className="mini-label">CHOOSE YOUR NEXT STOP</span>
+          {moreExpanded && <div className="area-mobile-more-head" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+            <span className="mini-label">CHOOSE YOUR NEXT STOP · SWIPE DOWN TO DOCK</span>
             <button type="button" onClick={() => setMoreExpanded(false)} aria-expanded="true">Collapse ↑</button>
           </div>}
           <div className="area-mobile-more-options">

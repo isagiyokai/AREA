@@ -1313,3 +1313,35 @@ button,a{touch-action:manipulation}
 }
 @keyframes area-more-backdrop-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.area-mobile-more-backdrop{animation:none}}
+
+/* Compact notification preferences launcher and accessible drawer */
+.notification-settings-launcher{width:min(100%,760px);display:flex;align-items:center;gap:13px;margin:18px 0;padding:13px 15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left;cursor:pointer}
+.notification-settings-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid var(--ink);background:var(--paper-deep);color:var(--accent);font-size:20px}
+.notification-settings-launcher>span:nth-child(2){display:grid;gap:4px;min-width:0}
+.notification-settings-launcher strong{font:700 13px Georgia,serif}
+.notification-settings-launcher small{font:10px 'Courier New',monospace;color:var(--muted)}
+.notification-settings-open{margin-left:auto;color:var(--accent);font-size:17px}
+.notification-drawer-backdrop{position:fixed;z-index:120;inset:0;display:flex;justify-content:flex-end;background:rgba(24,22,19,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.notification-drawer{width:min(440px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;padding:26px 23px calc(24px + env(safe-area-inset-bottom));background:var(--paper);border-left:1px solid var(--ink);box-shadow:-12px 0 36px #211f1b30;animation:notification-drawer-in .2s ease-out both}
+.notification-drawer-grip{display:none}
+.notification-drawer-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:9px}
+.notification-drawer-heading h2{font:700 24px Georgia,serif;margin:8px 0 0}
+.notification-drawer-close{width:36px;height:36px;border:1px solid var(--line);background:var(--paper-deep);color:var(--ink);font-size:23px;line-height:1;cursor:pointer}
+.notification-save-state{display:block;margin-bottom:14px;font:10px 'Courier New',monospace;color:var(--muted)}
+.notification-preference-list{border-top:1px solid var(--line)}
+.notification-preference{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.notification-preference>span{display:grid;gap:5px;min-width:0}
+.notification-preference strong{font-size:12px}
+.notification-preference small{font-size:10px;line-height:1.45;color:var(--muted)}
+.notification-preference input{width:19px;height:19px;flex:0 0 19px;accent-color:var(--accent)}
+.notification-preference-note{font-size:10px;line-height:1.6;color:var(--muted);margin-top:15px}
+@keyframes notification-drawer-in{from{opacity:.6;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:600px){
+ .notification-drawer-backdrop{align-items:flex-end;justify-content:center}
+ .notification-drawer{width:100%;height:auto;max-height:min(82vh,720px);padding:12px 18px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--ink);border-bottom:0;animation:notification-drawer-up .2s ease-out both}
+ .notification-drawer-grip{display:block;width:42px;height:4px;margin:0 auto 15px;border-radius:4px;background:var(--line)}
+ .notification-drawer-heading h2{font-size:21px}
+}
+@keyframes notification-drawer-up{from{opacity:.65;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.notification-drawer,.notification-drawer-backdrop{animation:none}}
+@media(max-width:680px){.area-mobile-more{touch-action:pan-y}.area-mobile-more-head{touch-action:pan-y}}
