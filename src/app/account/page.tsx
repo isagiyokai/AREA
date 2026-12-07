@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProfileEditor from "@/components/profile-editor";
+import NotificationPreferences from "@/components/notification-preferences";
 
 const gradePaths:Record<string,string[]>={
  slums:["Street Rookie","Survivor","Street Material","Landlord","Made Man"],
@@ -27,13 +28,14 @@ export default async function Account(){
  if(!supabase)redirect("/login");
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login");
- const [{data:profile},{data:notifications},{count:unreadCount},{data:isAdmin},{data:penance},{data:starterIntro},{data:promotion}]=await Promise.all([
+ const [{data:profile},{data:notifications},{count:unreadCount},{data:isAdmin},{data:penance},{data:starterIntro},{data:promotion},{data:notificationPreferences}]=await Promise.all([
   supabase.from("profiles").select("username,display_name,bio,area_class,area_grade,area_entry_tier,created_at").eq("id",user.id).single(),
   supabase.from("notifications").select("id,notification_type,message,actor_id,post_id,community_case_id,chronicle_entry_id,introduction_id,created_at,read_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30),
   supabase.from("notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null),
   supabase.rpc("is_area_admin"),
   supabase.from("citizen_penances").select("ends_at").eq("user_id",user.id).gt("ends_at",new Date().toISOString()).order("ends_at",{ascending:false}).limit(1).maybeSingle(),
   supabase.from("citizen_introductions").select("id,requester_id,introduced_id,target_class,status,created_at").or(`requester_id.eq.${user.id},introduced_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+  supabase.from("area_notification_preferences").select("social_enabled,arguments_enabled,community_enabled,chronicle_enabled,connections_enabled").eq("user_id",user.id).maybeSingle(),
   supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,reputation_score,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle()
  ]);
  const {data:entryTier}=profile?.area_entry_tier?await supabase.from("area_entry_tiers").select("grade_title,privileges").eq("tier_key",profile.area_entry_tier).maybeSingle():{data:null};
@@ -62,6 +64,7 @@ export default async function Account(){
    <div className="account-main"><ProfileEditor userId={user.id} initialDisplayName={profile?.display_name||""} initialUsername={profile?.username||""} initialBio={profile?.bio||""}/></div>
    <aside className="account-side"><span className="mini-label">YOUR PLACE IN AREA</span><div className="account-class">{isAdmin?"ADMIN":profile?.area_class?.toUpperCase()||"UNCLASSIFIED"}{profile?.area_grade&&<small>{profile.area_grade}</small>}</div><p>Your name, your relationships and what you do here will shape your place in the street.</p>{gradePath.length>0&&<div className="class-progression-card"><span className="mini-label">YOUR CLASS LADDER</span><ol>{gradePath.map((grade,index)=><li className={grade===currentGrade?"current-grade":""} key={grade}><span>{index+1}</span><strong>{grade}</strong>{grade===currentGrade&&<small>CURRENT</small>}</li>)}</ol></div>}{promotion&&<div className="promotion-progress-card"><span className="mini-label">NEXT PROMOTION</span><div className="promotion-progress-title"><strong>{promotion.next_grade}</strong><b>{promotion.progress_percent}%</b></div><div className="promotion-progress-track"><span style={{width:promotion.progress_percent+"%"}}/></div><p>{promotion.is_paused?promotion.pause_reason:"Progress carries forward. Meaningful posts, replies, community recognition and reputation all count."}</p><div className="promotion-progress-stats"><span>{promotion.qualified_posts} posts</span><span>{promotion.qualified_replies} replies</span><span>{promotion.active_days} active days</span><span>{promotion.distinct_responders} people engaged</span><span>{promotion.achievements} marks</span><span>{promotion.educated_endorsements} educated reactions</span></div></div>}{perks&&<div className="class-perks-card"><span className="mini-label">CLASS + GRADE PRIVILEGES</span><div><strong>{effectiveCalloutLimit}</strong><span>callouts / day</span></div><div><strong>{effectiveEscalationLimit}</strong><span>paid escalations / day</span></div><div className="class-perk-breakdown"><span>Entry class allocation</span><b>{perks.daily_callout_limit??10} / {perks.daily_escalation_limit??2}</b></div><div className="class-perk-breakdown"><span>Earned from grade</span><b>+{gradeCalloutBonus} / +{gradeEscalationBonus}</b></div><p className="class-perk-note">Promotions add operating capacity on top of your class allocation. Paid entry and AC purchases do not advance your grade.</p></div>}<Link className="text-action" href="/leaderboard">View street standing ↗</Link><div className="account-stat"><span>NOTIFICATIONS</span><strong>{unread} unread</strong></div></aside>
   </div>
+  <NotificationPreferences userId={user.id} initial={{social_enabled:notificationPreferences?.social_enabled??true,arguments_enabled:notificationPreferences?.arguments_enabled??true,community_enabled:notificationPreferences?.community_enabled??true,chronicle_enabled:notificationPreferences?.chronicle_enabled??true,connections_enabled:notificationPreferences?.connections_enabled??true}} />
   <section className="panel account-panel notifications-panel">
    <div className="notifications-heading"><h2 className="heading">The postman</h2><div className="notifications-heading-actions"><span>{unread} unread</span>{unread>0&&<form action="/notifications/read-all" method="post"><button className="text-action" type="submit">Mark all read</button></form>}</div></div>
    {!items.length?<p className="notice">Nothing in the post yet. Replies, quotes, mentions and Gbas Gbos callouts will show up here.</p>:
