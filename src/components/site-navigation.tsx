@@ -131,7 +131,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
                 {item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}
               </Link>
             ))}
-            {!signedIn && <Link href="/login" className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }}><span className="area-mobile-app-mark" aria-hidden="true">IN</span><span className="area-mobile-option-label">Sign in</span></Link>}
+            {!signedIn && <Link href="/login" className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }}>{moreExpanded && <span className="area-mobile-app-mark" aria-hidden="true">IN</span>}<span className="area-mobile-option-label">Sign in</span></Link>}
             {signedIn && <form action="/auth/signout" method="post"><button type="submit" className="area-mobile-signout">Sign out</button></form>}
           </div>
         </nav>
