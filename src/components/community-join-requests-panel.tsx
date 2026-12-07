@@ -12,7 +12,7 @@ export default function CommunityJoinRequestsPanel({communityId}:{communityId:st
   if(e)setError(e.message);else{setNotice(decision==="approve"?"Join request approved.":"Join request declined.");await load();}
   setBusy(null);
  }
- return <section style={{margin:"16px 0",padding:"14px 16px",border:"1px solid var(--line)",background:"var(--paper)"}}>
+ return <section id="join-requests" style={{margin:"16px 0",padding:"14px 16px",border:"1px solid var(--line)",background:"var(--paper)"}}>
   <span className="mini-label">COMMUNITY ACCESS</span><h2 style={{font:"700 19px Georgia,serif",margin:"6px 0 10px"}}>Join requests</h2>
   {error&&<p role="alert" style={{fontSize:11,color:"var(--accent)"}}>{error}</p>}
   {notice&&<p role="status" style={{fontSize:11,color:"var(--green)"}}>{notice}</p>}
