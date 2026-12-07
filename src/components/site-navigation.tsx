@@ -111,6 +111,16 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
         ))}
         <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => { setMoreOpen(value => !value); setMoreExpanded(false); }}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span></button>
       </nav>
+      {moreOpen && moreExpanded && (
+        <button
+          type="button"
+          className="area-mobile-more-backdrop"
+          aria-label="Close More menu"
+          onClick={() => { setMoreOpen(false); setMoreExpanded(false); }}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        />
+      )}
       {moreOpen && (
         <nav
           id="area-mobile-more"

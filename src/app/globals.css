@@ -1296,3 +1296,20 @@ button,a{touch-action:manipulation}
 .chronicle-outcome-result>span:not(.mini-label){font:10px 'Courier New',monospace;color:var(--muted)}
 .chronicle-outcome-result>div{display:flex;flex-wrap:wrap;gap:6px 13px;padding-top:7px;border-top:1px solid var(--line)}
 .chronicle-outcome-result>div span{font:9px 'Courier New',monospace;color:var(--muted)}
+
+
+/* Expanded More menu: detached constellation above a quiet, dismissible backdrop. */
+@media(max-width:680px){
+ .area-mobile-more-backdrop{position:fixed;inset:0;z-index:81;border:0;padding:0;background:rgba(24,22,19,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:area-more-backdrop-in .16s ease-out both;cursor:pointer}
+ .area-mobile-more.is-expanded{position:fixed;z-index:82;top:50%;bottom:auto;left:50%;right:auto;width:min(640px,calc(100vw - 28px));max-height:min(72vh,620px);transform:translate(-50%,-50%);overflow-y:auto;overscroll-behavior:contain;padding:12px;background:transparent;border:0;box-shadow:none}
+ .area-mobile-more.is-expanded .area-mobile-more-head{padding:3px 5px 10px;border-color:rgba(255,255,255,.28);color:#fff}
+ .area-mobile-more.is-expanded .area-mobile-more-head>span{color:#fff;text-shadow:0 1px 3px #0008}
+ .area-mobile-more.is-expanded .area-mobile-more-head>button{background:var(--paper);border-color:var(--line)}
+ .area-mobile-more.is-expanded .area-mobile-more-options{padding-top:14px}
+}
+@media(max-width:420px){
+ .area-mobile-more.is-expanded .area-mobile-more-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .area-mobile-more-option.is-bubble{min-height:94px}
+}
+@keyframes area-more-backdrop-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.area-mobile-more-backdrop{animation:none}}
