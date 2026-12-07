@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import ProfileEditor from "@/components/profile-editor";
 import NotificationPreferences from "@/components/notification-preferences";
 
-const gradePaths:Record<string,string[]>={
+const gradePaths:Record<string,string[]> = {
  slums:["Street Rookie","Survivor","Street Material","Landlord","Made Man"],
  lapo:["Hustler","Plug","Chairman","Big Boy","Senior Man"],
  nepo:["Baby","Big Man","Oga","Odogwu","Billionaire"]
@@ -35,8 +35,8 @@ export default async function Account(){
   supabase.rpc("is_area_admin"),
   supabase.from("citizen_penances").select("ends_at").eq("user_id",user.id).gt("ends_at",new Date().toISOString()).order("ends_at",{ascending:false}).limit(1).maybeSingle(),
   supabase.from("citizen_introductions").select("id,requester_id,introduced_id,target_class,status,created_at").or(`requester_id.eq.${user.id},introduced_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-  supabase.from("area_notification_preferences").select("social_enabled,arguments_enabled,community_enabled,chronicle_enabled,connections_enabled").eq("user_id",user.id).maybeSingle(),
-  supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,reputation_score,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle()
+  supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,reputation_score,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle(),
+  supabase.from("area_notification_preferences").select("social_enabled,arguments_enabled,community_enabled,chronicle_enabled,connections_enabled").eq("user_id",user.id).maybeSingle()
  ]);
  const {data:entryTier}=profile?.area_entry_tier?await supabase.from("area_entry_tiers").select("grade_title,privileges").eq("tier_key",profile.area_entry_tier).maybeSingle():{data:null};
  const gradePath=profile?.area_class?gradePaths[profile.area_class]??[]:[];
