@@ -1366,3 +1366,23 @@ button,a{touch-action:manipulation}
 .area-status-wallet-view .wallet-topup,.area-status-wallet-view .wallet-transfer,.area-status-wallet-view .wallet-history{padding:13px}
 .area-status-wallet-view .wallet-package-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:560px){.area-status-window.is-wallet-view{width:calc(100vw - 18px);max-height:92vh}.area-status-wallet-view{max-height:calc(92vh - 95px)}.area-status-wallet-view .wallet-package-grid{grid-template-columns:1fr}}
+
+/* Compact manhwa-style wallet inside the Status Window */
+.area-status-window.is-wallet-view{width:min(520px,calc(100vw - 28px));max-height:min(82vh,720px);overflow:hidden}
+.area-status-window.is-wallet-view .area-status-heading{margin-bottom:10px}
+.area-status-wallet-view{min-height:0;max-height:calc(82vh - 115px);overflow-y:auto;overscroll-behavior:contain;padding:0 2px 4px 0}
+.area-status-wallet-view .wallet-layout.wallet-compact{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.area-status-wallet-view .wallet-balance{padding:15px 16px}
+.area-status-wallet-view .wallet-amount{font-size:clamp(28px,7vw,38px);line-height:1.05}
+.area-status-wallet-view .wallet-balance>p{margin:5px 0;font-size:11px}
+.area-status-wallet-view .wallet-balance-foot{margin-top:10px}
+.area-status-wallet-view .wallet-history{padding:12px 14px}
+.area-status-wallet-view .wallet-history .wallet-section-head{align-items:center;margin-bottom:8px}
+.area-status-wallet-view .wallet-history h2{font-size:16px}
+.area-status-wallet-view .wallet-ledger-row{padding:9px 0;gap:8px}
+.area-status-wallet-view .wallet-ledger-row>div{min-width:0}
+.area-status-wallet-view .wallet-ledger-row small{overflow-wrap:anywhere}
+.area-status-wallet-view .wallet-footnote{display:none}
+.area-status-full-wallet{width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--line);background:var(--paper-deep);color:var(--accent);font:10px 'Courier New',monospace;letter-spacing:.5px;text-align:left;cursor:pointer}
+.area-status-back{margin-bottom:9px}
+@media(max-width:560px){.area-status-window.is-wallet-view{width:calc(100vw - 24px);max-height:82vh}.area-status-wallet-view{max-height:calc(82vh - 110px)}.area-status-wallet-view .wallet-history{padding:10px}.area-status-wallet-view .wallet-ledger-row{align-items:flex-start}.area-status-wallet-view .wallet-ledger-row>b{white-space:nowrap}}
