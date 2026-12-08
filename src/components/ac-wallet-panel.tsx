@@ -12,18 +12,17 @@ export default function AcWalletPanel({initialWallet,paymentsEnabled,compact=fal
  useEffect(()=>{
   const sb=createClient();
   void sb.rpc("track_area_economy_event",{p_event_name:"wallet_view"}).then(()=>undefined);
-  void Promise.all([
-   sb.from("area_economy_settings").select("setting_value").eq("setting_key","ac_per_ngn").maybeSingle(),
-   sb.from("area_ac_packages").select("package_key,name,amount_ngn,base_ac,bonus_ac,sort_order").eq("active",true).order("sort_order")
-  ]).then(([rateResult,packageResult])=>{
-   setAcPerNgn(Number(rateResult.data?.setting_value)||0);
-   if(!packageResult.error){const loadedPackages=(packageResult.data??[]) as Package[];setPackages(loadedPackages);void Promise.all(loadedPackages.map(item=>sb.rpc("track_area_economy_event",{p_event_name:"package_impression",p_object_key:item.package_key}))).then(()=>undefined);}
-  });
+  void sb.from("area_economy_settings").select("setting_value").eq("setting_key","ac_per_ngn").maybeSingle().then(rateResult=>setAcPerNgn(Number(rateResult.data?.setting_value)||0));
+  if(!compact){
+   void sb.from("area_ac_packages").select("package_key,name,amount_ngn,base_ac,bonus_ac,sort_order").eq("active",true).order("sort_order").then(packageResult=>{
+    if(!packageResult.error){const loadedPackages=(packageResult.data??[]) as Package[];setPackages(loadedPackages);void Promise.all(loadedPackages.map(item=>sb.rpc("track_area_economy_event",{p_event_name:"package_impression",p_object_key:item.package_key}))).then(()=>undefined);}
+   });
+  }
   const paymentStatus=new URLSearchParams(window.location.search).get("payment");
   if(paymentStatus==="success"){setMessage("Payment verified. Your AC has been credited.");void refresh().catch(e=>setError(e instanceof Error?e.message:"Wallet refresh failed."));}
   if(paymentStatus==="verify_failed")setError("AREA could not verify the payment yet. Do not pay again immediately; refresh your wallet or contact support if the debit remains.");
   if(!initialWallet)void refresh().catch(e=>{setError(e instanceof Error?e.message:"Wallet unavailable.");setLoading(false);});
- },[]);
+ },[compact,initialWallet]);
  async function buy(packageKey:string){
   const analyticsClient=createClient();void analyticsClient.rpc("track_area_economy_event",{p_event_name:"package_checkout_click",p_object_key:packageKey}).then(()=>undefined);
   setTopupBusy(packageKey);setError("");setMessage("");
