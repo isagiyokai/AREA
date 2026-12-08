@@ -160,8 +160,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
         </>}
 
         </>}
-        {view === "status" && <p className="area-status-footnote">{voiceOn ? "Say “Status” at any time to reopen this window. Voice recognition can be stopped here." : "Enable voice access to open this window by saying “Status”. Microphone permission is requested only when you enable it."}</p>
-      </section>
+        {view === "status" && <p className="area-status-footnote">{voiceOn ? "Say “Status” at any time to reopen this window. Voice recognition can be stopped here." : "Enable voice access to open this window by saying “Status”. Microphone permission is requested only when you enable it."}</p>}      </section>
     </div>}
   </>;
 }
