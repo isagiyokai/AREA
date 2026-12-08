@@ -1345,3 +1345,24 @@ button,a{touch-action:manipulation}
 @keyframes notification-drawer-up{from{opacity:.65;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.notification-drawer,.notification-drawer-backdrop{animation:none}}
 @media(max-width:680px){.area-mobile-more{touch-action:pan-y}.area-mobile-more-head{touch-action:pan-y}}
+
+/* Status Window: internal views stay inside the same manhwa-style panel. */
+.area-status-window.is-wallet-view{width:min(760px,calc(100vw - 28px));max-height:min(88vh,900px);overflow:hidden}
+.area-status-wallet-view{min-height:0;max-height:calc(88vh - 100px);overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+.area-status-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:8px 10px;border:1px solid var(--line);background:var(--paper-deep);color:var(--accent);font:9px 'Courier New',monospace;letter-spacing:.7px;cursor:pointer}
+.area-status-wallet-open{border:0;padding:0;background:transparent;color:var(--accent);font:inherit;cursor:pointer;text-align:left}
+.area-status-wallet-open:hover,.area-status-back:hover{text-decoration:underline}
+.area-status-promotion{margin:14px 0;padding:12px;border:1px solid var(--line);background:var(--paper-deep)}
+.area-status-promotion-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.area-status-promotion-head>span{font:8px 'Courier New',monospace;color:var(--muted);letter-spacing:.8px}
+.area-status-promotion-head>strong{font:700 13px Georgia,serif}
+.area-status-promotion-head>b{margin-left:auto;color:var(--accent);font:700 13px 'Courier New',monospace}
+.area-status-promotion-track{height:5px;margin:10px 0;background:#d7d0c4;overflow:hidden}
+.area-status-promotion-track>span{display:block;height:100%;background:var(--accent);transition:width .2s ease}
+.area-status-promotion-stats{display:flex;gap:6px 12px;flex-wrap:wrap}
+.area-status-promotion-stats span,.area-status-promotion>small{font:9px 'Courier New',monospace;color:var(--muted)}
+.area-status-promotion>small{display:block;margin-top:8px}
+.area-status-wallet-view .wallet-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+.area-status-wallet-view .wallet-topup,.area-status-wallet-view .wallet-transfer,.area-status-wallet-view .wallet-history{padding:13px}
+.area-status-wallet-view .wallet-package-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){.area-status-window.is-wallet-view{width:calc(100vw - 18px);max-height:92vh}.area-status-wallet-view{max-height:calc(92vh - 95px)}.area-status-wallet-view .wallet-package-grid{grid-template-columns:1fr}}
