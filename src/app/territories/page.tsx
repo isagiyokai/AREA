@@ -19,6 +19,7 @@ export default async function TerritoriesPage(){
  const ownedMembers=(memberRows??[]).map(m=>({...m,territory_name:ownedRows?.find(t=>t.id===m.territory_id)?.name??"Territory",username:profileMap.get(m.citizen_id)?.username??"unknown",display_name:profileMap.get(m.citizen_id)?.display_name??"Citizen"}));
  return <main className="shell territory-shell"><section className="territory-masthead"><span className="eyebrow">AREA / TERRITORIES</span><h1>Every ground<br/>has its <em>Agbero.</em></h1><p>Stamp duty, territory obligations and the people who can set you free. One shared society; many corners of influence.</p></section>
  <div className="section-rule"><span>AGBERO TERRITORIES</span><span>ENTRY IS NOT AN EXIT</span></div>
+ {(territoryRows??[]).length>0&&<section className="territory-entry-guide" aria-label="Territory entry costs and rules"><span className="mini-label">BEFORE YOU CONFIRM ENTRY</span><p>Each territory sets its own stamp duty. There is also a <strong>500 AC entry recharge</strong>. You’ll see the applicable amounts before confirming. If you cannot pay, the owner may set a non-cash obligation instead. Once inside, only the territory owner can release you.</p></section>}
  <TerritoriesBoard territories={territories} membership={membership} charterApplication={charterApplication} ownedTerritories={(ownedRows??[]).map(t=>({...t,owner:null}))} ownedMembers={ownedMembers}/>
  <footer className="site-footer"><span>AREA / TERRITORIES</span><span>Owner-controlled release</span><Link href="/">Back to the street ↗</Link></footer></main>;
 }
