@@ -62,13 +62,13 @@ const classCopy = {
 
 const fmt = (value: number) => new Intl.NumberFormat("en-NG").format(value);
 
-export default function AreaEntryFlow() {
+export default function AreaEntryFlow({ initialState }: { initialState?: { awakening?: Awakening | null; roll?: RollResult | null } }) {
   const router = useRouter();
   const [answers, setAnswers] = useState<Answers>({ q1: "", q2: "", q3: "" });
   const [reflection, setReflection] = useState("");
-  const [awakening, setAwakening] = useState<Awakening | null>(null);
-  const [result, setResult] = useState<RollResult | null>(null);
-  const [step, setStep] = useState<"instinct" | "reflection" | "awakening" | "reveal">("instinct");
+  const [awakening, setAwakening] = useState<Awakening | null>(initialState?.awakening ?? null);
+  const [result, setResult] = useState<RollResult | null>(initialState?.roll ?? null);
+  const [step, setStep] = useState<"instinct" | "reflection" | "awakening" | "reveal">(initialState?.roll ? "reveal" : initialState?.awakening ? "awakening" : "instinct");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
