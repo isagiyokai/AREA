@@ -33,3 +33,9 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - [ ] Reopening a thread fetches newly added replies.
 - [ ] Adding a post without changing the post-ID set does not re-fetch all interaction metadata.
 - [ ] Entry resume reports the configured tier starting AC, including Lapo Senior Man, rather than a class-level estimate.
+
+## Social interaction reliability and benchmark checks
+- Standard interactions follow proven conventions: reactions toggle on/off; reposts share the original with attribution; bookmarks are private and retrievable; replies remain in thread context; polls keep one current choice per citizen.
+- Reply retries reuse a stable per-draft request ID. A database uniqueness guarantee returns the original reply and prevents duplicate notification, mention, tag-sync, and progression trigger execution.
+- Repeated taps while an action is in flight are ignored. Existing database unique keys remain the final duplicate guard for reposts and bookmarks.
+- Do not invent new mental models for commodity interactions. Adopt familiar patterns and reserve differentiation for AREA's society, identity, class, governance, economy, reputation, and consequence mechanics.

@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const feed = await readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8");
 const streetMigration = await readFile(new URL("../supabase/migrations/20261212190000_area_street_atomic_polls_and_private_social_reads.sql", import.meta.url), "utf8");
 const entryMigration = await readFile(new URL("../supabase/migrations/20261212161200_area_entry_resume_state.sql", import.meta.url), "utf8");
+const replyMigration = await readFile(new URL("../supabase/migrations/20261212200000_area_reply_idempotency.sql", import.meta.url), "utf8");
 
 test("poll publishing uses one server transaction and no compensating delete", () => {
   assert.match(feed, /rpc\("publish_area_poll"/);
@@ -42,4 +43,20 @@ test("entry resume reads starting AC from the citizen's configured tier", () => 
   assert.match(entryMigration, /from public\.area_entry_tiers t[\s\S]*?where t\.tier_key = v_profile\.area_entry_tier/i);
   assert.match(entryMigration, /'starting_ac', v_starting_ac/i);
   assert.doesNotMatch(entryMigration, /when 'lapo' then 5000/i);
+});
+
+test("reply retries return one durable row and reject a reused key with different content", () => {
+  assert.match(feed, /rpc\("create_area_reply"/);
+  assert.match(feed, /replyRequestIdsRef\.current\[postId\]/);
+  assert.match(feed, /globalThis\.crypto\.randomUUID\(\)/);
+  assert.match(replyMigration, /create unique index[\s\S]*replies_author_client_request_uidx/i);
+  assert.match(replyMigration, /on conflict \(author_id,client_request_id\)[\s\S]*do nothing/i);
+  assert.match(replyMigration, /security invoker/i);
+  assert.match(replyMigration, /already used for different content/i);
+});
+test("social actions guard in-flight taps and repost/bookmark writes respect unique keys", () => {
+  assert.match(feed, /socialActionLocksRef\.current\.has\(lock\)/);
+  assert.match(feed, /from\("post_reposts"\)\.upsert/);
+  assert.match(feed, /from\("post_bookmarks"\)\.upsert/);
+  assert.match(feed, /ignoreDuplicates:true/);
 });
