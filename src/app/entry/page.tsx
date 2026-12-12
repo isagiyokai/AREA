@@ -13,8 +13,8 @@ export default async function EntryPage() {
   const { data: isAdmin } = await supabase.rpc("is_area_admin_profile", { p_user_id: user.id });
   if (isAdmin) redirect("/");
 
-  const { data: profile } = await supabase.from("profiles").select("area_entry_tier").eq("id", user.id).maybeSingle();
-  if (profile?.area_entry_tier) redirect("/");
+  const { data: entryState, error: entryStateError } = await supabase.rpc("get_area_entry_state");
+  if (entryStateError) console.error("AREA entry resume state failed:", entryStateError.message);
 
   return (
     <main className="shell entry-shell">
@@ -30,7 +30,7 @@ export default async function EntryPage() {
         <p>A quick instinct check. An ability only you know. Then one genuine roll of the dice decides your starting class.</p>
       </section>
       <div className="section-rule"><span>YOUR FIRST MOMENTS</span><span>ONE SHARED AREA</span></div>
-      <AreaEntryFlow />
+      <AreaEntryFlow initialState={entryState as { awakening?: { ability_key: string; ability_name: string; ability_description: string } | null; roll?: { already_rolled?: boolean; area_class: "slums" | "lapo" | "nepo"; area_grade: string; starting_ac: number; encounter?: { reward_ac: number; title: string; description: string } | null } | null} | null} />
       <footer className="site-footer">
         <span>AREA / ENTRY</span><span>Different starts. Shared society.</span><Link href="/">Back to AREA ↗</Link>
       </footer>
