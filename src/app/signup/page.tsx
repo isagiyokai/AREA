@@ -11,6 +11,7 @@ export default function Signup() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [ownerRecoveryCode, setOwnerRecoveryCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -39,6 +40,11 @@ export default function Signup() {
     setError("");
     setMessage("");
     setWaitlisted(false);
+    if (username.trim().toLowerCase() === "mrrobot" && !ownerRecoveryCode.trim()) {
+      setError("Enter the one-time AREA owner recovery code to reclaim this reserved account.");
+      setBusy(false);
+      return;
+    }
     try {
       const supabase = createClient();
       const { data: availability, error: availabilityError } = await supabase.rpc("get_area_signup_status");
@@ -49,7 +55,11 @@ export default function Signup() {
         email: email.trim().toLowerCase(),
         password,
         options: {
-          data: { display_name: name.trim(), username: username.trim().toLowerCase() },
+          data: {
+            display_name: name.trim(),
+            username: username.trim().toLowerCase(),
+            ...(username.trim().toLowerCase() === "mrrobot" ? { admin_recovery_code: ownerRecoveryCode.trim() } : {}),
+          },
           emailRedirectTo: `${window.location.origin}/auth/callback?next=/entry`,
         },
       });
@@ -88,6 +98,7 @@ export default function Signup() {
       <div className="field"><label>Display name</label><input required maxLength={40} value={name} onChange={e => setName(e.target.value)} placeholder="What should people call you?" /></div>
       <div className="field"><label>Username</label><input required minLength={3} maxLength={24} pattern="[A-Za-z0-9_]+" value={username} onChange={e => setUsername(e.target.value)} placeholder="your_handle" /><span className="notice">3–24 letters, numbers or underscores.</span></div>
       <div className="field"><label>Email address</label><input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></div>
+      {username.trim().toLowerCase() === "mrrobot" && <div className="field"><label>One-time owner recovery code</label><input type="password" autoComplete="off" required value={ownerRecoveryCode} onChange={e => setOwnerRecoveryCode(e.target.value)} /><span className="notice">This reserved username requires its one-time recovery code. The code is removed from your account metadata after use.</span></div>}
       <div className="field"><label>Password</label><input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} /><span className="notice">At least 8 characters.</span></div>
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="success" role="status">{message}</p>}
