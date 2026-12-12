@@ -216,12 +216,19 @@ Track:
 
 Registration count alone is not product-market validation. Thirty people who care enough to participate are more informative than hundreds of inactive accounts.
 
-## 12. Open decisions before the onboarding database migration
+## 12. Entry decisions now encoded
 
-1. Confirm the initial AC and privilege grants for randomly assigned Slums, Lapo and Nepo citizens.
-2. Finalise the three instinct questions and the reflection question wording.
-3. Finalise ability families, the potency distribution, concrete effects, limits and counterplay.
-4. Decide whether the first territory remains compulsory for every new citizen while an active territory exists, and how to prevent an owner-dependent first-session dead end.
-5. Define how existing incomplete profiles are grandfathered without rerolling or overwriting legitimate citizens.
+- Class is assigned by one server-side six-sided roll: 1–2 Slums, 3–4 Lapo, 5–6 Nepo. The instinct survey and innate ability do not influence the roll.
+- Every class entry is free. Starting grants are Slums 0 AC, Lapo 5,000 AC, and Nepo 25,000 AC.
+- Starting grades are Street Rookie, Hustler and Baby respectively.
+- Slums citizens receive one private first-day chance encounter. The reward is independently drawn: 80% chance of 5 AC, 15% chance of 500 AC, and 5% chance of 1,000 AC. It is recorded and credited once; no class or ability changes its odds.
+- The short instinct survey is three quick, non-diagnostic questions. The final reflective choice determines a private innate ability family. Survey answers and ability are not used to influence class odds.
+- The first ability families are Iron Will, Pattern Sight, Human Thread and Adaptation. Their detailed active mechanics, limits and counterplay remain a separate balancing pass.
 
-Until these decisions are encoded, the new flow should be treated as a design contract, not as permission to silently rewrite existing economy or territory rules.
+## 13. Remaining product decisions
+
+1. Define the concrete in-product effects, costs, limits and counterplay for each innate ability before activating them in competitive systems.
+2. Decide how the first territory handoff works when an active territory exists, without leaving a new citizen dependent on an unavailable owner.
+3. Validate the first-session sequence with real citizens and revise based on observed behaviour.
+
+The reset of the existing eight accounts is a separate operational action. It must preserve global economy configuration while removing the old citizens and their user-generated society state.
