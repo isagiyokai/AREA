@@ -1392,3 +1392,40 @@ button,a{touch-action:manipulation}
 .entry-next-step p,.territory-entry-guide p{max-width:760px;margin:0;color:#625d55;font:12px/1.7 Arial,Helvetica,sans-serif}
 .entry-next-step strong,.territory-entry-guide strong{color:var(--ink)}
 @media(max-width:560px){.entry-next-step,.territory-entry-guide{margin:14px 0;padding:12px}}
+
+
+/* First-session awakening and fair class roll */
+.area-entry-flow{max-width:760px;margin:24px auto 46px;padding:clamp(18px,4vw,30px);border:1px solid var(--line);background:var(--paper)}
+.area-entry-progress{display:flex;gap:18px;flex-wrap:wrap;padding-bottom:15px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.area-entry-progress span{font:9px 'Courier New',monospace;color:var(--muted);letter-spacing:.07em}
+.area-entry-progress span.active{color:var(--accent)}
+.area-entry-progress span.done{color:var(--green)}
+.area-entry-flow h2{max-width:620px;margin:10px 0;font:700 clamp(26px,4vw,38px)/1.08 Georgia,serif;letter-spacing:-.6px}
+.area-entry-intro{max-width:600px;margin:0 0 20px;color:var(--muted);font:13px/1.7 Georgia,serif}
+.area-entry-questions{display:grid;gap:14px;margin:20px 0}
+.area-entry-question{min-width:0;margin:0;padding:14px 0 15px;border:0;border-bottom:1px solid var(--line)}
+.area-entry-question legend{width:100%;padding:0 0 11px;font:700 14px/1.5 Arial,sans-serif}
+.area-entry-question legend span{display:inline-block;margin-right:10px;color:var(--accent);font:10px 'Courier New',monospace}
+.area-entry-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.area-entry-option,.area-entry-reflection{min-height:43px;padding:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:11px Arial,sans-serif;text-align:left;cursor:pointer}
+.area-entry-option.selected,.area-entry-reflection.selected{border-color:var(--accent);background:var(--paper-deep);color:var(--accent)}
+.area-entry-reflections{display:grid;gap:8px;margin:22px 0}
+.area-entry-reflection{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:12px 14px;font:13px Georgia,serif}
+.area-entry-reflection span{font:9px 'Courier New',monospace;color:var(--muted)}
+.area-entry-actions{display:flex;justify-content:space-between;gap:10px}
+.area-entry-awakening,.area-entry-reveal{text-align:center;padding:16px 0 4px}
+.area-entry-sigil,.area-entry-die{display:grid;place-items:center;width:68px;height:68px;margin:22px auto;border:1px solid var(--accent);color:var(--accent);font:36px Georgia,serif}
+.area-entry-awakening>p,.area-entry-reveal>p{max-width:540px;margin:12px auto;color:#625d55;font:14px/1.7 Georgia,serif}
+.area-entry-awakening>small{display:block;margin:16px auto 22px;color:var(--muted);font:10px 'Courier New',monospace}
+.area-entry-class-label{display:block;margin:10px 0;color:var(--accent);font:10px 'Courier New',monospace;letter-spacing:.14em}
+.area-entry-die{font:700 34px Georgia,serif}
+.area-entry-grant,.area-entry-encounter{max-width:500px;margin:22px auto;padding:17px;border:1px solid var(--line);background:var(--paper-deep);text-align:left}
+.area-entry-grant>span{display:block;color:var(--muted);font:9px 'Courier New',monospace}
+.area-entry-grant>strong{display:block;margin-top:7px;color:var(--accent);font:700 26px Georgia,serif}
+.area-entry-encounter>.mini-label{color:var(--accent)}
+.area-entry-encounter h3{margin:9px 0;font:700 20px Georgia,serif}
+.area-entry-encounter p{margin:0;color:#625d55;font:13px/1.65 Georgia,serif}
+.area-entry-encounter>strong{display:block;margin-top:12px;color:var(--accent);font:700 22px Georgia,serif}
+.area-entry-private-note{font:10px 'Courier New',monospace!important;color:var(--muted)!important}
+.area-entry-error{margin-top:15px}
+@media(max-width:560px){.area-entry-flow{margin:16px 0 30px;padding:16px}.area-entry-options{grid-template-columns:1fr}.area-entry-option{min-height:40px}.area-entry-progress{gap:10px}.area-entry-progress span{font-size:8px}.area-entry-flow h2{font-size:28px}}
