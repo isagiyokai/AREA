@@ -30,7 +30,7 @@ export default async function EntryPage() {
         <p>A quick instinct check. An ability only you know. Then one genuine roll of the dice decides your starting class.</p>
       </section>
       <div className="section-rule"><span>YOUR FIRST MOMENTS</span><span>ONE SHARED AREA</span></div>
-      <AreaEntryFlow initialState={entryState as { awakening?: { ability_key: string; ability_name: string; ability_description: string } | null; roll?: { already_rolled?: boolean; area_class: "slums" | "lapo" | "nepo"; area_grade: string; starting_ac: number; encounter?: { reward_ac: number; title: string; description: string } | null } | null} | null} />
+      <AreaEntryFlow initialState={entryState ? (entryState as { awakening?: { ability_key: string; ability_name: string; ability_description: string } | null; roll?: { already_rolled?: boolean; area_class: "slums" | "lapo" | "nepo"; area_grade: string; starting_ac: number; encounter?: { reward_ac: number; title: string; description: string } | null } | null }) : undefined} />
       <footer className="site-footer">
         <span>AREA / ENTRY</span><span>Different starts. Shared society.</span><Link href="/">Back to AREA ↗</Link>
       </footer>
