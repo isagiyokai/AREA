@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "prebuild": "npm run test:contracts && npm run typecheck",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:contracts": "node --test tests/*.test.mjs"
