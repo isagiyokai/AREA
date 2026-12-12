@@ -12,6 +12,7 @@ declare
   v_profile public.profiles;
   v_awakening private.area_entry_awakening;
   v_encounter private.area_entry_encounters;
+  v_starting_ac bigint := 0;
 begin
   if v_user is null then
     raise exception 'Sign in to resume your entry.';
@@ -33,6 +34,13 @@ begin
   from private.area_entry_encounters
   where user_id = v_user;
 
+  if v_profile.area_entry_tier is not null then
+    select coalesce(t.starting_ac, 0) into v_starting_ac
+    from public.area_entry_tiers t
+    where t.tier_key = v_profile.area_entry_tier;
+    v_starting_ac := coalesce(v_starting_ac, 0);
+  end if;
+
   return jsonb_build_object(
     'awakening',
     case when v_awakening.user_id is null then null else jsonb_build_object(
@@ -46,11 +54,7 @@ begin
       'area_class', v_profile.area_class,
       'area_grade', v_profile.area_grade,
       'entry_tier', v_profile.area_entry_tier,
-      'starting_ac', case v_profile.area_class
-        when 'lapo' then 5000
-        when 'nepo' then 25000
-        else 0
-      end,
+      'starting_ac', v_starting_ac,
       'encounter', case when v_encounter.user_id is null then null else jsonb_build_object(
         'reward_ac', v_encounter.reward_ac,
         'title', v_encounter.title,

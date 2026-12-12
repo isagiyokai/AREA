@@ -22,3 +22,14 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 ## Counterexample policy
 
 For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate, concurrent, stale-session, malformed-input and retry-after-timeout cases. Never infer end-to-end success from a green deployment alone.
+
+## Street interaction regression gates
+
+- [ ] Poll publish is one transaction: force a poll-options insert failure and confirm no orphan post or poll remains.
+- [ ] Reject 1, 5, empty, overlong and case-insensitive duplicate poll options at the database boundary.
+- [ ] Concurrent first votes for one citizen/poll produce one vote row; switching a vote updates that row.
+- [ ] A non-member cannot read reactions or repost identities for an invite-only or hidden community post.
+- [ ] A member can still read the same post's reactions and repost identities.
+- [ ] Reopening a thread fetches newly added replies.
+- [ ] Adding a post without changing the post-ID set does not re-fetch all interaction metadata.
+- [ ] Entry resume reports the configured tier starting AC, including Lapo Senior Man, rather than a class-level estimate.
