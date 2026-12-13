@@ -58,7 +58,7 @@ test("all remote-only historical migrations are restored from authoritative Supa
     ["20261123211048_area_secure_default_api_privileges.sql", /alter default privileges/i],
     ["20261123212142_area_harden_profile_and_signup.sql", /create or replace function/i],
     ["20261123212148_area_move_wallet_balance_private.sql", /private/i],
-    ["20261123212154_area_create_private_wallet_on_signup.sql", /create trigger/i],
+    ["20261123212154_area_create_private_wallet_on_signup.sql", /insert into private\.wallet_accounts/i],
     ["20261123212715_area_secure_private_wallet_rls.sql", /row level security/i],
     ["20261123212727_area_explicitly_deny_client_wallet_access.sql", /create policy/i],
     ["20261208215151_correct_multi_participant_thread_metric.sql", /create or replace function/i],
