@@ -5,6 +5,9 @@ on:
     branches:
       - experience/first-session-handoff
       - main
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/area-privacy.yml'
 
 permissions:
   contents: read

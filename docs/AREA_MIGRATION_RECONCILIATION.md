@@ -194,7 +194,7 @@ These are **patch sources, not applied migrations**. They remain outside the mig
 1. Recover authoritative source/history mapping for the 8 remaining unmatched remote records: seven initial schema/security migrations and the later admin-metric correction.
 2. Determine whether the three legacy local-only migrations were applied outside migration tracking or are represented in the initial baseline.
 3. Generate canonical independent migration files from the two patch sources using `supabase migration new`.
-4. The anon/member/non-member/creator RLS and event-count matrix has passed on isolated PostgreSQL 17; still run a Supabase-specific smoke test when a free local Supabase environment is available.
+4. The anon/member/non-member/creator RLS and event-count matrix has passed on isolated PostgreSQL 17. The three pending entry/Street migrations and their core RPC regression matrix also passed on isolated PostgreSQL 17. Supabase-specific Auth/Realtime/Storage smoke tests remain open.
 5. Reconcile pending entry-resume, poll-publish and reply-idempotency migrations independently.
 6. Only after exact history mapping, backup/restore planning and test verification, request production migration approval.
 
@@ -215,3 +215,8 @@ The repository uses Vercel's existing `prebuild` gate for contract tests, TypeSc
 - The job applied `area_private_social_reads.sql` and `area_private_event_reads.sql`, then ran the rollback-only anon/member/non-member/event-creator matrix.
 - Verified: invite-only post reaction/repost metadata is hidden from outsiders; visible to members; invite-only event details and aggregates are hidden from outsiders; open/standalone events remain public; event creators retain event access; RSVP rows remain owner-only; anon has no direct RSVP SELECT grant.
 - This is a real PostgreSQL RLS integration test, not a complete Supabase emulator. No Supabase development branch or production data was used.
+
+
+## Entry and Street RPC integration verification — 13 December 2026
+
+GitHub Actions run `49118837556` passed the isolated PostgreSQL 17 Street RPC job. It applied the three pending migrations in order and verified atomic poll creation, rejection of duplicate options without partial post creation, reply idempotency, rejection of request-key reuse with different content, anon execution denial, SECURITY INVOKER posture, and restoration of the configured Lapo Senior Man starting AC/grade, awakening ability, and saved encounter reward. The harness models the relevant PostgreSQL roles/tables/RLS; it is not a full Supabase emulator. The migrations remain unapplied in production.

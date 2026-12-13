@@ -4,9 +4,9 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 
 ## Required release gates
 
-- [ ] Contract tests pass.
-- [ ] Typecheck passes.
-- [ ] Production build passes.
+- [x] Contract tests pass (20/20 on the latest application preview).
+- [x] Typecheck passes.
+- [x] Next.js production build passes (15 static pages generated).
 - [ ] Signup succeeds with a normal citizen username.
 - [ ] Reserved owner signup succeeds only with valid proof; invalid proof never creates an auth user/profile/wallet/admin.
 - [ ] Email confirmation works from a different browser/device.
@@ -75,7 +75,7 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - **Passed:** GitHub Actions PostgreSQL 17 RLS integration run #2 (`49118420185`) applied both independent privacy patches and passed the anon/member/non-member/event-creator assertions.
 - **Passed on current source:** Vercel prebuild contract tests and typecheck; Next.js production build compiled and generated all 15 static pages. Deployment finalization is being checked.
 - Resolve the eight remote-only and six local-only migration records without guessing or rewriting remote history.
-- Run the three pending feature migrations and Supabase-specific RLS/Auth tests on an isolated environment before any production application.
+- **Passed on isolated PostgreSQL 17:** the three pending entry/Street migrations plus atomic poll, invalid-poll rollback, reply idempotency/key-reuse rejection, anon execute denial, SECURITY INVOKER posture, and Lapo Senior Man/AC/awakening/encounter restoration. Full Supabase-specific Auth/RLS smoke tests and history reconciliation remain open before production application.
 - Review and explicitly approve any production DDL or deployment separately.
 
 ## Follow-up migration and privacy work — 13 December 2026
@@ -129,3 +129,12 @@ The Chronicle consequence-chain migration was reconstructed as the eighth restor
 ### Free PostgreSQL RPC integration
 
 The GitHub Actions workflow now includes a second PostgreSQL 17 job that applies the three pending entry/Street migrations to an isolated disposable schema and runs `area_street_reliability.sql`. It checks atomic poll creation and validation rollback, reply idempotency and key-reuse rejection, anon execution denial, SECURITY INVOKER posture, and restoration of the configured Lapo Senior Man starting AC/grade plus saved awakening and encounter state. This is a focused PostgreSQL harness, not a full Supabase emulator; the run result is recorded on PR #2.
+
+
+### Latest free PostgreSQL integration result — 13 December 2026
+
+GitHub Actions run `49118837556` completed successfully. Both jobs passed:
+- `postgres-rls`: actual independent privacy patches applied; anonymous/member/non-member/event-creator and RSVP visibility assertions passed.
+- `street-rpc`: all three pending feature migrations applied to an isolated PostgreSQL 17 harness; poll publishing, invalid poll rollback, reply idempotency, authorization posture and entry-state restoration assertions passed.
+
+These are real PostgreSQL integration runs with a minimal Supabase-compatible harness. They do not claim to emulate Supabase Auth token issuance, Storage, Realtime, or all production policies. No production database or user data was touched.

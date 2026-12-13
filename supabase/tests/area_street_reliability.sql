@@ -1,4 +1,4 @@
--- Run only on a disposable Supabase preview branch after applying:
+-- Run only on the disposable PostgreSQL 17 CI harness or a disposable Supabase preview branch after applying:
 --   20261212161200_area_entry_resume_state.sql
 --   20261212190000_area_street_atomic_polls_and_private_social_reads.sql
 --   20261212200000_area_reply_idempotency.sql
