@@ -63,7 +63,7 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - Standalone/open/approval-community events remain visible; invite-only community events are limited to members and their creator.
 - RSVP aggregate counts use the same event visibility rule; individual RSVP rows remain owner-only.
 - Poll publishing is separated from the social privacy patch.
-- These are staged SQL patches, not applied production migrations.
+- These are staged SQL patches, not applied production migrations. Their policy-level integration test passed on the free PostgreSQL 17 harness; full Supabase-specific verification remains open.
 
 ### Security advisor interpretation
 - The current security advisor reports no critical findings.
@@ -72,8 +72,8 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - The performance advisor reports 17 unindexed foreign keys and 21 unused indexes as informational findings. Do not drop unused indexes from low-traffic production statistics; review foreign keys against actual query paths before adding indexes.
 
 ### Release gates still open
-- Run the PostgreSQL RLS workflow and confirm it passes.
-- Run the existing contract/typecheck/build gates on the latest commit.
+- **Passed:** GitHub Actions PostgreSQL 17 RLS integration run #2 (`49118420185`) applied both independent privacy patches and passed the anon/member/non-member/event-creator assertions.
+- **Passed on current source:** Vercel prebuild contract tests and typecheck; Next.js production build compiled and generated all 15 static pages. Deployment finalization is being checked.
 - Resolve the eight remote-only and six local-only migration records without guessing or rewriting remote history.
 - Run the three pending feature migrations and Supabase-specific RLS/Auth tests on an isolated environment before any production application.
 - Review and explicitly approve any production DDL or deployment separately.

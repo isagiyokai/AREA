@@ -139,7 +139,7 @@ These records have no local file with the same normalized name. Some correspond 
 
 A second read-only schema inspection found the effects of the later unmatched remote records in production, but did not recover their original SQL files:
 
-- `20261206161435` / Chronicle consequence chain: `area_chronicle_entries`, discussions, decisions, decision votes and decision outcomes relations are present.
+- `20261206161435` / Chronicle consequence chain: its source has since been reconstructed as `20261206161435_20261206173000_area_chronicle_consequence_chain.sql`; the self-referencing follow-up column/index and owner-only publisher match the live schema/function. It is no longer one of the unmatched remote-only names.
 - `20261208215151` / `correct_multi_participant_thread_metric`: retained query history contains a later aggregate-formula candidate, but the current live function matches the recovered `20261208215118` version. The exact migration source/order is unresolved.
 - The seven initial schema/security migrations have live core profile, post, private-wallet and signup structures. Their exact historical SQL is not present in the current Git branch.
 
@@ -182,7 +182,7 @@ The repository now contains two separate SQL patches:
 1. `supabase/patches/area_private_social_reads.sql` — reaction/repost SELECT policies inherit parent-post visibility.
 2. `supabase/patches/area_private_event_reads.sql` — community-linked event visibility and RSVP aggregates use the same membership rule.
 
-These are **patch sources, not applied migrations**. They are deliberately not placed in the migration directory because the Supabase CLI is not available in this environment to generate canonical migration filenames with `supabase migration new`. Convert each patch into its own migration with the CLI, review the generated files, and test on an isolated database before applying to production.
+These are **patch sources, not applied migrations**. They remain outside the migration directory because the Supabase CLI is not available in this environment to generate canonical migration filenames with `supabase migration new`. Both exact SQL patches have passed the free GitHub Actions PostgreSQL 17 RLS harness. This validates PostgreSQL policy behaviour, not every Supabase Auth/Storage/Realtime integration detail. Generate canonical migrations with the CLI when available and complete Supabase-specific verification before production application.
 
 ## Release boundary
 
@@ -193,10 +193,10 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 
 ## Required next steps
 
-1. Recover the original SQL or authoritative schema effects for the 8 remaining unmatched remote records, especially the seven initial migrations and the remaining admin-metric correction.
+1. Recover authoritative source/history mapping for the 8 remaining unmatched remote records: seven initial schema/security migrations and the later admin-metric correction.
 2. Determine whether the three legacy local-only migrations were applied outside migration tracking or are represented in the initial baseline.
 3. Generate canonical independent migration files from the two patch sources using `supabase migration new`.
-4. Run anonymous/member/non-member/creator RLS tests and event-count RPC tests on an isolated database.
+4. The anon/member/non-member/creator RLS and event-count matrix has passed on isolated PostgreSQL 17; still run a Supabase-specific smoke test when a free local Supabase environment is available.
 5. Reconcile pending entry-resume, poll-publish and reply-idempotency migrations independently.
 6. Only after exact history mapping, backup/restore planning and test verification, request production migration approval.
 
@@ -209,3 +209,11 @@ Some missing historical DDL was recoverable from the database's `pg_stat_stateme
 ## Free validation route
 
 The repository uses Vercel's existing `prebuild` gate for contract tests, TypeScript and production compilation, avoiding a duplicate paid build service. The `.github/workflows/area-privacy.yml` workflow uses a free GitHub-hosted PostgreSQL 17 service to apply the exact independent privacy patches and run `supabase/tests/area_privacy_rls.sql` in an isolated disposable database. This is a PostgreSQL RLS integration harness, not a full Supabase Auth/Storage/Realtime emulator. No Supabase development branch or production fixture is required.
+
+
+## Privacy integration verification — 13 December 2026
+
+- GitHub Actions run `49118420185` passed using a disposable PostgreSQL 17 service.
+- The job applied `area_private_social_reads.sql` and `area_private_event_reads.sql`, then ran the rollback-only anon/member/non-member/event-creator matrix.
+- Verified: invite-only post reaction/repost metadata is hidden from outsiders; visible to members; invite-only event details and aggregates are hidden from outsiders; open/standalone events remain public; event creators retain event access; RSVP rows remain owner-only; anon has no direct RSVP SELECT grant.
+- This is a real PostgreSQL RLS integration test, not a complete Supabase emulator. No Supabase development branch or production data was used.
