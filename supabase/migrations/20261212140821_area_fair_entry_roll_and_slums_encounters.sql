@@ -1,3 +1,4 @@
+
 alter table public.profiles alter column area_class drop default;
 
 update public.area_entry_tiers
@@ -64,7 +65,7 @@ begin
      or coalesce(p_survey->>'q3','') not in ('protect','understand','rebuild') then
     raise exception 'Complete the three instinct questions first.';
   end if;
-  if coalesce(p_reflection_key,'') not in ('will','knowledge','people','change') then
+  if p_reflection_key not in ('will','knowledge','people','change') then
     raise exception 'Choose the answer that feels closest to you.';
   end if;
   if not exists (select 1 from public.profiles p where p.id = v_user) then

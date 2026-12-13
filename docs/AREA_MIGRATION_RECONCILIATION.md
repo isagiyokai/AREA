@@ -5,18 +5,25 @@
 **Reference branch:** `experience/first-session-handoff`  
 **Follow-up branch:** `audit/migration-reconstruction-20261213`
 
+# AREA migration reconciliation
+
+**Scope:** read-only production history inspection plus repository source recovery.  
+**Production project:** `bxztezwmxjsxxmxqiaxn`  
+**Reference branch:** `experience/first-session-handoff`  
+**Follow-up branch:** `audit/migration-reconstruction-20261213`
+
 ## Current accounting
 
 - Remote migration records: **164**
-- Local SQL migration files: **163**
-- Remote records with a local file sharing the normalized migration name: **156**
-- Local files with a same-name remote record: **155** (the fair-entry migration is duplicated remotely)
-- Timestamp-only filename alignments made on this branch: **87**
-- Remote records without a same-name local file: **8**
+- Local SQL migration files: **172**
+- Remote records with a same-name local migration: **164**
+- Local files with a same-name remote record: **164**
+- Remote records without a same-name local file: **0**
 - Local files without a same-name remote record: **8**
-- Duplicate remote migration name: `area_fair_entry_roll_and_slums_encounters` at `20261212140821` and `20261212180021`.
+- Timestamp-only filename alignments: **87**
+- Both fair-entry versions are now represented separately: `20261212140821` and `20261212180021`.
 
-The 87 changes below are path-only renames. Each destination reuses the exact original Git blob SHA; no migration SQL bytes were changed. This aligns local versions to already-recorded remote versions where the normalized migration name is unique. No Supabase migration history was edited.
+All 164 remote versions now have exact local source files. The eight local-only files comprise three legacy SQL files whose effects are present live but were never recorded in remote migration history, plus five newer feature/privacy migrations not yet applied to production. No remote migration-history rows were changed.
 
 ## Timestamp alignments made
 
@@ -110,7 +117,7 @@ The 87 changes below are path-only renames. Each destination reuses the exact or
 | `20261207120000_area_chronicle_outcome_notifications.sql` | `20261207112340_area_chronicle_outcome_notifications.sql` |
 | `20261207210000_area_notification_preferences.sql` | `20261207201204_area_notification_preferences.sql` |
 
-## Unmatched remote history
+## Remote history reconciliation
 
 These eight records have no local file with the same normalized name. Seven are initial schema/security records; one is a later admin-metric correction. The Chronicle consequence-chain record was restored locally and is no longer included here. Do not mark remaining records reverted or delete history rows based on names alone.
 
@@ -143,7 +150,7 @@ A second read-only schema inspection found the effects of the later unmatched re
 
 These observations establish that the named effects exist; they do **not** establish which local file or manual operation originally created them. The original migration SQL is not recoverable through the Supabase migration-list endpoint, and the expected file paths were not found in this repository's Git history. Keep these entries unresolved until an authoritative source or migration artifact is recovered.
 
-## Unmatched local files
+## Local-only files requiring separate treatment
 
 - `20261124082000_argument_sparring.sql`
 - `20261124082500_argument_notifications.sql`
@@ -227,3 +234,10 @@ GitHub Actions run `49118837556` passed the isolated PostgreSQL 17 Street RPC jo
 ## Canonical privacy migration verification — 13 December 2026
 
 GitHub Actions run `49119287956` used the official Supabase CLI `migration new` command to generate `20261213140634_area_private_social_reads.sql` and `20261213140635_area_private_event_reads.sql`. It applied those exact files to the disposable PostgreSQL 17 harness and passed the full privacy matrix. The workflow then committed both migrations to this branch and removed the duplicate patch-source files. Neither migration was applied to production.
+
+
+## Exact remote source recovery — 13 December 2026
+
+The original SQL for every previously unmatched remote version was recovered directly from `supabase_migrations.schema_migrations.statements[1]`. The seven initial schema/security migrations and later admin-metric correction are restored exactly. The two fair-entry versions were compared by SQL content: the old local file was the later `20261212180021` version, and both versions now have their correct independent timestamped files. The remote migration ledger remains untouched.
+
+The admin-metric correction's recorded SQL differs from the currently live function. This divergence is preserved for review; do not replay the historical migration merely to force the live definition to match.

@@ -50,3 +50,23 @@ test("Chronicle consequence-chain source adds a published-entry follow-up relati
   assert.match(sql, /revoke all on function public\.admin_publish_area_chronicle_followup\(text,text,text,uuid,uuid\) from public,anon/i);
   assert.match(sql, /grant execute on function public\.admin_publish_area_chronicle_followup\(text,text,text,uuid,uuid\) to authenticated/i);
 });
+
+
+test("all remote-only historical migrations are restored from authoritative Supabase history", async () => {
+  const files = [
+    ["20261123204001_area_initial_social_schema.sql", /create table(?: if not exists)? public\.posts/i],
+    ["20261123211048_area_secure_default_api_privileges.sql", /revoke all/i],
+    ["20261123212142_area_harden_profile_and_signup.sql", /create or replace function/i],
+    ["20261123212148_area_move_wallet_balance_private.sql", /private/i],
+    ["20261123212154_area_create_private_wallet_on_signup.sql", /create trigger/i],
+    ["20261123212715_area_secure_private_wallet_rls.sql", /row level security/i],
+    ["20261123212727_area_explicitly_deny_client_wallet_access.sql", /revoke all/i],
+    ["20261208215151_correct_multi_participant_thread_metric.sql", /create or replace function/i],
+    ["20261212140821_area_fair_entry_roll_and_slums_encounters.sql", /p_reflection_key not in/i],
+    ["20261212180021_area_fair_entry_roll_and_slums_encounters.sql", /coalesce\\(p_reflection_key/i],
+  ];
+  for (const [name, pattern] of files) {
+    const sql = await read(\`../supabase/migrations/\${name}\`);
+    assert.match(sql, pattern, \`restored source \${name}\`);
+  }
+});
