@@ -108,15 +108,15 @@ This is not evidence that all 88 functions are vulnerable, and it is not a reaso
 ## Follow-up migration and privacy work — 13 December 2026
 
 - 87 timestamp-only migration filename mismatches have been aligned on `audit/migration-reconstruction-20261213`; SQL contents were not changed.
-- Three historical local-only files have live schema effects, but their exact history mapping remains unresolved. Three feature migrations are confirmed absent from production. Seven historical sources have now been restored to their recorded remote versions.
+- Three historical local-only files have live schema effects, but their exact history mapping remains unresolved. Three feature migrations are confirmed absent from production. Eight historical sources have now been restored to their recorded remote versions.
 - Two independent privacy SQL patches are staged under `supabase/patches/` and guarded by `tests/area-privacy-contract.test.mjs`. They are not migration files and have not been applied.
-- The event patch keeps standalone events public, permits event creators to read their own events, and restricts community-linked events and their RSVP aggregates to community members.
+- The event patch keeps standalone events and events in open/approval communities public, permits event creators to read their own events, and restricts invite-only community events and their RSVP aggregates to members.
 - Supabase CLI was unavailable, so canonical migration filenames were not generated. Do not copy these patches into production directly; generate separate migrations with `supabase migration new`, test on an isolated database, then request explicit production approval.
 
 
 ## Additional migration evidence
 
-The remaining unmatched remote initial-baseline and admin-metric effects were checked against live tables and functions. The Chronicle consequence-chain source has been recovered and restored locally. The grade-notification and admin-posting-bypass sources were reconstructed from retained DDL query text and restored locally. The admin-metric source order remains unresolved; no remote history repair was performed.
+The remaining eight unmatched remote records comprise seven initial schema/security migrations and one admin-metric correction. The Chronicle consequence-chain source has been recovered and restored locally. The grade-notification and admin-posting-bypass sources were reconstructed from retained DDL query text and restored locally. The later admin-metric correction remains unresolved; no remote history repair was performed.
 
 
 ## Recovered migration sources — 13 December 2026
@@ -124,7 +124,7 @@ The remaining unmatched remote initial-baseline and admin-metric effects were ch
 - Split the combined owner badge/report source into the two remote-recorded migrations for the owner helper and admin report links.
 - Aligned the achievement milestone view and financial engine index sources to their recorded remote migration versions.
 - Reconstructed the grade-promotion notification and admin-posting-bypass migration sources from retained PostgreSQL statement history.
-- These files are historical recovery only. They were not applied to production. The admin behaviour-metric migration pair remains unresolved because retained query text contains multiple versions and the current live function does not match the later candidate verbatim.
+- These files are historical recovery only. They were not applied to production. The later admin behaviour-metric correction remains unresolved because retained query text contains a candidate function body that differs from the current live definition.
 
 
 The current live `get_area_admin_overview()` definition was matched to the recovered `20261208215118_add_area_behaviour_metrics_to_admin_overview.sql`. The later `20261208215151_correct_multi_participant_thread_metric` record remains unresolved because a different candidate function body is retained in query statistics but is not the live definition.
@@ -141,3 +141,6 @@ Added `supabase/tests/area_privacy_rls.sql`, which must only be run on a disposa
 
 
 The Chronicle consequence-chain migration source was reconstructed from retained PostgreSQL DDL query text. Its self-referencing follow-up column/index and owner-only follow-up RPC are present live. The recovered RPC body matches the live function after PostgreSQL normalizes default-argument casts and schema qualification.
+
+
+The Chronicle consequence-chain migration was reconstructed as the eighth restored historical source. The latest repository count is 161 local migration files against 164 remote records, with eight remote-only records and six local-only files.

@@ -193,7 +193,7 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 
 ## Required next steps
 
-1. Recover the original SQL or authoritative schema effects for the 10 remaining unmatched remote records, especially the seven initial migrations and the remaining admin-metric correction.
+1. Recover the original SQL or authoritative schema effects for the 8 remaining unmatched remote records, especially the seven initial migrations and the remaining admin-metric correction.
 2. Determine whether the three legacy local-only migrations were applied outside migration tracking or are represented in the initial baseline.
 3. Generate canonical independent migration files from the two patch sources using `supabase migration new`.
 4. Run anonymous/member/non-member/creator RLS tests and event-count RPC tests on an isolated database.
@@ -203,4 +203,4 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 
 ### Recovered DDL source provenance
 
-Some missing historical DDL was recoverable from the database's `pg_stat_statements` query text (1,626 tracked DDL statements and 139 retained pasted-SQL batches at inspection time). This evidence was used for the grade-notification and admin-posting-bypass files. Query statistics do not preserve a reliable execution timeline, so the `correct_multi_participant_thread_metric` migration remains unresolved: the current live function matches the recovered `add_area_behaviour_metrics` source, while another retained query contains a different aggregate formula. Do not overwrite the live function or infer which query was the final applied version from query statistics alone.
+Some missing historical DDL was recoverable from the database's `pg_stat_statements` query text (1,626 tracked DDL statements and 139 retained pasted-SQL batches at inspection time). This evidence was used for the grade-notification, admin-posting-bypass, admin behaviour-metrics, and Chronicle consequence-chain sources. Query statistics do not preserve a reliable execution timeline, so the `correct_multi_participant_thread_metric` migration remains unresolved: the current live function matches the recovered `add_area_behaviour_metrics` source, while another retained query contains a different aggregate formula. Do not overwrite the live function or infer which query was the final applied version from query statistics alone.
