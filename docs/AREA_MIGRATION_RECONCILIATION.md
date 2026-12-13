@@ -112,7 +112,7 @@ The 87 changes below are path-only renames. Each destination reuses the exact or
 
 ## Unmatched remote history
 
-These records have no local file with the same normalized name. Some correspond to combined local migrations; others have no recoverable source file in the current branch. Do not mark them reverted or delete history rows based on names alone.
+These eight records have no local file with the same normalized name. Seven are initial schema/security records; one is a later admin-metric correction. The Chronicle consequence-chain record was restored locally and is no longer included here. Do not mark remaining records reverted or delete history rows based on names alone.
 
 - `20261123204001` — `area_initial_social_schema`
 - `20261123211048` — `area_secure_default_api_privileges`
@@ -121,7 +121,6 @@ These records have no local file with the same normalized name. Some correspond 
 - `20261123212154` — `area_create_private_wallet_on_signup`
 - `20261123212715` — `area_secure_private_wallet_rls`
 - `20261123212727` — `area_explicitly_deny_client_wallet_access`
-- `20261206161435` — `20261206173000_area_chronicle_consequence_chain`
 - `20261208215151` — `correct_multi_participant_thread_metric`
 
 ### Recovered historical sources
@@ -139,7 +138,6 @@ These records have no local file with the same normalized name. Some correspond 
 
 A second read-only schema inspection found the effects of the later unmatched remote records in production, but did not recover their original SQL files:
 
-- `20261206161435` / Chronicle consequence chain: its source has since been reconstructed as `20261206161435_20261206173000_area_chronicle_consequence_chain.sql`; the self-referencing follow-up column/index and owner-only publisher match the live schema/function. It is no longer one of the unmatched remote-only names.
 - `20261208215151` / `correct_multi_participant_thread_metric`: retained query history contains a later aggregate-formula candidate, but the current live function matches the recovered `20261208215118` version. The exact migration source/order is unresolved.
 - The seven initial schema/security migrations have live core profile, post, private-wallet and signup structures. Their exact historical SQL is not present in the current Git branch.
 
