@@ -63,7 +63,7 @@ test("all remote-only historical migrations are restored from authoritative Supa
     ["20261123212727_area_explicitly_deny_client_wallet_access.sql", /revoke all/i],
     ["20261208215151_correct_multi_participant_thread_metric.sql", /create or replace function/i],
     ["20261212140821_area_fair_entry_roll_and_slums_encounters.sql", /p_reflection_key not in/i],
-    ["20261212180021_area_fair_entry_roll_and_slums_encounters.sql", /coalesce\\(p_reflection_key/i],
+    ["20261212180021_area_fair_entry_roll_and_slums_encounters.sql", /coalesce\(p_reflection_key/i],
   ];
   for (const [name, pattern] of files) {
     const sql = await read(\`../supabase/migrations/\${name}\`);
