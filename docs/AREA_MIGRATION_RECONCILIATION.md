@@ -1,13 +1,6 @@
 # AREA migration reconciliation
 
-**Scope:** read-only production history inspection plus repository filename alignment.  
-**Production project:** `bxztezwmxjsxxmxqiaxn`  
-**Reference branch:** `experience/first-session-handoff`  
-**Follow-up branch:** `audit/migration-reconstruction-20261213`
-
-# AREA migration reconciliation
-
-**Scope:** read-only production history inspection plus repository source recovery.  
+**Scope:** read-only production history inspection plus exact source recovery.  
 **Production project:** `bxztezwmxjsxxmxqiaxn`  
 **Reference branch:** `experience/first-session-handoff`  
 **Follow-up branch:** `audit/migration-reconstruction-20261213`
