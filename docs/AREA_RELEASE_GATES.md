@@ -128,3 +128,8 @@ The unmatched remote Chronicle and admin-metric effects were checked against liv
 
 
 The current live `get_area_admin_overview()` definition was matched to the recovered `20261208215118_add_area_behaviour_metrics_to_admin_overview.sql`. The later `20261208215151_correct_multi_participant_thread_metric` record remains unresolved because a different candidate function body is retained in query statistics but is not the live definition.
+
+
+### Privacy patch refinement
+
+The event-read policy deliberately mirrors the existing community-post access contract: standalone events and events in `open` or `approval` communities remain publicly discoverable; only `invite_only` community events require membership (with an explicit creator exception). The RSVP-count RPC applies the identical rule. This avoids over-restricting open communities while closing the invite-only metadata leak. Live production policies and the event-count function were inspected read-only; no production change was made.

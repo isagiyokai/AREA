@@ -1,6 +1,7 @@
 -- Independent privacy patch: community events and RSVP counts inherit
--- the same membership boundary. Standalone events remain public.
--- Event creators retain read access to events they created.
+-- the same visibility model as community posts.
+-- Standalone events and events in open/approval communities remain public.
+-- Invite-only community events are visible to members and their creator.
 
 drop policy if exists "AREA events are public" on public.area_events;
 drop policy if exists "AREA events follow community visibility" on public.area_events;
@@ -13,9 +14,17 @@ using (
   or created_by = (select auth.uid())
   or exists (
     select 1
-    from public.area_community_members cm
-    where cm.community_id = area_events.community_id
-      and cm.user_id = (select auth.uid())
+    from public.area_communities c
+    where c.id = area_events.community_id
+      and (
+        c.access_mode <> 'invite_only'
+        or exists (
+          select 1
+          from public.area_community_members cm
+          where cm.community_id = c.id
+            and cm.user_id = (select auth.uid())
+        )
+      )
   )
 );
 
@@ -37,9 +46,17 @@ as $function$
     or e.created_by = (select auth.uid())
     or exists (
       select 1
-      from public.area_community_members cm
-      where cm.community_id = e.community_id
-        and cm.user_id = (select auth.uid())
+      from public.area_communities c
+      where c.id = e.community_id
+        and (
+          c.access_mode <> 'invite_only'
+          or exists (
+            select 1
+            from public.area_community_members cm
+            where cm.community_id = c.id
+              and cm.user_id = (select auth.uid())
+          )
+        )
     )
   group by e.id;
 $function$;
