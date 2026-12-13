@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const feed = await readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8");
 const streetMigration = await readFile(new URL("../supabase/migrations/20261212190000_area_street_atomic_polls_and_private_social_reads.sql", import.meta.url), "utf8");
+const socialPrivacyPatch = await readFile(new URL("../supabase/patches/area_private_social_reads.sql", import.meta.url), "utf8");
 const entryMigration = await readFile(new URL("../supabase/migrations/20261212161200_area_entry_resume_state.sql", import.meta.url), "utf8");
 const replyMigration = await readFile(new URL("../supabase/migrations/20261212200000_area_reply_idempotency.sql", import.meta.url), "utf8");
 
