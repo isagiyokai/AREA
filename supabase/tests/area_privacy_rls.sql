@@ -22,10 +22,14 @@ values
 insert into public.area_community_members (community_id, user_id, role)
 values ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'member');
 
+alter table public.posts disable trigger user;
+
 insert into public.posts (id, author_id, content, community_id)
 values
   ('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Privacy test public post', null),
   ('30000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Privacy test invite-only post', '20000000-0000-4000-8000-000000000001');
+
+alter table public.posts enable trigger user;
 
 insert into public.post_reactions (post_id, user_id, reaction_type)
 values
@@ -57,6 +61,9 @@ begin
   if (select count(*) from public.post_reactions where post_id = '30000000-0000-4000-8000-000000000001') <> 1 then
     raise exception 'anon should see reaction metadata for a public post';
   end if;
+  if (select count(*) from public.post_reposts where post_id = '30000000-0000-4000-8000-000000000001') <> 1 then
+    raise exception 'anon should see repost metadata for a public post';
+  end if;
   if (select count(*) from public.post_reactions where post_id = '30000000-0000-4000-8000-000000000002') <> 0 then
     raise exception 'anon must not see reaction metadata for an invite-only post';
   end if;
@@ -68,6 +75,10 @@ begin
   end if;
   if (select count(*) from public.area_events where id in ('40000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002')) <> 2 then
     raise exception 'anon should see standalone and open-community events';
+  end if;
+  if (select count(*) from public.get_area_event_counts() where event_id = '40000000-0000-4000-8000-000000000001') <> 1
+     or (select count(*) from public.get_area_event_counts() where event_id = '40000000-0000-4000-8000-000000000002') <> 1 then
+    raise exception 'anon should receive aggregates for standalone and open-community events';
   end if;
   if (select count(*) from public.get_area_event_counts() where event_id = '40000000-0000-4000-8000-000000000003') <> 0 then
     raise exception 'anon must not receive invite-only RSVP aggregates';
@@ -134,8 +145,11 @@ begin
   if (select count(*) from public.area_events where id = '40000000-0000-4000-8000-000000000003') <> 1 then
     raise exception 'event creator should retain access to their invite-only event';
   end if;
-  if (select count(*) from public.get_area_event_counts() where event_id = '40000000-0000-4000-8000-000000000003') <> 1 then
-    raise exception 'event creator should receive counts for their event';
+  if (select interested_count from public.get_area_event_counts() where event_id = '40000000-0000-4000-8000-000000000003') <> 1 then
+    raise exception 'event creator should receive aggregate counts for their event';
+  end if;
+  if (select count(*) from public.area_event_rsvps where event_id = '40000000-0000-4000-8000-000000000003') <> 1 then
+    raise exception 'event creator should only read their own RSVP row';
   end if;
   if (select count(*) from public.posts where id = '30000000-0000-4000-8000-000000000002') <> 0 then
     raise exception 'event creator must not gain unrelated invite-only community post access';
