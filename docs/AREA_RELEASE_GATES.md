@@ -112,3 +112,8 @@ This is not evidence that all 88 functions are vulnerable, and it is not a reaso
 - Two independent privacy SQL patches are staged under `supabase/patches/` and guarded by `tests/area-privacy-contract.test.mjs`. They are not migration files and have not been applied.
 - The event patch keeps standalone events public, permits event creators to read their own events, and restricts community-linked events and their RSVP aggregates to community members.
 - Supabase CLI was unavailable, so canonical migration filenames were not generated. Do not copy these patches into production directly; generate separate migrations with `supabase migration new`, test on an isolated database, then request explicit production approval.
+
+
+## Additional migration evidence
+
+The unmatched remote Chronicle, grade-notification, admin metrics, and admin-posting-bypass effects were checked against live tables, functions, triggers and policies. Their effects exist, but their original SQL files were not found in the current repository history. The migration reconciliation report records the object-level evidence and keeps the exact version/source mapping unresolved; no remote history repair was performed.
