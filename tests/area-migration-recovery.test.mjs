@@ -30,3 +30,11 @@ test("admin post bypass retains penance and community-membership constraints", a
   assert.match(sql, /area_community_members/);
   assert.match(sql, /create policy "Citizens create own posts"/);
 });
+
+
+test("admin behaviour metrics count a thread when a non-author reply joins it", async () => {
+  const sql = await read("../supabase/migrations/20261208215118_add_area_behaviour_metrics_to_admin_overview.sql");
+  assert.match(sql, /'multi_participant_threads_30d'[\s\S]*?exists\s*\([\s\S]*?r\.author_id\s*<>\s*p\.author_id/i);
+  assert.match(sql, /revoke all on function public\.get_area_admin_overview\(\) from public, anon/i);
+  assert.match(sql, /grant execute on function public\.get_area_admin_overview\(\) to authenticated/i);
+});

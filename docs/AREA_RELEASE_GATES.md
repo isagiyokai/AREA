@@ -108,7 +108,7 @@ This is not evidence that all 88 functions are vulnerable, and it is not a reaso
 ## Follow-up migration and privacy work — 13 December 2026
 
 - 87 timestamp-only migration filename mismatches have been aligned on `audit/migration-reconstruction-20261213`; SQL contents were not changed.
-- Three historical local-only files have live schema effects, but their exact history mapping remains unresolved. Three feature migrations are confirmed absent from production. Six historical sources have now been restored to their recorded remote versions.
+- Three historical local-only files have live schema effects, but their exact history mapping remains unresolved. Three feature migrations are confirmed absent from production. Seven historical sources have now been restored to their recorded remote versions.
 - Two independent privacy SQL patches are staged under `supabase/patches/` and guarded by `tests/area-privacy-contract.test.mjs`. They are not migration files and have not been applied.
 - The event patch keeps standalone events public, permits event creators to read their own events, and restricts community-linked events and their RSVP aggregates to community members.
 - Supabase CLI was unavailable, so canonical migration filenames were not generated. Do not copy these patches into production directly; generate separate migrations with `supabase migration new`, test on an isolated database, then request explicit production approval.
@@ -125,3 +125,6 @@ The unmatched remote Chronicle and admin-metric effects were checked against liv
 - Aligned the achievement milestone view and financial engine index sources to their recorded remote migration versions.
 - Reconstructed the grade-promotion notification and admin-posting-bypass migration sources from retained PostgreSQL statement history.
 - These files are historical recovery only. They were not applied to production. The admin behaviour-metric migration pair remains unresolved because retained query text contains multiple versions and the current live function does not match the later candidate verbatim.
+
+
+The current live `get_area_admin_overview()` definition was matched to the recovered `20261208215118_add_area_behaviour_metrics_to_admin_overview.sql`. The later `20261208215151_correct_multi_participant_thread_metric` record remains unresolved because a different candidate function body is retained in query statistics but is not the live definition.

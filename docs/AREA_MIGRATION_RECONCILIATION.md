@@ -8,11 +8,11 @@
 ## Current accounting
 
 - Remote migration records: **164**
-- Local SQL migration files: **159**
-- Remote records with a local file sharing the normalized migration name: **154**
-- Local files with a same-name remote record: **153** (the fair-entry migration is duplicated remotely)
+- Local SQL migration files: **160**
+- Remote records with a local file sharing the normalized migration name: **155**
+- Local files with a same-name remote record: **154** (the fair-entry migration is duplicated remotely)
 - Timestamp-only filename alignments made on this branch: **87**
-- Remote records without a same-name local file: **10**
+- Remote records without a same-name local file: **9**
 - Local files without a same-name remote record: **6**
 - Duplicate remote migration name: `area_fair_entry_roll_and_slums_encounters` at `20261212140821` and `20261212180021`.
 
@@ -122,7 +122,6 @@ These records have no local file with the same normalized name. Some correspond 
 - `20261123212715` — `area_secure_private_wallet_rls`
 - `20261123212727` — `area_explicitly_deny_client_wallet_access`
 - `20261206161435` — `20261206173000_area_chronicle_consequence_chain`
-- `20261208215118` — `add_area_behaviour_metrics_to_admin_overview`
 - `20261208215151` — `correct_multi_participant_thread_metric`
 
 ### Recovered historical sources
@@ -131,6 +130,7 @@ These records have no local file with the same normalized name. Some correspond 
 - `20261127092054_use_milestone_dates_for_community_achievements.sql` is the prior local achievement-view migration moved to its recorded remote version. Retained query text includes the same six-achievement view definition; the live view has later unions.
 - `20261128075039_area_financial_engine_indexes_and_admin_probe_hardening.sql` is the prior local index/privilege migration moved to its recorded remote version.
 - `20261208133821_allow_grade_promotion_notifications.sql` was reconstructed from retained DDL query text: notification constraint, trigger function, execute revocation and trigger.
+- `20261208215118_add_area_behaviour_metrics_to_admin_overview.sql` was reconstructed from retained DDL query text and matches the current live admin-overview function, including the `EXISTS` check for a reply by someone other than the thread author.
 - `20261208220428_allow_area_admin_to_publish_without_territory_membership.sql` was reconstructed from retained DDL query text: the post INSERT policy retains penance and community-membership checks while allowing `is_area_admin()` to bypass the territory gate.
 - The three legacy local-only argument/follow migrations have corresponding live tables/functions, but no matching remote version name. Their exact history mapping remains unresolved; do not infer a repair version.
 
@@ -139,7 +139,7 @@ These records have no local file with the same normalized name. Some correspond 
 A second read-only schema inspection found the effects of the later unmatched remote records in production, but did not recover their original SQL files:
 
 - `20261206161435` / Chronicle consequence chain: `area_chronicle_entries`, discussions, decisions, decision votes and decision outcomes relations are present.
-- `20261208215118` and `20261208215151` / admin behaviour and thread metrics: `get_area_admin_overview()` contains the behaviour metrics object and the `multi_participant_threads_30d` aggregate.
+- `20261208215151` / `correct_multi_participant_thread_metric`: retained query history contains a later aggregate-formula candidate, but the current live function matches the recovered `20261208215118` version. The exact migration source/order is unresolved.
 - The seven initial schema/security migrations have live core profile, post, private-wallet and signup structures. Their exact historical SQL is not present in the current Git branch.
 
 These observations establish that the named effects exist; they do **not** establish which local file or manual operation originally created them. The original migration SQL is not recoverable through the Supabase migration-list endpoint, and the expected file paths were not found in this repository's Git history. Keep these entries unresolved until an authoritative source or migration artifact is recovered.
@@ -192,7 +192,7 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 
 ## Required next steps
 
-1. Recover the original SQL or authoritative schema effects for the 10 remaining unmatched remote records, especially the seven initial migrations, Chronicle consequence chain, and admin-metric version order.
+1. Recover the original SQL or authoritative schema effects for the 10 remaining unmatched remote records, especially the seven initial migrations, Chronicle consequence chain, and the remaining admin-metric correction.
 2. Determine whether the three legacy local-only migrations were applied outside migration tracking or are represented in the initial baseline.
 3. Generate canonical independent migration files from the two patch sources using `supabase migration new`.
 4. Run anonymous/member/non-member/creator RLS tests and event-count RPC tests on an isolated database.
@@ -202,4 +202,4 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 
 ### Recovered DDL source provenance
 
-Some missing historical DDL was recoverable from the database's `pg_stat_statements` query text (1,626 tracked DDL statements and 139 retained pasted-SQL batches at inspection time). This evidence was used for the grade-notification and admin-posting-bypass files. Query statistics do not preserve a reliable execution timeline, so the two admin behaviour-metric function versions remain unresolved: the current live function uses the `EXISTS` responder check, while another retained query contains a different aggregate formula. Do not overwrite the live function or infer which query was the final applied version from query statistics alone.
+Some missing historical DDL was recoverable from the database's `pg_stat_statements` query text (1,626 tracked DDL statements and 139 retained pasted-SQL batches at inspection time). This evidence was used for the grade-notification and admin-posting-bypass files. Query statistics do not preserve a reliable execution timeline, so the `correct_multi_participant_thread_metric` migration remains unresolved: the current live function matches the recovered `add_area_behaviour_metrics` source, while another retained query contains a different aggregate formula. Do not overwrite the live function or infer which query was the final applied version from query statistics alone.
