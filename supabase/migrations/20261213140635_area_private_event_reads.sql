@@ -1,4 +1,4 @@
--- Independent privacy patch: community events and RSVP counts inherit
+-- Independent privacy migration: community events and RSVP counts inherit
 -- the same visibility model as community posts.
 -- Standalone events and events in open/approval communities remain public.
 -- Invite-only community events are visible to members and their creator.

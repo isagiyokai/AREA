@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - 'supabase/**'
+      - 'package.json'
       - '.github/workflows/area-privacy.yml'
 
 permissions:
@@ -69,7 +70,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
-      - name: Apply isolated RLS harness and privacy patches
+      - name: Apply isolated RLS harness and canonical privacy migrations
         env:
           PGPASSWORD: postgres
         run: |
@@ -121,3 +122,37 @@ jobs:
           psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212190000_area_street_atomic_polls_and_private_social_reads.sql
           psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212200000_area_reply_idempotency.sql
           psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_street_reliability.sql
+
+  npm-lockfile:
+    name: Generate reproducible npm lockfile (free)
+    needs:
+      - postgres-rls
+      - street-rpc
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out latest PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate lockfile if missing
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+      - name: Commit lockfile
+        env:
+          HEAD_REF: \${{ github.event.pull_request.head.ref }}
+        run: |
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add reproducible npm lockfile"
+            git push origin "HEAD:$HEAD_REF"
+          fi

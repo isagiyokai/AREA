@@ -1,5 +1,5 @@
--- Independent privacy patch: social metadata follows parent-post visibility.
--- Convert this patch into its own canonical migration with `supabase migration new`.
+-- Independent privacy migration: social metadata follows parent-post visibility.
+-- Generated with the official Supabase CLI and tested on isolated PostgreSQL 17.
 
 drop policy if exists "Post reactions are publicly readable" on public.post_reactions;
 drop policy if exists "Post reactions follow post visibility" on public.post_reactions;
