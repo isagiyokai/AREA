@@ -1,10 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 const feed = await readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8");
 const streetMigration = await readFile(new URL("../supabase/migrations/20261212190000_area_street_atomic_polls_and_private_social_reads.sql", import.meta.url), "utf8");
-const socialPrivacyPatch = await readFile(new URL("../supabase/patches/area_private_social_reads.sql", import.meta.url), "utf8");
+const migrationNames = await readdir(new URL("../supabase/migrations/", import.meta.url));
+const socialPrivacyMigrationName = migrationNames.find((name) => name.endsWith("_area_private_social_reads.sql"));
+if (!socialPrivacyMigrationName) throw new Error("Missing independent social privacy migration");
+const socialPrivacyMigration = await readFile(new URL(`../supabase/migrations/${socialPrivacyMigrationName}`, import.meta.url), "utf8");
 const entryMigration = await readFile(new URL("../supabase/migrations/20261212161200_area_entry_resume_state.sql", import.meta.url), "utf8");
 const replyMigration = await readFile(new URL("../supabase/migrations/20261212200000_area_reply_idempotency.sql", import.meta.url), "utf8");
 
@@ -34,8 +37,8 @@ test("reopening a thread refreshes replies instead of trusting a stale cache", (
   assert.doesNotMatch(feed, /if\(replies\[postId\]&&loaded\[postId\]\)return/);
 });
 
-test("reaction and repost reads inherit parent-post visibility in their independent patch", () => {
-  assert.match(socialPrivacyPatch, /Post reactions follow post visibility/i);
+test("reaction and repost reads inherit parent-post visibility in their independent migration", () => {
+  assert.match(socialPrivacyMigration, /Post reactions follow post visibility/i);
   assert.match(socialPrivacyPatch, /Post reposts follow post visibility/i);
   assert.match(socialPrivacyPatch, /exists\s*\([\s\S]*?from public\.posts p[\s\S]*?where p\.id = post_reactions\.post_id/i);
   assert.match(socialPrivacyPatch, /exists\s*\([\s\S]*?from public\.posts p[\s\S]*?where p\.id = post_reposts\.post_id/i);
