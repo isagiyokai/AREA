@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("entry class roll remains server-authoritative and one-time", async () => {
-  const sql = await read("../supabase/migrations/20261212150500_area_fair_entry_roll_and_slums_encounters.sql");
+  const sql = await read("../supabase/migrations/20261212140821_area_fair_entry_roll_and_slums_encounters.sql");
   assert.match(sql, /auth\.uid\(\)/);
   assert.match(sql, /for update/i);
   assert.match(sql, /if v_profile\.area_entry_tier is not null then/i);
@@ -16,7 +16,7 @@ test("entry class roll remains server-authoritative and one-time", async () => {
 });
 
 test("awakening validates all answer domains and is idempotent", async () => {
-  const sql = await read("../supabase/migrations/20261212150500_area_fair_entry_roll_and_slums_encounters.sql");
+  const sql = await read("../supabase/migrations/20261212140821_area_fair_entry_roll_and_slums_encounters.sql");
   for (const value of ["move", "observe", "pattern", "lead", "connect", "route", "protect", "understand", "rebuild"]) {
     assert.ok(sql.includes(value), `missing allowed answer: ${value}`);
   }
@@ -25,7 +25,7 @@ test("awakening validates all answer domains and is idempotent", async () => {
 });
 
 test("owner recovery is hashed, reserved and consumed once", async () => {
-  const sql = await read("../supabase/migrations/20261212153000_area_admin_owner_recovery_after_citizen_reset.sql");
+  const sql = await read("../supabase/migrations/20261212141009_area_admin_owner_recovery_after_citizen_reset.sql");
   assert.match(sql, /reserved_username = 'mrrobot'/);
   assert.match(sql, /extensions\.digest\(recovery_code,'sha256'\)/);
   assert.match(sql, /consumed_at is null/i);
