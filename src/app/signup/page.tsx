@@ -79,7 +79,14 @@ export default function Signup() {
       }
       setMessage("Check your email to confirm your account, then sign in.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not create your account.");
+      const reason = e instanceof Error ? e.message : "";
+      if (/database error saving new user/i.test(reason) && username.trim().toLowerCase() === "mrrobot") {
+        setError("AREA could not verify the owner recovery proof. The reserved account remains protected and no account was created. Do not keep retrying the same code; the recovery proof needs to be reissued.");
+      } else if (/database error saving new user/i.test(reason)) {
+        setError("AREA could not finish creating your account because its database rejected the signup. Your details were not accepted. Please try again later or contact the AREA team with this message.");
+      } else {
+        setError(reason || "Could not create your account.");
+      }
     } finally {
       setBusy(false);
     }
