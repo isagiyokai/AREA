@@ -12,8 +12,8 @@
 - Remote records with a local file sharing the normalized migration name: **148**
 - Local files with a same-name remote record: **147** (the fair-entry migration is duplicated remotely)
 - Timestamp-only filename alignments made on this branch: **87**
-- Remote records without a same-name local file: **16**
-- Local files without a same-name remote record: **9**
+- Remote records without a same-name local file: **10**
+- Local files without a same-name remote record: **6**
 - Duplicate remote migration name: `area_fair_entry_roll_and_slums_encounters` at `20261212140821` and `20261212180021`.
 
 The 87 changes below are path-only renames. Each destination reuses the exact original Git blob SHA; no migration SQL bytes were changed. This aligns local versions to already-recorded remote versions where the normalized migration name is unique. No Supabase migration history was edited.
@@ -121,15 +121,9 @@ These records have no local file with the same normalized name. Some correspond 
 - `20261123212154` — `area_create_private_wallet_on_signup`
 - `20261123212715` — `area_secure_private_wallet_rls`
 - `20261123212727` — `area_explicitly_deny_client_wallet_access`
-- `20261126121853` — `grant_mrrobot_owner_and_public_admin_badge`
-- `20261126122109` — `area_admin_reply_report_links`
-- `20261127092054` — `use_milestone_dates_for_community_achievements`
-- `20261128075039` — `area_financial_engine_indexes_and_admin_probe_hardening`
 - `20261206161435` — `20261206173000_area_chronicle_consequence_chain`
-- `20261208133821` — `allow_grade_promotion_notifications`
 - `20261208215118` — `add_area_behaviour_metrics_to_admin_overview`
 - `20261208215151` — `correct_multi_participant_thread_metric`
-- `20261208220428` — `allow_area_admin_to_publish_without_territory_membership`
 
 ### Candidate content-level mappings
 
@@ -155,9 +149,6 @@ These observations establish that the named effects exist; they do **not** estab
 - `20261124082000_argument_sparring.sql`
 - `20261124082500_argument_notifications.sql`
 - `20261124101500_citizen_follows.sql`
-- `20261126150000_owner_badge_and_reply_report_links.sql`
-- `20261127101000_refine_achievement_milestone_timestamps.sql`
-- `20261128090300_area_financial_engine_indexes.sql`
 - `20261212161200_area_entry_resume_state.sql`
 - `20261212190000_area_street_atomic_polls_and_private_social_reads.sql`
 - `20261212200000_area_reply_idempotency.sql`
@@ -168,7 +159,11 @@ These observations establish that the named effects exist; they do **not** estab
 - `20261124082000_argument_sparring.sql`: live `argument_challenges`, `argument_escalation_requests`, and challenge/escalation RPCs exist.
 - `20261124082500_argument_notifications.sql`: live `notifications` table exists.
 - `20261124101500_citizen_follows.sql`: live `follows` table exists.
-- `20261126150000_owner_badge_and_reply_report_links.sql`, `20261127101000_refine_achievement_milestone_timestamps.sql`, and `20261128090300_area_financial_engine_indexes.sql`: see candidate mappings above; corresponding live functions/view/index were found.
+
+**Recovered historical migrations**
+- The combined owner helper/report file has been split into its two recorded remote migrations, preserving the original SQL blocks.
+- The milestone view and financial-index migrations have been moved to their recorded remote versions; their SQL content is unchanged.
+- The grade-promotion notification and admin-posting-bypass migrations have been reconstructed from retained `pg_stat_statements` DDL query text. These are historical source recoveries, not production changes.
 
 **Pending feature migrations confirmed absent from production**
 - `20261212161200_area_entry_resume_state.sql`: `get_area_entry_state()` is absent.
@@ -203,3 +198,8 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 4. Run anonymous/member/non-member/creator RLS tests and event-count RPC tests on an isolated database.
 5. Reconcile pending entry-resume, poll-publish and reply-idempotency migrations independently.
 6. Only after exact history mapping, backup/restore planning and test verification, request production migration approval.
+
+
+### Recovered DDL source provenance
+
+Some missing historical DDL was recoverable from the database's `pg_stat_statements` query text (1,626 tracked DDL statements and 139 retained pasted-SQL batches at inspection time). The recovered grade-notification and admin-posting-bypass files are explicitly marked as historical sources. Query statistics do not preserve a reliable execution timeline, so the two admin behaviour-metric function versions remain unresolved: the current live function uses the `EXISTS` responder check, while another retained query contains a different aggregate formula. Do not overwrite the live function or infer which query was the final applied version from query statistics alone.

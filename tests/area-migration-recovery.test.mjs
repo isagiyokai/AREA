@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("owner profile helper and report links are split into their recorded historical migrations", async () => {
+  const badge = await read("../supabase/migrations/20261126121853_grant_mrrobot_owner_and_public_admin_badge.sql");
+  const reports = await read("../supabase/migrations/20261126122109_area_admin_reply_report_links.sql");
+  assert.match(badge, /is_area_admin_profile\(p_user_id uuid\)/i);
+  assert.match(badge, /insert into private\.area_admins/i);
+  assert.match(badge, /grant execute on function public\.is_area_admin_profile\(uuid\) to anon,authenticated/i);
+  assert.match(reports, /if not public\.is_area_admin\(\)/i);
+  assert.match(reports, /reply\.post_id as target_post_id/i);
+  assert.match(reports, /grant execute on function public\.get_area_admin_overview\(\) to authenticated/i);
+});
+
+test("grade-promotion notification migration extends the notification domain and adds its trigger", async () => {
+  const sql = await read("../supabase/migrations/20261208133821_allow_grade_promotion_notifications.sql");
+  assert.match(sql, /'grade_promotion'/);
+  assert.match(sql, /create or replace function public\.area_notify_grade_promotion\(\)/i);
+  assert.match(sql, /revoke all on function public\.area_notify_grade_promotion\(\) from public, anon, authenticated/i);
+  assert.match(sql, /create trigger area_grade_promotion_notify/i);
+});
+
+test("admin post bypass retains penance and community-membership constraints", async () => {
+  const sql = await read("../supabase/migrations/20261208220428_allow_area_admin_to_publish_without_territory_membership.sql");
+  assert.match(sql, /public\.is_area_admin\(\)/);
+  assert.match(sql, /citizen_penances/);
+  assert.match(sql, /area_community_members/);
+  assert.match(sql, /create policy "Citizens create own posts"/);
+});

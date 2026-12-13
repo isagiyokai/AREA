@@ -117,3 +117,11 @@ This is not evidence that all 88 functions are vulnerable, and it is not a reaso
 ## Additional migration evidence
 
 The unmatched remote Chronicle, grade-notification, admin metrics, and admin-posting-bypass effects were checked against live tables, functions, triggers and policies. Their effects exist, but their original SQL files were not found in the current repository history. The migration reconciliation report records the object-level evidence and keeps the exact version/source mapping unresolved; no remote history repair was performed.
+
+
+## Recovered migration sources — 13 December 2026
+
+- Split the combined owner badge/report source into the two remote-recorded migrations for the owner helper and admin report links.
+- Aligned the achievement milestone view and financial engine index sources to their recorded remote migration versions.
+- Reconstructed the grade-promotion notification and admin-posting-bypass migration sources from retained PostgreSQL statement history.
+- These files are historical recovery only. They were not applied to production. The admin behaviour-metric migration pair remains unresolved because retained query text contains multiple versions and the current live function does not match the later candidate verbatim.
