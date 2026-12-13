@@ -11,18 +11,104 @@
 - Local SQL migration files: **156**
 - Remote records with a local file sharing the normalized migration name: **148**
 - Local files with a same-name remote record: **147** (the fair-entry migration is duplicated remotely)
-- Timestamp-only filename alignments made on this branch: **0**
+- Timestamp-only filename alignments made on this branch: **87**
 - Remote records without a same-name local file: **16**
 - Local files without a same-name remote record: **9**
 - Duplicate remote migration name: `area_fair_entry_roll_and_slums_encounters` at `20261212140821` and `20261212180021`.
 
-The 0 changes below are path-only renames. Each destination reuses the exact original Git blob SHA; no migration SQL bytes were changed. This aligns local versions to already-recorded remote versions where the normalized migration name is unique. No Supabase migration history was edited.
+The 87 changes below are path-only renames. Each destination reuses the exact original Git blob SHA; no migration SQL bytes were changed. This aligns local versions to already-recorded remote versions where the normalized migration name is unique. No Supabase migration history was edited.
 
 ## Timestamp alignments made
 
 | Previous local filename | Aligned filename |
 |---|---|
-
+| `20261124223000_public_callouts_no_acceptance.sql` | `20261124213046_public_callouts_no_acceptance.sql` |
+| `20261124224500_post_reactions.sql` | `20261124213327_post_reactions.sql` |
+| `20261124233000_area_polls_and_quotes.sql` | `20261124215039_area_polls_and_quotes.sql` |
+| `20261124235000_social_post_notifications.sql` | `20261124215540_social_post_notifications.sql` |
+| `20261125001000_citizen_post_bookmarks.sql` | `20261124220300_citizen_post_bookmarks.sql` |
+| `20261125133000_area_mentions_and_hashtags.sql` | `20261125124731_area_mentions_and_hashtags.sql` |
+| `20261125134000_area_hashtag_token_boundary.sql` | `20261125124757_area_hashtag_token_boundary.sql` |
+| `20261125135000_area_mention_deduplication.sql` | `20261125124842_area_mention_deduplication.sql` |
+| `20261125141000_area_unilateral_argument_escalation.sql` | `20261125125154_area_unilateral_argument_escalation.sql` |
+| `20261125142500_activate_legacy_public_callouts.sql` | `20261125125451_activate_legacy_public_callouts.sql` |
+| `20261125160000_area_direct_messages_and_owner_console.sql` | `20261125131936_area_direct_messages_and_owner_console.sql` |
+| `20261125161500_area_direct_message_notifications.sql` | `20261125132459_area_direct_message_notifications.sql` |
+| `20261125162000_allow_direct_message_notifications.sql` | `20261125132538_allow_direct_message_notifications.sql` |
+| `20261126130000_area_admin_profile_report_targets.sql` | `20261126115216_area_admin_profile_report_targets.sql` |
+| `20261126143000_citizen_blocks_and_message_restrictions.sql` | `20261126121955_citizen_blocks_and_message_restrictions.sql` |
+| `20261126142500_make_area_class_optional_for_owner_profile.sql` | `20261126132515_make_area_class_optional_for_owner_profile.sql` |
+| `20261126144500_enable_realtime_for_public_conversations.sql` | `20261126132855_enable_realtime_for_public_conversations.sql` |
+| `20261126152000_add_participation_based_citizen_standing.sql` | `20261126162100_add_participation_based_citizen_standing.sql` |
+| `20261126153000_add_gbas_gbos_progression_to_citizen_standing.sql` | `20261126162221_add_gbas_gbos_progression_to_citizen_standing.sql` |
+| `20261127100000_add_citizen_achievement_milestones.sql` | `20261127092038_add_citizen_achievement_milestones.sql` |
+| `20261127100622_return_actual_wallet_balance_after_agbero_entry.sql` | `20261127100719_return_actual_wallet_balance_after_agbero_entry.sql` |
+| `20261127101515_backfill_starter_introductions_for_existing_entry_tiers.sql` | `20261127101536_backfill_starter_introductions_for_existing_entry_tiers.sql` |
+| `20261127101841_notify_starter_introduction_assignments.sql` | `20261127102222_notify_starter_introduction_assignments.sql` |
+| `20261128090000_area_financial_engine_v1.sql` | `20261128074734_area_financial_engine_v1.sql` |
+| `20261128090030_area_financial_engine_service_rpc.sql` | `20261128074740_area_financial_engine_service_rpc.sql` |
+| `20261128090100_area_treasury_verified_topups.sql` | `20261128074856_area_treasury_verified_topups.sql` |
+| `20261128090200_area_paid_entry_checkout.sql` | `20261128074955_area_paid_entry_checkout.sql` |
+| `20261128090400_area_treasury_provider_fee_reconciliation.sql` | `20261128075054_area_treasury_provider_fee_reconciliation.sql` |
+| `20261128090500_area_paystack_failed_payment_handling.sql` | `20261128075202_area_paystack_failed_payment_handling.sql` |
+| `20261128090600_area_conservative_topup_bonus_curve.sql` | `20261128075238_area_conservative_topup_bonus_curve.sql` |
+| `20261128090700_area_treasury_cohort_metrics.sql` | `20261128075302_area_treasury_cohort_metrics.sql` |
+| `20261128090800_area_paid_entry_selection_race_guard.sql` | `20261128075344_area_paid_entry_selection_race_guard.sql` |
+| `20261128090900_area_payment_settlement_entry_tier_access.sql` | `20261128075357_area_payment_settlement_entry_tier_access.sql` |
+| `20261128091000_area_wallet_payment_receipts.sql` | `20261128075433_area_wallet_payment_receipts.sql` |
+| `20261128091100_area_settle_success_after_failed_event.sql` | `20261128075637_area_settle_success_after_failed_event.sql` |
+| `20261128100000_area_economy_event_tracking.sql` | `20261128084029_area_economy_event_tracking.sql` |
+| `20261128100100_area_economy_event_tracking_invoker.sql` | `20261128084147_area_economy_event_tracking_invoker.sql` |
+| `20261128100200_area_economy_event_self_read.sql` | `20261128084212_area_economy_event_self_read.sql` |
+| `20261128100300_area_high_value_ac_bundles.sql` | `20261128084335_area_high_value_ac_bundles.sql` |
+| `20261128110000_area_society_communities_v1.sql` | `20261128091028_area_society_communities_v1.sql` |
+| `20261128110100_area_society_membership_gate.sql` | `20261128091147_area_society_membership_gate.sql` |
+| `20261128110200_area_society_creation_and_poll_membership.sql` | `20261128091228_area_society_creation_and_poll_membership.sql` |
+| `20261128110300_area_society_member_privacy_and_counts.sql` | `20261128091356_area_society_member_privacy_and_counts.sql` |
+| `20261128120000_area_events_and_rsvps_v1.sql` | `20261128091603_area_events_and_rsvps_v1.sql` |
+| `20261128130000_area_post_reposts_v1.sql` | `20261128091847_area_post_reposts_v1.sql` |
+| `20261128140000_area_communities_created_by_index.sql` | `20261128092155_area_communities_created_by_index.sql` |
+| `20261128140100_area_event_rsvp_future_only.sql` | `20261128092242_area_event_rsvp_future_only.sql` |
+| `20261128192200_area_lapo_starter_grade_title.sql` | `20261128192007_area_lapo_starter_grade_title.sql` |
+| `20261128200000_area_automatic_grade_promotion_engine.sql` | `20261128192842_area_automatic_grade_promotion_engine.sql` |
+| `20261128201000_area_promotion_trigger_coverage_and_indexes.sql` | `20261128193000_area_promotion_trigger_coverage_and_indexes.sql` |
+| `20261128200000_area_public_promotion_recognition.sql` | `20261128194428_area_public_promotion_recognition.sql` |
+| `20261128213000_area_grade_based_daily_privileges.sql` | `20261128202510_area_grade_based_daily_privileges.sql` |
+| `20261128220000_area_territory_charter_opportunities.sql` | `20261128203523_area_territory_charter_opportunities.sql` |
+| `20261128223000_area_market_member_advantages_and_public_influence.sql` | `20261128204100_area_market_member_advantages_and_public_influence.sql` |
+| `20261128233000_area_security_hardening_v1.sql` | `20261128213228_area_security_hardening_v1.sql` |
+| `20261128234500_area_column_privilege_hardening.sql` | `20261128213547_area_column_privilege_hardening.sql` |
+| `20261128224000_area_society_cross_community_chat.sql` | `20261128214422_area_society_cross_community_chat.sql` |
+| `20261128225000_area_society_chat_block_visibility.sql` | `20261128214520_area_society_chat_block_visibility.sql` |
+| `20261129093000_restrict_content_report_submission_columns.sql` | `20261129090101_restrict_content_report_submission_columns.sql` |
+| `20261129093500_restrict_social_content_insert_columns.sql` | `20261129090322_restrict_social_content_insert_columns.sql` |
+| `20261129094000_restrict_admin_profile_probe_rpc.sql` | `20261129090402_restrict_admin_profile_probe_rpc.sql` |
+| `20261129094500_lock_poll_structure_after_voting_starts.sql` | `20261129090604_lock_poll_structure_after_voting_starts.sql` |
+| `20261129095000_restrict_poll_vote_mutations.sql` | `20261129091258_restrict_poll_vote_mutations.sql` |
+| `20261129100000_harden_agbero_release_and_wolves_vote_locking.sql` | `20261129092625_harden_agbero_release_and_wolves_vote_locking.sql` |
+| `20261129110000_area_community_member_directory_and_founder_controls.sql` | `20261129104654_area_community_member_directory_and_founder_controls.sql` |
+| `20261129111500_area_community_identity_and_rules.sql` | `20261129104928_area_community_identity_and_rules.sql` |
+| `20261129113000_area_community_moderation_queue_and_scoped_report_review.sql` | `20261129110643_area_community_moderation_queue_and_scoped_report_review.sql` |
+| `20261129114500_area_event_host_management_and_cancellation.sql` | `20261129113732_area_event_host_management_and_cancellation.sql` |
+| `20261129130000_area_community_leave_and_ownership_transfer.sql` | `20261129120418_area_community_leave_and_ownership_transfer.sql` |
+| `20261129130800_area_community_bans.sql` | `20261129120930_area_community_bans.sql` |
+| `20261129162500_area_relationship_aware_discovery.sql` | `20261129183026_area_relationship_aware_discovery.sql` |
+| `20261129164000_grant_anon_membership_policy_evaluation.sql` | `20261129183558_grant_anon_membership_policy_evaluation.sql` |
+| `20261129164500_area_profile_relationship_context.sql` | `20261129183742_area_profile_relationship_context.sql` |
+| `20261129165000_hide_invite_only_community_counts.sql` | `20261129194426_hide_invite_only_community_counts.sql` |
+| `20261129201200_validate_admin_ac_adjustment_direction.sql` | `20261129200836_validate_admin_ac_adjustment_direction.sql` |
+| `20261129202000_serialize_agbero_owner_obligation_updates.sql` | `20261129201012_serialize_agbero_owner_obligation_updates.sql` |
+| `20261130100000_suppress_blocked_social_notifications.sql` | `20261130145528_suppress_blocked_social_notifications.sql` |
+| `20261130103000_prevent_new_follows_across_blocks.sql` | `20261130150203_prevent_new_follows_across_blocks.sql` |
+| `20261206120000_add_na_lie_snake_reaction.sql` | `20261206112802_add_na_lie_snake_reaction.sql` |
+| `20261206130000_area_signup_capacity_and_waitlist.sql` | `20261206145247_area_signup_capacity_and_waitlist.sql` |
+| `20261206150000_area_living_chronicle_and_territory_pulse.sql` | `20261206150413_area_living_chronicle_and_territory_pulse.sql` |
+| `20261206151000_refine_area_territory_pulse_arrival_counts.sql` | `20261206150510_refine_area_territory_pulse_arrival_counts.sql` |
+| `20261206162000_area_chronicle_discussions_and_citizen_decisions.sql` | `20261206152002_area_chronicle_discussions_and_citizen_decisions.sql` |
+| `20261206162500_fix_area_chronicle_decision_publish_and_public_discussion_read.sql` | `20261206152042_fix_area_chronicle_decision_publish_and_public_discussion_read.sql` |
+| `20261206170000_area_chronicle_decision_outcomes.sql` | `20261206153306_area_chronicle_decision_outcomes.sql` |
+| `20261207120000_area_chronicle_outcome_notifications.sql` | `20261207112340_area_chronicle_outcome_notifications.sql` |
+| `20261207210000_area_notification_preferences.sql` | `20261207201204_area_notification_preferences.sql` |
 
 ## Unmatched remote history
 
