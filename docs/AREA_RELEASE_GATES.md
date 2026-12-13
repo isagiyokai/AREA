@@ -133,3 +133,8 @@ The current live `get_area_admin_overview()` definition was matched to the recov
 ### Privacy patch refinement
 
 The event-read policy deliberately mirrors the existing community-post access contract: standalone events and events in `open` or `approval` communities remain publicly discoverable; only `invite_only` community events require membership (with an explicit creator exception). The RSVP-count RPC applies the identical rule. This avoids over-restricting open communities while closing the invite-only metadata leak. Live production policies and the event-count function were inspected read-only; no production change was made.
+
+
+### Isolated RLS integration matrix prepared
+
+Added `supabase/tests/area_privacy_rls.sql`, which must only be run on a disposable Supabase preview branch after both privacy patches are applied. It creates fixture identities and records in one transaction and rolls them back. Assertions cover anonymous visitors, invite-only community members, non-members, and event creators; they also verify that open-community events remain public, invite-only reaction/repost metadata follows parent-post visibility, RSVP rows remain owner-only, and aggregate RSVP counts follow event visibility. The script has not been run yet because no preview branch has been created.
