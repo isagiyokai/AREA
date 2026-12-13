@@ -52,13 +52,11 @@ A comparison of the live `supabase_migrations.schema_migrations` records with th
 - 9 local files have no same-name remote record. This includes the staged entry-resume, Street poll/privacy, and reply-idempotency migrations, as well as older naming differences.
 - `area_fair_entry_roll_and_slums_encounters` appears twice remotely: versions `20261212140821` and `20261212180021`.
 
-The branch now aligns the two latest historical filenames with their verified remote timestamps:
-- `20261212140821_area_fair_entry_roll_and_slums_encounters.sql`
-- `20261212141009_area_admin_owner_recovery_after_citizen_reset.sql`
+The merged audit branch aligned the two newest historical filenames. The follow-up branch `audit/migration-reconstruction-20261213` now aligns 87 additional local migration filenames to their unique remote versions; each rename reuses the original SQL blob, so no migration SQL changed. Full mapping and unresolved records are documented in `docs/AREA_MIGRATION_RECONCILIATION.md`.
 
 Read-only schema inspection confirms the fair-entry tables/functions and configured tier values are present. It also confirms the owner-recovery table/function and auth trigger are present. The owner recovery row is unconsumed and has a future expiry; no recovery secret or hash is recorded here.
 
-Do not bulk-rename the remaining migrations or repair remote history by guesswork. The unmatched entries include possible historical squashes/renames, not just missing SQL. Before any repair, reconstruct a one-to-one mapping from migration contents to live schema effects, preserve a database backup/restore point, and verify the exact local-vs-remote migration list.
+Do not repair the remaining unmatched history by guesswork. The unresolved entries include historical squashes/renames, baseline migrations and a duplicate version, not just missing SQL. Before any repair, recover the original migration contents or reconstruct authoritative schema effects, preserve a database backup/restore point, and verify the exact local-vs-remote migration list.
 
 ### Production privacy findings
 
@@ -105,3 +103,12 @@ The warning-level security lint groups 88 authenticated-executable `SECURITY DEF
 - The remaining five are public-facing aggregate/status or waitlist endpoints. Four are read endpoints; `submit_area_waitlist()` is the intended anonymous write endpoint.
 
 This is not evidence that all 88 functions are vulnerable, and it is not a reason to remove SECURITY DEFINER wholesale. The public event-count endpoint is the exception identified for correction because its query bypasses the RSVP table's own-user SELECT policy and currently has no event-visibility filter.
+
+
+## Follow-up migration and privacy work — 13 December 2026
+
+- 87 timestamp-only migration filename mismatches have been aligned on `audit/migration-reconstruction-20261213`; SQL contents were not changed.
+- Six historical local-only files have live schema effects, but their exact history mapping remains unresolved. Three feature migrations are confirmed absent from production.
+- Two independent privacy SQL patches are staged under `supabase/patches/` and guarded by `tests/area-privacy-contract.test.mjs`. They are not migration files and have not been applied.
+- The event patch keeps standalone events public, permits event creators to read their own events, and restricts community-linked events and their RSVP aggregates to community members.
+- Supabase CLI was unavailable, so canonical migration filenames were not generated. Do not copy these patches into production directly; generate separate migrations with `supabase migration new`, test on an isolated database, then request explicit production approval.
