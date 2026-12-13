@@ -95,3 +95,13 @@ Do not apply these until the history map is complete. Prefer separating the priv
 3. Test RLS and RPC visibility with authenticated and anonymous sessions on an isolated database. No Supabase branch has been created because development branches can incur usage charges.
 4. Run contract tests, typecheck, production build, preview smoke tests, and Supabase security checks.
 5. Only then request explicit approval for production migration application and release.
+
+
+### Additional function review
+
+The warning-level security lint groups 88 authenticated-executable `SECURITY DEFINER` functions. A source scan found 72 that reference `auth.uid()` and 16 that do not. The 16 were inspected:
+- 11 administrative RPCs delegate their authorization check to `public.is_area_admin()`.
+- `is_area_admin()` checks the caller's `auth.uid()` against the private admin table, and is not executable by `anon`.
+- The remaining five are public-facing aggregate/status or waitlist endpoints. Four are read endpoints; `submit_area_waitlist()` is the intended anonymous write endpoint.
+
+This is not evidence that all 88 functions are vulnerable, and it is not a reason to remove SECURITY DEFINER wholesale. The public event-count endpoint is the exception identified for correction because its query bypasses the RSVP table's own-user SELECT policy and currently has no event-visibility filter.
