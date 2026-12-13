@@ -138,6 +138,18 @@ These records have no local file with the same normalized name. Some correspond 
 - Local `20261128090300_area_financial_engine_indexes.sql` creates `private.area_payment_orders_package_key_idx` and tightens `is_area_admin_profile(uuid)` execution grants. The index is present live; candidate mapping to remote `area_financial_engine_indexes_and_admin_probe_hardening`.
 - Local argument sparring, argument notifications and follows migrations have corresponding live tables/functions. Their exact historical migration versions are not identifiable from the current history names; they may have been applied outside migration tracking or absorbed into an earlier baseline. Do not infer a repair version.
 
+### Additional live effects confirmed for remote-only records
+
+A second read-only schema inspection found the effects of the later unmatched remote records in production, but did not recover their original SQL files:
+
+- `20261206161435` / Chronicle consequence chain: `area_chronicle_entries`, discussions, decisions, decision votes and decision outcomes relations are present.
+- `20261208133821` / grade promotion notifications: `area_notify_grade_promotion()` and the `area_grade_promotion_notify` trigger are present.
+- `20261208215118` and `20261208215151` / admin behaviour and thread metrics: `get_area_admin_overview()` contains the behaviour metrics object and the `multi_participant_threads_30d` aggregate.
+- `20261208220428` / admin posting bypass: the live `Citizens create own posts` INSERT policy includes `is_area_admin()` as a bypass for the ordinary territory gate.
+- The seven initial schema/security migrations have live core profile, post, private-wallet and signup structures. Their exact historical SQL is not present in the current Git branch.
+
+These observations establish that the named effects exist; they do **not** establish which local file or manual operation originally created them. The original migration SQL is not recoverable through the Supabase migration-list endpoint, and the expected file paths were not found in this repository's Git history. Keep these entries unresolved until an authoritative source or migration artifact is recovered.
+
 ## Unmatched local files
 
 - `20261124082000_argument_sparring.sql`
