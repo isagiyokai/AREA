@@ -124,3 +124,8 @@ The Chronicle consequence-chain migration was reconstructed as the eighth restor
 - `supabase/tests/area_privacy_rls.sql` tests social metadata and event/RSVP privacy with anon, member, non-member, and event creator roles. It is rollback-only and must run on a disposable preview branch after the two privacy patches are applied.
 - `supabase/tests/area_street_reliability.sql` tests atomic poll publication, rejection without partial post creation, reply idempotency/reused-key rejection, and the authenticated entry-resume RPC. It is also rollback-only and must run after the three local-only feature migrations are applied to that preview branch.
 - Poll publishing is now separated from social metadata privacy in the local migration source. Social privacy is staged independently in `supabase/patches/area_private_social_reads.sql`; event privacy remains in `area_private_event_reads.sql`.
+
+
+### Free PostgreSQL RPC integration
+
+The GitHub Actions workflow now includes a second PostgreSQL 17 job that applies the three pending entry/Street migrations to an isolated disposable schema and runs `area_street_reliability.sql`. It checks atomic poll creation and validation rollback, reply idempotency and key-reuse rejection, anon execution denial, SECURITY INVOKER posture, and restoration of the configured Lapo Senior Man starting AC/grade plus saved awakening and encounter state. This is a focused PostgreSQL harness, not a full Supabase emulator; the run result is recorded on PR #2.

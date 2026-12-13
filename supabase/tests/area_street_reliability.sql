@@ -15,6 +15,21 @@ insert into auth.users (
   '{}'::jsonb, '{"username":"street_rpc_test"}'::jsonb, now(), now()
 );
 
+insert into public.area_entry_tiers (tier_key, starting_ac)
+values ('lapo_senior', 1500);
+
+update public.profiles
+set area_entry_tier = 'lapo_senior',
+    area_class = 'lapo',
+    area_grade = 'Senior Man'
+where id = '50000000-0000-4000-8000-000000000001';
+
+insert into private.area_entry_awakening (user_id, ability_key, ability_name, ability_description)
+values ('50000000-0000-4000-8000-000000000001', 'street_sense', 'Street Sense', 'Reads the room before acting.');
+
+insert into private.area_entry_encounters (user_id, reward_ac, title, description)
+values ('50000000-0000-4000-8000-000000000001', 750, 'Unexpected Encounter', 'A neighbour shares a small reward.');
+
 insert into private.area_admins (user_id)
 values ('50000000-0000-4000-8000-000000000001')
 on conflict (user_id) do nothing;
@@ -119,9 +134,30 @@ begin
     end if;
   end;
 
+  if has_function_privilege('anon', 'public.get_area_entry_state()', 'EXECUTE')
+     or has_function_privilege('anon', 'public.publish_area_poll(text,text[],timestamp with time zone,uuid)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.create_area_reply(uuid,text,uuid)', 'EXECUTE') then
+    raise exception 'anonymous users must not execute authenticated entry/Street RPCs';
+  end if;
+
+  if (select prosecdef from pg_proc where oid = 'public.publish_area_poll(text,text[],timestamp with time zone,uuid)'::regprocedure)
+     or (select prosecdef from pg_proc where oid = 'public.create_area_reply(uuid,text,uuid)'::regprocedure) then
+    raise exception 'poll publishing and reply creation must remain SECURITY INVOKER';
+  end if;
+
   v_entry_state := public.get_area_entry_state();
   if not (v_entry_state ? 'awakening') or not (v_entry_state ? 'roll') then
     raise exception 'entry resume response is missing its stable state keys';
+  end if;
+  if v_entry_state->'awakening'->>'ability_key' <> 'street_sense' then
+    raise exception 'entry resume must restore the citizen ability';
+  end if;
+  if v_entry_state->'roll'->>'area_grade' <> 'Senior Man'
+     or v_entry_state->'roll'->>'starting_ac' <> '1500' then
+    raise exception 'entry resume must return the configured Lapo starting AC and grade';
+  end if;
+  if v_entry_state->'roll'->'encounter'->>'reward_ac' <> '750' then
+    raise exception 'entry resume must restore the saved encounter reward';
   end if;
 end;
 $$;
