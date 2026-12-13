@@ -1,0 +1,46 @@
+name: AREA privacy integration
+
+on:
+  pull_request:
+    branches:
+      - experience/first-session-handoff
+      - main
+  push:
+    branches:
+      - audit/migration-reconstruction-20261213
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-rls:
+    name: PostgreSQL RLS regression (free, isolated)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: area_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d area_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply isolated RLS harness and privacy patches
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_privacy_postgres_harness.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/patches/area_private_social_reads.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/patches/area_private_event_reads.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_privacy_rls.sql

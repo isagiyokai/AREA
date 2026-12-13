@@ -41,69 +41,42 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - Do not invent new mental models for commodity interactions. Adopt familiar patterns and reserve differentiation for AREA's society, identity, class, governance, economy, reputation, and consequence mechanics.
 
 
-## Production migration and privacy audit — 13 December 2026
+## Current audit state — 13 December 2026
 
-### Migration history reconciliation (read-only)
+### Free-first validation
+- Vercel's existing build runs `npm run test:contracts`, `npm run typecheck`, and the Next.js production build through the repository's `prebuild` hook. Avoid a duplicate paid CI provider or duplicate full builds.
+- A free GitHub Actions PostgreSQL 17 service now runs the independent privacy RLS matrix against an isolated disposable database. It applies the exact staged privacy patch SQL and rolls back its fixture transaction.
+- This harness validates PostgreSQL RLS behaviour and policy composition. It is not a complete Supabase Auth/Storage/Realtime emulator and does not replace a later Supabase-specific smoke test.
+- No Supabase development branch, paid add-on, or production database test fixture is required.
 
-A comparison of the live `supabase_migrations.schema_migrations` records with the audit-branch migration filenames found:
-- 164 remote migration records and 156 local SQL migration files.
-- 148 remote records have one local file with the same normalized migration name, but the timestamps often differ.
-- 16 remote records have no same-name local file.
-- 9 local files have no same-name remote record. This includes the staged entry-resume, Street poll/privacy, and reply-idempotency migrations, as well as older naming differences.
-- `area_fair_entry_roll_and_slums_encounters` appears twice remotely: versions `20261212140821` and `20261212180021`.
+### Current migration accounting
+- 164 remote migration records; 161 local SQL migration files.
+- 156 remote records have a same-name local migration; 8 remote-only records remain.
+- 155 local files have a same-name remote record; 6 local-only files remain.
+- One remote fair-entry migration name is duplicated at `20261212140821` and `20261212180021`.
+- 87 timestamp-only filename alignments and eight historical source recoveries are documented in `docs/AREA_MIGRATION_RECONCILIATION.md`.
+- Three legacy local-only migrations have corresponding live schema effects but unknown history mapping. Three newer feature migrations are confirmed absent from production.
+- No migration history repair or production schema change has been made.
 
-The merged audit branch aligned the two newest historical filenames. The follow-up branch `audit/migration-reconstruction-20261213` now aligns 87 additional local migration filenames to their unique remote versions; each rename reuses the original SQL blob, so no migration SQL changed. Full mapping and unresolved records are documented in `docs/AREA_MIGRATION_RECONCILIATION.md`.
-
-Read-only schema inspection confirms the fair-entry tables/functions and configured tier values are present. It also confirms the owner-recovery table/function and auth trigger are present. The owner recovery row is unconsumed and has a future expiry; no recovery secret or hash is recorded here.
-
-Do not repair the remaining unmatched history by guesswork. The unresolved entries include historical squashes/renames, baseline migrations and a duplicate version, not just missing SQL. Before any repair, recover the original migration contents or reconstruct authoritative schema effects, preserve a database backup/restore point, and verify the exact local-vs-remote migration list.
-
-### Production privacy findings
-
-- `post_reactions` SELECT policy `Post reactions are publicly readable` currently has `USING (true)`.
-- `post_reposts` SELECT policy `Post reposts are public` currently has `USING (true)`.
-- `area_events` SELECT policy `AREA events are public` currently has `USING (true)`, even though events may reference a community.
-- `get_area_event_counts()` is a public-executable `SECURITY DEFINER` function that aggregates RSVP counts across every event, bypassing the caller's row-level access to RSVP records.
-
-The first two policies are a confirmed mismatch with private-post visibility and must be corrected. Event visibility needs to inherit the parent community's access mode; the event-count RPC must return counts only for events visible to the caller. Add regression cases for anonymous users, non-members, ordinary members, and invite-only community members before release.
+### Privacy fixes staged independently
+- Reactions and repost metadata inherit parent-post RLS visibility.
+- Standalone/open/approval-community events remain visible; invite-only community events are limited to members and their creator.
+- RSVP aggregate counts use the same event visibility rule; individual RSVP rows remain owner-only.
+- Poll publishing is separated from the social privacy patch.
+- These are staged SQL patches, not applied production migrations.
 
 ### Security advisor interpretation
+- The current security advisor reports no critical findings.
+- The 12 tables flagged for RLS-without-policy were checked: all have no SELECT/INSERT privilege for anon or authenticated roles. This is intentional private/RPC-only access, not an exposed-table leak.
+- Public-executable SECURITY DEFINER functions were reviewed individually. Do not blanket-revoke them. The event-count RPC is being corrected for invite-only visibility.
+- The performance advisor reports 17 unindexed foreign keys and 21 unused indexes as informational findings. Do not drop unused indexes from low-traffic production statistics; review foreign keys against actual query paths before adding indexes.
 
-The current Supabase security checks report:
-- No critical security findings.
-- Six anon-executable `SECURITY DEFINER` functions.
-- 88 authenticated-executable `SECURITY DEFINER` functions.
-- No performance findings at warning severity.
-
-Do not blanket-revoke these functions: several are deliberate public aggregate/status endpoints or authenticated transactional RPCs. Review each function's data exposure and authorization boundary. The public event-count RPC is a concrete item requiring a visibility fix. Private-schema tables with RLS enabled and no policies are intentional where all client grants are revoked; confirm grants as well as policies when reviewing them.
-
-### Pending database migrations
-
-The audit branch contains:
-- `20261212161200_area_entry_resume_state.sql` — not recorded as applied remotely; `get_area_entry_state()` is absent in production.
-- `20261212190000_area_street_atomic_polls_and_private_social_reads.sql` — not recorded as applied remotely; `publish_area_poll()` is absent in production.
-- `20261212200000_area_reply_idempotency.sql` — not recorded as applied remotely; `create_area_reply()` and `replies.client_request_id` are absent in production.
-
-Do not apply these until the history map is complete. Prefer separating the private-read policy correction from the new poll RPC so the privacy fix can be released and verified independently.
-
-### Required next sequence
-
-1. Finish migration mapping and identify the exact duplicate history record to retire; no history repair has been performed.
-2. Prepare a standalone privacy migration for reactions/reposts and a separately reviewed event-visibility correction.
-3. Test RLS and RPC visibility with authenticated and anonymous sessions on an isolated database. No Supabase branch has been created because development branches can incur usage charges.
-4. Run contract tests, typecheck, production build, preview smoke tests, and Supabase security checks.
-5. Only then request explicit approval for production migration application and release.
-
-
-### Additional function review
-
-The warning-level security lint groups 88 authenticated-executable `SECURITY DEFINER` functions. A source scan found 72 that reference `auth.uid()` and 16 that do not. The 16 were inspected:
-- 11 administrative RPCs delegate their authorization check to `public.is_area_admin()`.
-- `is_area_admin()` checks the caller's `auth.uid()` against the private admin table, and is not executable by `anon`.
-- The remaining five are public-facing aggregate/status or waitlist endpoints. Four are read endpoints; `submit_area_waitlist()` is the intended anonymous write endpoint.
-
-This is not evidence that all 88 functions are vulnerable, and it is not a reason to remove SECURITY DEFINER wholesale. The public event-count endpoint is the exception identified for correction because its query bypasses the RSVP table's own-user SELECT policy and currently has no event-visibility filter.
-
+### Release gates still open
+- Run the PostgreSQL RLS workflow and confirm it passes.
+- Run the existing contract/typecheck/build gates on the latest commit.
+- Resolve the eight remote-only and six local-only migration records without guessing or rewriting remote history.
+- Run the three pending feature migrations and Supabase-specific RLS/Auth tests on an isolated environment before any production application.
+- Review and explicitly approve any production DDL or deployment separately.
 
 ## Follow-up migration and privacy work — 13 December 2026
 

@@ -204,3 +204,8 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 ### Recovered DDL source provenance
 
 Some missing historical DDL was recoverable from the database's `pg_stat_statements` query text (1,626 tracked DDL statements and 139 retained pasted-SQL batches at inspection time). This evidence was used for the grade-notification, admin-posting-bypass, admin behaviour-metrics, and Chronicle consequence-chain sources. Query statistics do not preserve a reliable execution timeline, so the `correct_multi_participant_thread_metric` migration remains unresolved: the current live function matches the recovered `add_area_behaviour_metrics` source, while another retained query contains a different aggregate formula. Do not overwrite the live function or infer which query was the final applied version from query statistics alone.
+
+
+## Free validation route
+
+The repository uses Vercel's existing `prebuild` gate for contract tests, TypeScript and production compilation, avoiding a duplicate paid build service. The `.github/workflows/area-privacy.yml` workflow uses a free GitHub-hosted PostgreSQL 17 service to apply the exact independent privacy patches and run `supabase/tests/area_privacy_rls.sql` in an isolated disposable database. This is a PostgreSQL RLS integration harness, not a full Supabase Auth/Storage/Realtime emulator. No Supabase development branch or production fixture is required.
