@@ -116,7 +116,7 @@ This is not evidence that all 88 functions are vulnerable, and it is not a reaso
 
 ## Additional migration evidence
 
-The unmatched remote Chronicle and admin-metric effects were checked against live tables and functions. The grade-notification and admin-posting-bypass sources were reconstructed from retained DDL query text and restored locally. The admin-metric source order remains unresolved; no remote history repair was performed.
+The remaining unmatched remote initial-baseline and admin-metric effects were checked against live tables and functions. The Chronicle consequence-chain source has been recovered and restored locally. The grade-notification and admin-posting-bypass sources were reconstructed from retained DDL query text and restored locally. The admin-metric source order remains unresolved; no remote history repair was performed.
 
 
 ## Recovered migration sources — 13 December 2026
@@ -138,3 +138,6 @@ The event-read policy deliberately mirrors the existing community-post access co
 ### Isolated RLS integration matrix prepared
 
 Added `supabase/tests/area_privacy_rls.sql`, which must only be run on a disposable Supabase preview branch after both privacy patches are applied. It creates fixture identities and records in one transaction and rolls them back. Assertions cover anonymous visitors, invite-only community members, non-members, and event creators; they also verify that open-community events remain public, invite-only reaction/repost metadata follows parent-post visibility, RSVP rows remain owner-only, and aggregate RSVP counts follow event visibility. The script has not been run yet because no preview branch has been created.
+
+
+The Chronicle consequence-chain migration source was reconstructed from retained PostgreSQL DDL query text. Its self-referencing follow-up column/index and owner-only follow-up RPC are present live. The recovered RPC body matches the live function after PostgreSQL normalizes default-argument casts and schema qualification.

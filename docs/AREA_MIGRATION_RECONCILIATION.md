@@ -8,11 +8,11 @@
 ## Current accounting
 
 - Remote migration records: **164**
-- Local SQL migration files: **160**
-- Remote records with a local file sharing the normalized migration name: **155**
-- Local files with a same-name remote record: **154** (the fair-entry migration is duplicated remotely)
+- Local SQL migration files: **161**
+- Remote records with a local file sharing the normalized migration name: **156**
+- Local files with a same-name remote record: **155** (the fair-entry migration is duplicated remotely)
 - Timestamp-only filename alignments made on this branch: **87**
-- Remote records without a same-name local file: **9**
+- Remote records without a same-name local file: **8**
 - Local files without a same-name remote record: **6**
 - Duplicate remote migration name: `area_fair_entry_roll_and_slums_encounters` at `20261212140821` and `20261212180021`.
 
@@ -126,6 +126,7 @@ These records have no local file with the same normalized name. Some correspond 
 
 ### Recovered historical sources
 
+- `20261206161435_20261206173000_area_chronicle_consequence_chain.sql` was reconstructed from retained DDL: the self-referencing `follows_entry_id` column and partial index, the owner-only follow-up publishing RPC, and its authenticated-only execute grant. The live function body matches the retained DDL after PostgreSQL normalizes default-argument casts and schema qualification.
 - `20261126121853_grant_mrrobot_owner_and_public_admin_badge.sql` and `20261126122109_area_admin_reply_report_links.sql` split the former combined owner migration at its original SQL statement boundary. The helper/owner grant and the report-link admin RPC now match their separate remote versions.
 - `20261127092054_use_milestone_dates_for_community_achievements.sql` is the prior local achievement-view migration moved to its recorded remote version. Retained query text includes the same six-achievement view definition; the live view has later unions.
 - `20261128075039_area_financial_engine_indexes_and_admin_probe_hardening.sql` is the prior local index/privilege migration moved to its recorded remote version.
@@ -192,7 +193,7 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 
 ## Required next steps
 
-1. Recover the original SQL or authoritative schema effects for the 10 remaining unmatched remote records, especially the seven initial migrations, Chronicle consequence chain, and the remaining admin-metric correction.
+1. Recover the original SQL or authoritative schema effects for the 10 remaining unmatched remote records, especially the seven initial migrations and the remaining admin-metric correction.
 2. Determine whether the three legacy local-only migrations were applied outside migration tracking or are represented in the initial baseline.
 3. Generate canonical independent migration files from the two patch sources using `supabase migration new`.
 4. Run anonymous/member/non-member/creator RLS tests and event-count RPC tests on an isolated database.

@@ -38,3 +38,15 @@ test("admin behaviour metrics count a thread when a non-author reply joins it", 
   assert.match(sql, /revoke all on function public\.get_area_admin_overview\(\) from public, anon/i);
   assert.match(sql, /grant execute on function public\.get_area_admin_overview\(\) to authenticated/i);
 });
+
+
+test("Chronicle consequence-chain source adds a published-entry follow-up relationship and owner-only publisher", async () => {
+  const sql = await read("../supabase/migrations/20261206161435_20261206173000_area_chronicle_consequence_chain.sql");
+  assert.match(sql, /add column if not exists follows_entry_id uuid references public\.area_chronicle_entries\(id\) on delete set null/i);
+  assert.match(sql, /create index if not exists area_chronicle_entries_follows_idx/i);
+  assert.match(sql, /if not public\.is_area_admin\(\) then raise exception 'Owner access required\.'/i);
+  assert.match(sql, /p_entry_type not in \('chapter','clue'\)/i);
+  assert.match(sql, /where e\.id=p_follows_entry_id and e\.status='published'/i);
+  assert.match(sql, /revoke all on function public\.admin_publish_area_chronicle_followup\(text,text,text,uuid,uuid\) from public,anon/i);
+  assert.match(sql, /grant execute on function public\.admin_publish_area_chronicle_followup\(text,text,text,uuid,uuid\) to authenticated/i);
+});
