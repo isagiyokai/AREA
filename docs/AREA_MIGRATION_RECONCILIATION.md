@@ -8,9 +8,9 @@
 ## Current accounting
 
 - Remote migration records: **164**
-- Local SQL migration files: **156**
-- Remote records with a local file sharing the normalized migration name: **148**
-- Local files with a same-name remote record: **147** (the fair-entry migration is duplicated remotely)
+- Local SQL migration files: **159**
+- Remote records with a local file sharing the normalized migration name: **154**
+- Local files with a same-name remote record: **153** (the fair-entry migration is duplicated remotely)
 - Timestamp-only filename alignments made on this branch: **87**
 - Remote records without a same-name local file: **10**
 - Local files without a same-name remote record: **6**
@@ -125,21 +125,21 @@ These records have no local file with the same normalized name. Some correspond 
 - `20261208215118` — `add_area_behaviour_metrics_to_admin_overview`
 - `20261208215151` — `correct_multi_participant_thread_metric`
 
-### Candidate content-level mappings
+### Recovered historical sources
 
-- Local `20261126150000_owner_badge_and_reply_report_links.sql` contains the live `is_area_admin_profile(uuid)` and `get_area_admin_overview()` definitions, including reply-to-post report context. These are candidate source coverage for remote `grant_mrrobot_owner_and_public_admin_badge` and `area_admin_reply_report_links`. The original split migration SQL is not available locally.
-- Local `20261127101000_refine_achievement_milestone_timestamps.sql` defines the `citizen_achievements` view with earned timestamps. The live view contains that structure plus later achievement unions; candidate mapping to remote `use_milestone_dates_for_community_achievements`.
-- Local `20261128090300_area_financial_engine_indexes.sql` creates `private.area_payment_orders_package_key_idx` and tightens `is_area_admin_profile(uuid)` execution grants. The index is present live; candidate mapping to remote `area_financial_engine_indexes_and_admin_probe_hardening`.
-- Local argument sparring, argument notifications and follows migrations have corresponding live tables/functions. Their exact historical migration versions are not identifiable from the current history names; they may have been applied outside migration tracking or absorbed into an earlier baseline. Do not infer a repair version.
+- `20261126121853_grant_mrrobot_owner_and_public_admin_badge.sql` and `20261126122109_area_admin_reply_report_links.sql` split the former combined owner migration at its original SQL statement boundary. The helper/owner grant and the report-link admin RPC now match their separate remote versions.
+- `20261127092054_use_milestone_dates_for_community_achievements.sql` is the prior local achievement-view migration moved to its recorded remote version. Retained query text includes the same six-achievement view definition; the live view has later unions.
+- `20261128075039_area_financial_engine_indexes_and_admin_probe_hardening.sql` is the prior local index/privilege migration moved to its recorded remote version.
+- `20261208133821_allow_grade_promotion_notifications.sql` was reconstructed from retained DDL query text: notification constraint, trigger function, execute revocation and trigger.
+- `20261208220428_allow_area_admin_to_publish_without_territory_membership.sql` was reconstructed from retained DDL query text: the post INSERT policy retains penance and community-membership checks while allowing `is_area_admin()` to bypass the territory gate.
+- The three legacy local-only argument/follow migrations have corresponding live tables/functions, but no matching remote version name. Their exact history mapping remains unresolved; do not infer a repair version.
 
 ### Additional live effects confirmed for remote-only records
 
 A second read-only schema inspection found the effects of the later unmatched remote records in production, but did not recover their original SQL files:
 
 - `20261206161435` / Chronicle consequence chain: `area_chronicle_entries`, discussions, decisions, decision votes and decision outcomes relations are present.
-- `20261208133821` / grade promotion notifications: `area_notify_grade_promotion()` and the `area_grade_promotion_notify` trigger are present.
 - `20261208215118` and `20261208215151` / admin behaviour and thread metrics: `get_area_admin_overview()` contains the behaviour metrics object and the `multi_participant_threads_30d` aggregate.
-- `20261208220428` / admin posting bypass: the live `Citizens create own posts` INSERT policy includes `is_area_admin()` as a bypass for the ordinary territory gate.
 - The seven initial schema/security migrations have live core profile, post, private-wallet and signup structures. Their exact historical SQL is not present in the current Git branch.
 
 These observations establish that the named effects exist; they do **not** establish which local file or manual operation originally created them. The original migration SQL is not recoverable through the Supabase migration-list endpoint, and the expected file paths were not found in this repository's Git history. Keep these entries unresolved until an authoritative source or migration artifact is recovered.
@@ -192,7 +192,7 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 
 ## Required next steps
 
-1. Recover the original SQL or authoritative schema effects for the 16 unmatched remote records, especially the duplicate fair-entry version.
+1. Recover the original SQL or authoritative schema effects for the 10 remaining unmatched remote records, especially the seven initial migrations, Chronicle consequence chain, and admin-metric version order.
 2. Determine whether the three legacy local-only migrations were applied outside migration tracking or are represented in the initial baseline.
 3. Generate canonical independent migration files from the two patch sources using `supabase migration new`.
 4. Run anonymous/member/non-member/creator RLS tests and event-count RPC tests on an isolated database.
@@ -202,4 +202,4 @@ These are **patch sources, not applied migrations**. They are deliberately not p
 
 ### Recovered DDL source provenance
 
-Some missing historical DDL was recoverable from the database's `pg_stat_statements` query text (1,626 tracked DDL statements and 139 retained pasted-SQL batches at inspection time). The recovered grade-notification and admin-posting-bypass files are explicitly marked as historical sources. Query statistics do not preserve a reliable execution timeline, so the two admin behaviour-metric function versions remain unresolved: the current live function uses the `EXISTS` responder check, while another retained query contains a different aggregate formula. Do not overwrite the live function or infer which query was the final applied version from query statistics alone.
+Some missing historical DDL was recoverable from the database's `pg_stat_statements` query text (1,626 tracked DDL statements and 139 retained pasted-SQL batches at inspection time). This evidence was used for the grade-notification and admin-posting-bypass files. Query statistics do not preserve a reliable execution timeline, so the two admin behaviour-metric function versions remain unresolved: the current live function uses the `EXISTS` responder check, while another retained query contains a different aggregate formula. Do not overwrite the live function or infer which query was the final applied version from query statistics alone.

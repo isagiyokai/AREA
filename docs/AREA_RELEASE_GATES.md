@@ -108,7 +108,7 @@ This is not evidence that all 88 functions are vulnerable, and it is not a reaso
 ## Follow-up migration and privacy work — 13 December 2026
 
 - 87 timestamp-only migration filename mismatches have been aligned on `audit/migration-reconstruction-20261213`; SQL contents were not changed.
-- Six historical local-only files have live schema effects, but their exact history mapping remains unresolved. Three feature migrations are confirmed absent from production.
+- Three historical local-only files have live schema effects, but their exact history mapping remains unresolved. Three feature migrations are confirmed absent from production. Six historical sources have now been restored to their recorded remote versions.
 - Two independent privacy SQL patches are staged under `supabase/patches/` and guarded by `tests/area-privacy-contract.test.mjs`. They are not migration files and have not been applied.
 - The event patch keeps standalone events public, permits event creators to read their own events, and restricts community-linked events and their RSVP aggregates to community members.
 - Supabase CLI was unavailable, so canonical migration filenames were not generated. Do not copy these patches into production directly; generate separate migrations with `supabase migration new`, test on an isolated database, then request explicit production approval.
@@ -116,7 +116,7 @@ This is not evidence that all 88 functions are vulnerable, and it is not a reaso
 
 ## Additional migration evidence
 
-The unmatched remote Chronicle, grade-notification, admin metrics, and admin-posting-bypass effects were checked against live tables, functions, triggers and policies. Their effects exist, but their original SQL files were not found in the current repository history. The migration reconciliation report records the object-level evidence and keeps the exact version/source mapping unresolved; no remote history repair was performed.
+The unmatched remote Chronicle and admin-metric effects were checked against live tables and functions. The grade-notification and admin-posting-bypass sources were reconstructed from retained DDL query text and restored locally. The admin-metric source order remains unresolved; no remote history repair was performed.
 
 
 ## Recovered migration sources — 13 December 2026
