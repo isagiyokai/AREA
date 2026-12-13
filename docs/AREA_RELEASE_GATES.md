@@ -39,3 +39,59 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - Reply retries reuse a stable per-draft request ID. A database uniqueness guarantee returns the original reply and prevents duplicate notification, mention, tag-sync, and progression trigger execution.
 - Repeated taps while an action is in flight are ignored. Existing database unique keys remain the final duplicate guard for reposts and bookmarks.
 - Do not invent new mental models for commodity interactions. Adopt familiar patterns and reserve differentiation for AREA's society, identity, class, governance, economy, reputation, and consequence mechanics.
+
+
+## Production migration and privacy audit — 13 December 2026
+
+### Migration history reconciliation (read-only)
+
+A comparison of the live `supabase_migrations.schema_migrations` records with the audit-branch migration filenames found:
+- 164 remote migration records and 156 local SQL migration files.
+- 148 remote records have one local file with the same normalized migration name, but the timestamps often differ.
+- 16 remote records have no same-name local file.
+- 9 local files have no same-name remote record. This includes the staged entry-resume, Street poll/privacy, and reply-idempotency migrations, as well as older naming differences.
+- `area_fair_entry_roll_and_slums_encounters` appears twice remotely: versions `20261212140821` and `20261212180021`.
+
+The branch now aligns the two latest historical filenames with their verified remote timestamps:
+- `20261212140821_area_fair_entry_roll_and_slums_encounters.sql`
+- `20261212141009_area_admin_owner_recovery_after_citizen_reset.sql`
+
+Read-only schema inspection confirms the fair-entry tables/functions and configured tier values are present. It also confirms the owner-recovery table/function and auth trigger are present. The owner recovery row is unconsumed and has a future expiry; no recovery secret or hash is recorded here.
+
+Do not bulk-rename the remaining migrations or repair remote history by guesswork. The unmatched entries include possible historical squashes/renames, not just missing SQL. Before any repair, reconstruct a one-to-one mapping from migration contents to live schema effects, preserve a database backup/restore point, and verify the exact local-vs-remote migration list.
+
+### Production privacy findings
+
+- `post_reactions` SELECT policy `Post reactions are publicly readable` currently has `USING (true)`.
+- `post_reposts` SELECT policy `Post reposts are public` currently has `USING (true)`.
+- `area_events` SELECT policy `AREA events are public` currently has `USING (true)`, even though events may reference a community.
+- `get_area_event_counts()` is a public-executable `SECURITY DEFINER` function that aggregates RSVP counts across every event, bypassing the caller's row-level access to RSVP records.
+
+The first two policies are a confirmed mismatch with private-post visibility and must be corrected. Event visibility needs to inherit the parent community's access mode; the event-count RPC must return counts only for events visible to the caller. Add regression cases for anonymous users, non-members, ordinary members, and invite-only community members before release.
+
+### Security advisor interpretation
+
+The current Supabase security checks report:
+- No critical security findings.
+- Six anon-executable `SECURITY DEFINER` functions.
+- 88 authenticated-executable `SECURITY DEFINER` functions.
+- No performance findings at warning severity.
+
+Do not blanket-revoke these functions: several are deliberate public aggregate/status endpoints or authenticated transactional RPCs. Review each function's data exposure and authorization boundary. The public event-count RPC is a concrete item requiring a visibility fix. Private-schema tables with RLS enabled and no policies are intentional where all client grants are revoked; confirm grants as well as policies when reviewing them.
+
+### Pending database migrations
+
+The audit branch contains:
+- `20261212161200_area_entry_resume_state.sql` — not recorded as applied remotely; `get_area_entry_state()` is absent in production.
+- `20261212190000_area_street_atomic_polls_and_private_social_reads.sql` — not recorded as applied remotely; `publish_area_poll()` is absent in production.
+- `20261212200000_area_reply_idempotency.sql` — not recorded as applied remotely; `create_area_reply()` and `replies.client_request_id` are absent in production.
+
+Do not apply these until the history map is complete. Prefer separating the private-read policy correction from the new poll RPC so the privacy fix can be released and verified independently.
+
+### Required next sequence
+
+1. Finish migration mapping and identify the exact duplicate history record to retire; no history repair has been performed.
+2. Prepare a standalone privacy migration for reactions/reposts and a separately reviewed event-visibility correction.
+3. Test RLS and RPC visibility with authenticated and anonymous sessions on an isolated database. No Supabase branch has been created because development branches can incur usage charges.
+4. Run contract tests, typecheck, production build, preview smoke tests, and Supabase security checks.
+5. Only then request explicit approval for production migration application and release.
