@@ -39,9 +39,9 @@ test("reopening a thread refreshes replies instead of trusting a stale cache", (
 
 test("reaction and repost reads inherit parent-post visibility in their independent migration", () => {
   assert.match(socialPrivacyMigration, /Post reactions follow post visibility/i);
-  assert.match(socialPrivacyPatch, /Post reposts follow post visibility/i);
-  assert.match(socialPrivacyPatch, /exists\s*\([\s\S]*?from public\.posts p[\s\S]*?where p\.id = post_reactions\.post_id/i);
-  assert.match(socialPrivacyPatch, /exists\s*\([\s\S]*?from public\.posts p[\s\S]*?where p\.id = post_reposts\.post_id/i);
+  assert.match(socialPrivacyMigration, /Post reposts follow post visibility/i);
+  assert.match(socialPrivacyMigration, /exists\s*\([\s\S]*?from public\.posts p[\s\S]*?where p\.id = post_reactions\.post_id/i);
+  assert.match(socialPrivacyMigration, /exists\s*\([\s\S]*?from public\.posts p[\s\S]*?where p\.id = post_reposts\.post_id/i);
 });
 
 test("entry resume reads starting AC from the citizen's configured tier", () => {
