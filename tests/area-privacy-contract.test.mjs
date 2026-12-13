@@ -24,7 +24,7 @@ test("event visibility mirrors community post access: standalone/open public, in
 test("event RSVP counts apply the same visibility rule as event rows", () => {
   assert.match(events, /create or replace function public\.get_area_event_counts\(\)/i);
   assert.match(events, /security definer/i);
-  assert.match(events, /e\.community_id is null[\s\S]*?e\.created_by = \(select auth\.uid\(\)\)[\s\S]*?from public\.area_communities c[\s\S]*?c\.access_mode <> 'invite_only'[\s\S\S]*?from public\.area_community_members cm[\s\S]*?cm\.community_id = c\.id[\s\S]*?cm\.user_id = \(select auth\.uid\(\)\)/i);
+  assert.match(events, /e\.community_id is null[\s\S]*?e\.created_by = \(select auth\.uid\(\)\)[\s\S]*?from public\.area_communities c[\s\S]*?c\.access_mode <> 'invite_only'[\s\S]*?from public\.area_community_members cm[\s\S]*?cm\.community_id = c\.id[\s\S]*?cm\.user_id = \(select auth\.uid\(\)\)/i);
   assert.match(events, /revoke all on function public\.get_area_event_counts\(\) from public/i);
   assert.match(events, /grant execute on function public\.get_area_event_counts\(\) to anon, authenticated/i);
 });

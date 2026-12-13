@@ -83,8 +83,8 @@ begin
   if (select count(*) from public.get_area_event_counts() where event_id = '40000000-0000-4000-8000-000000000003') <> 0 then
     raise exception 'anon must not receive invite-only RSVP aggregates';
   end if;
-  if (select count(*) from public.area_event_rsvps where event_id = '40000000-0000-4000-8000-000000000003') <> 0 then
-    raise exception 'anon must not read RSVP rows';
+  if has_table_privilege(current_user, 'public.area_event_rsvps', 'select') then
+    raise exception 'anon must not have direct SELECT privilege on RSVP rows';
   end if;
 end;
 $$;
