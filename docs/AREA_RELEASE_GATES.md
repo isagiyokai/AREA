@@ -144,3 +144,10 @@ The Chronicle consequence-chain migration source was reconstructed from retained
 
 
 The Chronicle consequence-chain migration was reconstructed as the eighth restored historical source. The latest repository count is 161 local migration files against 164 remote records, with eight remote-only records and six local-only files.
+
+
+### Independent release regression scripts
+
+- `supabase/tests/area_privacy_rls.sql` tests social metadata and event/RSVP privacy with anon, member, non-member, and event creator roles. It is rollback-only and must run on a disposable preview branch after the two privacy patches are applied.
+- `supabase/tests/area_street_reliability.sql` tests atomic poll publication, rejection without partial post creation, reply idempotency/reused-key rejection, and the authenticated entry-resume RPC. It is also rollback-only and must run after the three local-only feature migrations are applied to that preview branch.
+- Poll publishing is now separated from social metadata privacy in the local migration source. Social privacy is staged independently in `supabase/patches/area_private_social_reads.sql`; event privacy remains in `area_private_event_reads.sql`.
