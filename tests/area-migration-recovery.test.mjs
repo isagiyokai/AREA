@@ -66,7 +66,7 @@ test("all remote-only historical migrations are restored from authoritative Supa
     ["20261212180021_area_fair_entry_roll_and_slums_encounters.sql", /coalesce\(p_reflection_key/i],
   ];
   for (const [name, pattern] of files) {
-    const sql = await read(\`../supabase/migrations/\${name}\`);
-    assert.match(sql, pattern, \`restored source \${name}\`);
+    const sql = await read(`../supabase/migrations/${name}`);
+    assert.match(sql, pattern, `restored source ${name}`);
   }
 });
