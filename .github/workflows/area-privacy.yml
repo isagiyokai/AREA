@@ -134,7 +134,7 @@ jobs:
       - name: Check out latest PR branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.head.ref }}
           persist-credentials: true
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -147,7 +147,7 @@ jobs:
           fi
       - name: Commit lockfile
         env:
-          HEAD_REF: \${{ github.event.pull_request.head.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           git add package-lock.json
           if ! git diff --cached --quiet; then
