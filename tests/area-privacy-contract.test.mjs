@@ -1,9 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
-const social = await readFile(new URL("../supabase/patches/area_private_social_reads.sql", import.meta.url), "utf8");
-const events = await readFile(new URL("../supabase/patches/area_private_event_reads.sql", import.meta.url), "utf8");
+const migrationNames = await readdir(new URL("../supabase/migrations/", import.meta.url));
+async function readPrivacySql(suffix, fallback) {
+  const migration = migrationNames.find((name) => name.endsWith(suffix));
+  if (migration) {
+    return readFile(new URL(`../supabase/migrations/${migration}`, import.meta.url), "utf8");
+  }
+  return readFile(new URL(fallback, import.meta.url), "utf8");
+}
+
+const social = await readPrivacySql("_area_private_social_reads.sql", "../supabase/patches/area_private_social_reads.sql");
+const events = await readPrivacySql("_area_private_event_reads.sql", "../supabase/patches/area_private_event_reads.sql");
 
 test("reaction and repost metadata inherit the parent post's RLS visibility", () => {
   assert.match(social, /Post reactions follow post visibility/i);

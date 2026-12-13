@@ -175,12 +175,12 @@ One local file maps to the earlier remote version `20261212140821`. A second rem
 
 ## Independent privacy patches prepared
 
-The repository now contains two separate SQL patches:
+The repository now contains two independent privacy migrations generated with `supabase migration new`:
 
-1. `supabase/patches/area_private_social_reads.sql` — reaction/repost SELECT policies inherit parent-post visibility.
-2. `supabase/patches/area_private_event_reads.sql` — community-linked event visibility and RSVP aggregates use the same membership rule.
+1. `*_area_private_social_reads.sql` — reaction/repost SELECT policies inherit parent-post visibility.
+2. `*_area_private_event_reads.sql` — community-linked event visibility and RSVP aggregates use the same membership rule.
 
-These are **patch sources, not applied migrations**. They remain outside the migration directory because the Supabase CLI is not available in this environment to generate canonical migration filenames with `supabase migration new`. Both exact SQL patches have passed the free GitHub Actions PostgreSQL 17 RLS harness. This validates PostgreSQL policy behaviour, not every Supabase Auth/Storage/Realtime integration detail. Generate canonical migrations with the CLI when available and complete Supabase-specific verification before production application.
+These are independent privacy changes. The GitHub Actions workflow uses the official Supabase CLI's `migration new` command to generate canonical, timestamped migration files, copies the reviewed SQL into them, applies those exact files to a disposable PostgreSQL 17 service, runs the RLS matrix, and commits the migrations to the PR branch only after the test passes. This validates PostgreSQL policy behaviour, not every Supabase Auth/Storage/Realtime integration detail. The generated migrations remain unapplied in production.
 
 ## Release boundary
 

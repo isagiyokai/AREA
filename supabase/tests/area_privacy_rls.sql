@@ -1,6 +1,6 @@
 -- Run only on the disposable PostgreSQL 17 CI harness or a disposable Supabase preview branch, after applying:
---   supabase/patches/area_private_social_reads.sql
---   supabase/patches/area_private_event_reads.sql
+--   generated *_area_private_social_reads.sql migration
+--   generated *_area_private_event_reads.sql migration
 -- This script creates temporary fixture users and data inside one transaction,
 -- tests anon/member/non-member/event-creator access, then rolls everything back.
 
