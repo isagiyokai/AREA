@@ -118,9 +118,9 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_street_postgres_harness.sql
-          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212161200_area_entry_resume_state.sql
-          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212190000_area_street_atomic_polls_and_private_social_reads.sql
-          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261212200000_area_reply_idempotency.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214164745_area_entry_resume_state.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214164755_area_street_atomic_polls_and_private_social_reads.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214164801_area_reply_idempotency.sql
           psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_street_reliability.sql
 
   npm-lockfile:
