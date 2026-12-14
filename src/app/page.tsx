@@ -107,9 +107,9 @@ export default async function Home() {
     </div>
     <div className="rail-block start-block">
      <span className="mini-label">NEW AROUND HERE?</span>
-     <h2>Start from somewhere.</h2>
-     <p>Enter through SLUMS for free. Build your name, meet your people and find your own way up.</p>
-     <span className="entry-stamp">SLUMS · FREE ENTRY</span>
+     <h2>Your start is yours.</h2>
+     <p>Answer a few quick questions, awaken an ability, then let one fair roll decide your starting class.</p>
+     <span className="entry-stamp">ROLL YOUR START</span>
     </div>
    </aside>
    <div className="feed-column"><Feed initialPosts={posts} initialFollowingPosts={followingPosts} signedIn={signedIn} currentUserId={currentUserId} blockedUserIds={blockedUserIds}/></div>
