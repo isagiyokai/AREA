@@ -1,0 +1,158 @@
+name: AREA privacy integration
+
+on:
+  pull_request:
+    branches:
+      - experience/first-session-handoff
+      - main
+    paths:
+      - 'supabase/**'
+      - 'package.json'
+      - '.github/workflows/area-privacy.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  postgres-rls:
+    name: PostgreSQL RLS regression (free, isolated)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: area_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d area_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - name: Generate canonical privacy migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOCIAL_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_private_social_reads.sql' -print -quit)"
+          if [ -z "$SOCIAL_MIGRATION" ]; then
+            supabase migration new area_private_social_reads
+            SOCIAL_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_private_social_reads.sql' -print -quit)"
+          fi
+          EVENT_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_private_event_reads.sql' -print -quit)"
+          if [ -z "$EVENT_MIGRATION" ]; then
+            sleep 1
+            supabase migration new area_private_event_reads
+            EVENT_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_private_event_reads.sql' -print -quit)"
+          fi
+          test -n "$SOCIAL_MIGRATION"
+          test -n "$EVENT_MIGRATION"
+          if [ -f supabase/patches/area_private_social_reads.sql ]; then
+            cp supabase/patches/area_private_social_reads.sql "$SOCIAL_MIGRATION"
+          fi
+          if [ -f supabase/patches/area_private_event_reads.sql ]; then
+            cp supabase/patches/area_private_event_reads.sql "$EVENT_MIGRATION"
+          fi
+          rm -f supabase/patches/area_private_social_reads.sql supabase/patches/area_private_event_reads.sql
+          rmdir supabase/patches 2>/dev/null || true
+          printf 'SOCIAL_MIGRATION=%s\nEVENT_MIGRATION=%s\n' "$SOCIAL_MIGRATION" "$EVENT_MIGRATION" >> "$GITHUB_ENV"
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply isolated RLS harness and canonical privacy migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_privacy_postgres_harness.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f "$SOCIAL_MIGRATION"
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f "$EVENT_MIGRATION"
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_privacy_rls.sql
+      - name: Commit canonical privacy migrations
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A supabase/migrations supabase/patches
+            git commit -m "Add canonical independent privacy migrations"
+            git push origin "HEAD:$HEAD_REF"
+          fi
+
+  street-rpc:
+    name: Street RPC integration (free, isolated)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: area_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d area_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Apply isolated base schema, feature migrations and RPC regressions
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_street_postgres_harness.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214164745_area_entry_resume_state.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214164755_area_street_atomic_polls_and_private_social_reads.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214164801_area_reply_idempotency.sql
+          psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_street_reliability.sql
+
+  npm-lockfile:
+    name: Generate reproducible npm lockfile (free)
+    needs:
+      - postgres-rls
+      - street-rpc
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out latest PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate lockfile if missing
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
+      - name: Commit lockfile
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add reproducible npm lockfile"
+            git push origin "HEAD:$HEAD_REF"
+          fi

@@ -34,11 +34,19 @@ test("owner recovery is hashed, reserved and consumed once", async () => {
 });
 
 test("entry resume RPC is authenticated and does not expose survey answers", async () => {
-  const sql = await read("../supabase/migrations/20261212161200_area_entry_resume_state.sql");
+  const sql = await read("../supabase/migrations/20261214164745_area_entry_resume_state.sql");
   assert.match(sql, /auth\.uid\(\)/);
   assert.match(sql, /private\.area_entry_awakening/i);
   assert.match(sql, /ability_description/i);
   assert.doesNotMatch(sql, /survey_answers/i);
   assert.match(sql, /revoke all on function public\.get_area_entry_state\(\) from public, anon/i);
   assert.match(sql, /grant execute on function public\.get_area_entry_state\(\) to authenticated/i);
+});
+
+test("public waitlist confirmation is generic and email validation stays correct", async () => {
+  const sql = await read("../supabase/migrations/20261214171300_area_waitlist_email_validation_fix.sql");
+  assert.match(sql, /return jsonb_build_object\('status', 'waiting'\)/i);
+  assert.doesNotMatch(sql, /queue_position|v_position/i);
+  assert.match(sql, /\\\./);
+  assert.match(sql, /grant execute on function public\.submit_area_waitlist\(text, text, text\) to anon, authenticated/i);
 });

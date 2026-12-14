@@ -1,11 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 const feed = await readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8");
-const streetMigration = await readFile(new URL("../supabase/migrations/20261212190000_area_street_atomic_polls_and_private_social_reads.sql", import.meta.url), "utf8");
-const entryMigration = await readFile(new URL("../supabase/migrations/20261212161200_area_entry_resume_state.sql", import.meta.url), "utf8");
-const replyMigration = await readFile(new URL("../supabase/migrations/20261212200000_area_reply_idempotency.sql", import.meta.url), "utf8");
+const streetMigration = await readFile(new URL("../supabase/migrations/20261214164755_area_street_atomic_polls_and_private_social_reads.sql", import.meta.url), "utf8");
+const migrationNames = await readdir(new URL("../supabase/migrations/", import.meta.url));
+const socialPrivacyMigrationName = migrationNames.find((name) => name.endsWith("_area_private_social_reads.sql"));
+if (!socialPrivacyMigrationName) throw new Error("Missing independent social privacy migration");
+const socialPrivacyMigration = await readFile(new URL(`../supabase/migrations/${socialPrivacyMigrationName}`, import.meta.url), "utf8");
+const entryMigration = await readFile(new URL("../supabase/migrations/20261214164745_area_entry_resume_state.sql", import.meta.url), "utf8");
+const replyMigration = await readFile(new URL("../supabase/migrations/20261214164801_area_reply_idempotency.sql", import.meta.url), "utf8");
 
 test("poll publishing uses one server transaction and no compensating delete", () => {
   assert.match(feed, /rpc\("publish_area_poll"/);
@@ -14,6 +18,7 @@ test("poll publishing uses one server transaction and no compensating delete", (
   assert.match(streetMigration, /security invoker/i);
   assert.match(streetMigration, /insert into public\.posts[\s\S]*?insert into public\.post_polls[\s\S]*?insert into public\.poll_options/i);
   assert.match(streetMigration, /cardinality\(p_options\) < 2[\s\S]*?cardinality\(p_options\) > 4/i);
+  assert.doesNotMatch(streetMigration, /Post reactions follow post visibility|Post reposts follow post visibility/i);
 });
 
 test("poll voting is a single upsert, safe for concurrent first votes", () => {
@@ -32,11 +37,11 @@ test("reopening a thread refreshes replies instead of trusting a stale cache", (
   assert.doesNotMatch(feed, /if\(replies\[postId\]&&loaded\[postId\]\)return/);
 });
 
-test("reaction and repost reads inherit post visibility", () => {
-  assert.match(streetMigration, /Post reactions follow post visibility/i);
-  assert.match(streetMigration, /Post reposts follow post visibility/i);
-  assert.match(streetMigration, /exists\s*\(\s*select 1 from public\.posts p\s*where p\.id = post_reactions\.post_id/i);
-  assert.match(streetMigration, /exists\s*\(\s*select 1 from public\.posts p\s*where p\.id = post_reposts\.post_id/i);
+test("reaction and repost reads inherit parent-post visibility in their independent migration", () => {
+  assert.match(socialPrivacyMigration, /Post reactions follow post visibility/i);
+  assert.match(socialPrivacyMigration, /Post reposts follow post visibility/i);
+  assert.match(socialPrivacyMigration, /exists\s*\([\s\S]*?from public\.posts p[\s\S]*?where p\.id = post_reactions\.post_id/i);
+  assert.match(socialPrivacyMigration, /exists\s*\([\s\S]*?from public\.posts p[\s\S]*?where p\.id = post_reposts\.post_id/i);
 });
 
 test("entry resume reads starting AC from the citizen's configured tier", () => {
@@ -54,6 +59,7 @@ test("reply retries return one durable row and reject a reused key with differen
   assert.match(replyMigration, /security invoker/i);
   assert.match(replyMigration, /already used for different content/i);
 });
+
 test("social actions guard in-flight taps and repost/bookmark writes respect unique keys", () => {
   assert.match(feed, /socialActionLocksRef\.current\.has\(lock\)/);
   assert.match(feed, /from\("post_reposts"\)\.upsert/);
