@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 
 const feed = await readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8");
-const streetMigration = await readFile(new URL("../supabase/migrations/20261212190000_area_street_atomic_polls_and_private_social_reads.sql", import.meta.url), "utf8");
+const streetMigration = await readFile(new URL("../supabase/migrations/20261214164755_area_street_atomic_polls_and_private_social_reads.sql", import.meta.url), "utf8");
 const migrationNames = await readdir(new URL("../supabase/migrations/", import.meta.url));
 const socialPrivacyMigrationName = migrationNames.find((name) => name.endsWith("_area_private_social_reads.sql"));
 if (!socialPrivacyMigrationName) throw new Error("Missing independent social privacy migration");
 const socialPrivacyMigration = await readFile(new URL(`../supabase/migrations/${socialPrivacyMigrationName}`, import.meta.url), "utf8");
-const entryMigration = await readFile(new URL("../supabase/migrations/20261212161200_area_entry_resume_state.sql", import.meta.url), "utf8");
-const replyMigration = await readFile(new URL("../supabase/migrations/20261212200000_area_reply_idempotency.sql", import.meta.url), "utf8");
+const entryMigration = await readFile(new URL("../supabase/migrations/20261214164745_area_entry_resume_state.sql", import.meta.url), "utf8");
+const replyMigration = await readFile(new URL("../supabase/migrations/20261214164801_area_reply_idempotency.sql", import.meta.url), "utf8");
 
 test("poll publishing uses one server transaction and no compensating delete", () => {
   assert.match(feed, /rpc\("publish_area_poll"/);
