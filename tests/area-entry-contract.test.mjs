@@ -50,3 +50,19 @@ test("public waitlist confirmation is generic and email validation stays correct
   assert.match(sql, /\\\./);
   assert.match(sql, /grant execute on function public\.submit_area_waitlist\(text, text, text\) to anon, authenticated/i);
 });
+
+
+test("entry questions and reflection can be skipped without affecting the class roll", async () => {
+  const sql = await read("../supabase/patches/area_optional_entry_awakening.sql");
+  const ui = await read("../src/components/area-entry-flow.tsx");
+  assert.match(sql, /v_survey := coalesce\(p_survey, '\{\}'::jsonb\)/);
+  assert.match(sql, /if v_survey \? 'q1'/);
+  assert.match(sql, /if v_survey \? 'q2'/);
+  assert.match(sql, /if v_survey \? 'q3'/);
+  assert.match(sql, /if v_reflection_key is null then/);
+  assert.match(sql, /on conflict \(user_id\) do nothing/i);
+  assert.doesNotMatch(sql, /area_class|area_entry_tier/i);
+  assert.match(ui, /Skip questions/);
+  assert.match(ui, /Surprise me/);
+  assert.match(ui, /p_reflection_key: reflection \|\| null/);
+});

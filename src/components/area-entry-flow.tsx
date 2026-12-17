@@ -77,8 +77,8 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
     setError("");
     try {
       const { data, error: rpcError } = await createClient().rpc("complete_area_awakening", {
-        p_survey: answers,
-        p_reflection_key: reflection,
+        p_survey: Object.fromEntries(Object.entries(answers).filter(([, value]) => value)),
+        p_reflection_key: reflection || null,
       });
       if (rpcError) throw rpcError;
       setAwakening(data as Awakening);
@@ -117,7 +117,7 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
         <>
           <span className="mini-label">A QUICK READ · ABOUT 10 SECONDS</span>
           <h2>How do you move?</h2>
-          <p className="area-entry-intro">No right answers. Go with your first instinct; this is not a test or a diagnosis.</p>
+          <p className="area-entry-intro">No right answers. Answer only what you want. Skipping questions never changes your class roll.</p>
           <div className="area-entry-questions">
             {questions.map((question, index) => (
               <fieldset className="area-entry-question" key={question.key}>
@@ -138,9 +138,10 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
               </fieldset>
             ))}
           </div>
-          <button className="btn primary" disabled={Object.values(answers).some((value) => !value)} onClick={() => setStep("reflection")}>
-            Continue ↗
-          </button>
+          <div className="area-entry-actions">
+            <button className="btn secondary" onClick={() => setStep("reflection")}>Skip questions</button>
+            <button className="btn primary" onClick={() => setStep("reflection")}>Continue ↗</button>
+          </div>
         </>
       )}
 
@@ -148,7 +149,7 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
         <>
           <span className="mini-label">ONE LAST QUESTION</span>
           <h2>When everything else is stripped away, what do you reach for first?</h2>
-          <p className="area-entry-intro">Take a moment. Choose the answer that feels closest, not the one that sounds best.</p>
+          <p className="area-entry-intro">Choose the answer that feels closest, or skip for a random ability. Your class roll stays independent.</p>
           <div className="area-entry-reflections">
             {reflections.map(([value, label]) => (
               <button
@@ -164,8 +165,8 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
           </div>
           <div className="area-entry-actions">
             <button className="btn secondary" onClick={() => setStep("instinct")}>Back</button>
-            <button className="btn primary" disabled={!reflection || busy} onClick={() => void awaken()}>
-              {busy ? "Awakening…" : "Reveal my ability ↗"}
+            <button className="btn primary" disabled={busy} onClick={() => void awaken()}>
+              {busy ? "Awakening…" : reflection ? "Reveal my ability ↗" : "Surprise me ↗"}
             </button>
           </div>
         </>

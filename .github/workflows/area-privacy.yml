@@ -55,8 +55,18 @@ jobs:
             supabase migration new area_private_event_reads
             EVENT_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_private_event_reads.sql' -print -quit)"
           fi
+          ENTRY_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_optional_entry_awakening.sql' -print -quit)"
+          if [ -z "$ENTRY_MIGRATION" ]; then
+            sleep 1
+            supabase migration new area_optional_entry_awakening
+            ENTRY_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_optional_entry_awakening.sql' -print -quit)"
+          fi
           test -n "$SOCIAL_MIGRATION"
           test -n "$EVENT_MIGRATION"
+          test -n "$ENTRY_MIGRATION"
+          if [ -f supabase/patches/area_optional_entry_awakening.sql ]; then
+            cp supabase/patches/area_optional_entry_awakening.sql "$ENTRY_MIGRATION"
+          fi
           if [ -f supabase/patches/area_private_social_reads.sql ]; then
             cp supabase/patches/area_private_social_reads.sql "$SOCIAL_MIGRATION"
           fi
@@ -65,7 +75,7 @@ jobs:
           fi
           rm -f supabase/patches/area_private_social_reads.sql supabase/patches/area_private_event_reads.sql
           rmdir supabase/patches 2>/dev/null || true
-          printf 'SOCIAL_MIGRATION=%s\nEVENT_MIGRATION=%s\n' "$SOCIAL_MIGRATION" "$EVENT_MIGRATION" >> "$GITHUB_ENV"
+          printf 'SOCIAL_MIGRATION=%s\nEVENT_MIGRATION=%s\nENTRY_MIGRATION=%s\n' "$SOCIAL_MIGRATION" "$EVENT_MIGRATION" "$ENTRY_MIGRATION" >> "$GITHUB_ENV"
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -78,15 +88,23 @@ jobs:
           psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f "$SOCIAL_MIGRATION"
           psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f "$EVENT_MIGRATION"
           psql -h localhost -U postgres -d area_test -v ON_ERROR_STOP=1 -f supabase/tests/area_privacy_rls.sql
-      - name: Commit canonical privacy migrations
+      - name: Test optional awakening in isolated PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          createdb -h localhost -U postgres area_entry_test
+          psql -h localhost -U postgres -d area_entry_test -v ON_ERROR_STOP=1 -f supabase/tests/area_entry_postgres_harness.sql
+          psql -h localhost -U postgres -d area_entry_test -v ON_ERROR_STOP=1 -f "$ENTRY_MIGRATION"
+          psql -h localhost -U postgres -d area_entry_test -v ON_ERROR_STOP=1 -f supabase/tests/area_entry_optional_awakening.sql
+      - name: Commit canonical migrations
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
-          if ! git diff --quiet; then
+          git add -A supabase/migrations supabase/patches
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A supabase/migrations supabase/patches
-            git commit -m "Add canonical independent privacy migrations"
+            git commit -m "Add canonical independent migrations"
             git push origin "HEAD:$HEAD_REF"
           fi
 
