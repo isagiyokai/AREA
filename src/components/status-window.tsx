@@ -54,7 +54,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
     setLoading(false);
   }, [signedIn]);
 
-  useEffect(() => { if (open && !citizen) void loadStatus(); }, [open, citizen, loadStatus]);
+  useEffect(() => { if (open) void loadStatus(); }, [open, loadStatus]);
   useEffect(() => {
     if (!open) {
       if (wasOpen.current) triggerRef.current?.focus();

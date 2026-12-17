@@ -26,3 +26,8 @@ test("Status keeps a compact AC summary and navigates directly to full pages", (
   assert.match(css, /\.area-status-window\{width:min\(560px,100%\)/);
   assert.doesNotMatch(css, /area-status-window\.is-wallet-view|area-status-wallet-view/);
 });
+
+
+test("Status refreshes its live wallet and progression summary whenever reopened", () => {
+  assert.match(source, /useEffect\(\(\) => \{ if \(open\) void loadStatus\(\); \}, \[open, loadStatus\]\)/);
+});
