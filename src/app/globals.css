@@ -1460,3 +1460,16 @@ button,a{touch-action:manipulation}
 .citizen-cover.cosmetic-night-route .citizen-identity h1,.citizen-cover.cosmetic-night-route .mini-label{color:#f5f0e5}
 .citizen-cover.cosmetic-night-route .citizen-bio,.citizen-cover.cosmetic-night-route .citizen-identity p,.citizen-cover.cosmetic-night-route .citizen-meta span{color:#d2cbbd}
 .citizen-cover.cosmetic-night-route .citizen-avatar{background:#34485a;color:#f5f0e5;border:2px solid #d2a16b}
+
+
+/* Street Pulse surfaces only real public conversation from the last 48 hours. */
+.street-pulse-block{display:grid;gap:9px}
+.street-pulse-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.street-pulse-window{font:8px 'Courier New',monospace;letter-spacing:.5px;color:var(--muted)}
+.street-pulse-list{display:grid;gap:0}
+.street-pulse-item{display:grid;gap:5px;padding:11px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.street-pulse-item:hover .street-pulse-copy{color:var(--accent)}
+.street-pulse-author{font:9px 'Courier New',monospace;letter-spacing:.4px;color:var(--muted)}
+.street-pulse-copy{margin:0;font:13px/1.45 Georgia,serif;color:var(--ink)}
+.street-pulse-counts{font:9px 'Courier New',monospace;color:var(--accent)}
+.street-pulse-empty{margin:0;font:12px/1.5 Georgia,serif;color:var(--muted)}

@@ -8,6 +8,7 @@ type FeedPost={id:string;content:string;created_at:string;author_id:string;quote
 type RepostRow={post_id:string;user_id:string;created_at:string;profiles:{username:string;display_name:string;area_class:string|null}[]|{username:string;display_name:string;area_class:string|null}|null};
 const profileOne=(v:RepostRow["profiles"])=>Array.isArray(v)?v[0]??null:v;
 type PromotionProgress={current_grade:string;next_grade:string;qualified_posts:number;qualified_replies:number;distinct_responders:number;active_days:number;achievements:number;educated_endorsements:number;progress_percent:number;is_paused:boolean;pause_reason:string|null};
+type StreetPulse={post_id:string;reply_count:number;reaction_count:number;last_activity_at:string};
 
 export default async function Home() {
  const supabase=await createClient();
@@ -21,6 +22,7 @@ export default async function Home() {
  let citizenGrade:string|null=null;
  let citizenClass:string|null=null;
  let promotionProgress:PromotionProgress|null=null;
+ let streetPulse:StreetPulse[]=[];
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();
   signedIn=!!user;
@@ -77,6 +79,11 @@ export default async function Home() {
     const latest=new Map<string,RepostRow>();for(const row of visibleCircleReposts){if(!latest.has(row.post_id))latest.set(row.post_id,row);}
     followingPosts=[...byId.values()].map(post=>{const row=latest.get(post.id);return row?{...post,reposted_by:profileOne(row.profiles)?[profileOne(row.profiles)!]:null,reposted_at:row.created_at}:post;}).sort((a,b)=>Date.parse(b.reposted_at??b.created_at)-Date.parse(a.reposted_at??a.created_at)).slice(0,40);
    }
+  }
+  if(posts.length){
+   const {data:pulseRows,error:pulseError}=await supabase.rpc("get_area_street_pulse",{p_post_ids:posts.map(post=>post.id),p_limit:3});
+   if(pulseError)console.error("AREA street pulse query failed:",pulseError.message);
+   else streetPulse=((pulseRows??[]) as StreetPulse[]).filter(row=>posts.some(post=>post.id===row.post_id&&!blockedSet.has(post.author_id)));
   }
   const quoteIds=Array.from(new Set([...posts,...followingPosts].flatMap(p=>p.quoted_post_id?[p.quoted_post_id]:[])));
   if(quoteIds.length){
@@ -149,6 +156,18 @@ export default async function Home() {
    </aside>
    <div className="feed-column"><Feed initialPosts={posts} initialFollowingPosts={followingPosts} signedIn={signedIn} currentUserId={currentUserId} blockedUserIds={blockedUserIds}/></div>
    <aside className="right">
+    <div className="rail-block street-pulse-block">
+     <div className="street-pulse-heading"><span className="mini-label">STREET PULSE</span><span className="street-pulse-window">LAST 48 HOURS</span></div>
+     <h2>Where the gist is moving.</h2>
+     {streetPulse.length ? <div className="street-pulse-list" aria-label="Most active public conversations from the last 48 hours">
+      {streetPulse.map(signal=>{const post=posts.find(item=>item.id===signal.post_id);if(!post)return null;const author=post.profiles?.[0];return <Link className="street-pulse-item" href={"#post-"+post.id} key={post.id}>
+       <span className="street-pulse-author">@{author?.username||"citizen"}</span>
+       <p className="street-pulse-copy">{post.content.length>104?post.content.slice(0,104).trimEnd()+"…":post.content}</p>
+       <small className="street-pulse-counts">{signal.reply_count} {signal.reply_count===1?"reply":"replies"} · {signal.reaction_count} {signal.reaction_count===1?"reaction":"reactions"}</small>
+      </Link>;})}
+     </div> : <p className="street-pulse-empty">The Street is quiet right now. Start a conversation worth joining.</p>}
+     <Link className="rail-next-link" href="#feed">Open the Street ↗</Link>
+    </div>
     <div className="talk-panel" id="talking-points">
      <div className="talk-heading"><span className="mini-label">GBAS GBOS</span><Link className="talk-count" href="/gbas-gbos">ENTER THE RING ↗</Link></div>
      <h2>Wetin dey your mind?</h2>
