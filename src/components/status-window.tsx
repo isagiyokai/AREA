@@ -35,6 +35,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLElement | null>(null);
   const voiceEnabled = useRef(false);
+  const wasOpen = useRef(false);
 
   const loadStatus = useCallback(async () => {
     if (!signedIn) return;
@@ -60,9 +61,11 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   useEffect(() => { if (open && !citizen) void loadStatus(); }, [open, citizen, loadStatus]);
   useEffect(() => {
     if (!open) {
-      triggerRef.current?.focus();
+      if (wasOpen.current) triggerRef.current?.focus();
+      wasOpen.current = false;
       return;
     }
+    wasOpen.current = true;
     const dialog = dialogRef.current;
     dialog?.focus();
     const manageDialog = (event: KeyboardEvent) => {
