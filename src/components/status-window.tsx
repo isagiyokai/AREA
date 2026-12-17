@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import AcWalletPanel from "@/components/ac-wallet-panel";
 
 type Citizen = { username: string; display_name: string; area_class: string | null; area_grade: string | null; area_entry_tier: string | null };
 type Standing = { standing_title: string | null; standing_rank: number | null; standing_points: number | null; yard_title: string | null; yard_rank: number | null; influence_title: string | null; influence_rank: number | null };
@@ -21,9 +19,7 @@ type SpeechWindow = Window & { SpeechRecognition?: new () => SpeechRecognitionLi
 const fmt = (value: number) => new Intl.NumberFormat("en-NG").format(value || 0);
 
 export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState<"status" | "wallet">("status");
   const [citizen, setCitizen] = useState<Citizen | null>(null);
   const [standing, setStanding] = useState<Standing | null>(null);
   const [promotion, setPromotion] = useState<Promotion | null>(null);
@@ -58,7 +54,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
     setLoading(false);
   }, [signedIn]);
 
-  useEffect(() => { if (open && !citizen) void loadStatus(); }, [open, citizen, loadStatus]);
+  useEffect(() => { if (open) void loadStatus(); }, [open, loadStatus]);
   useEffect(() => {
     if (!open) {
       if (wasOpen.current) triggerRef.current?.focus();
@@ -132,17 +128,15 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   return <>
     <div className="area-status-controls">
-      <button ref={triggerRef} type="button" className={voiceOn ? "area-status-drone is-listening" : "area-status-drone"} onClick={() => { setView("status"); setOpen(true); }} aria-label="Open citizen status" aria-haspopup="dialog" aria-expanded={open} title={voiceOn ? "Citizen status · voice active" : "Citizen status"}>
+      <button ref={triggerRef} type="button" className={voiceOn ? "area-status-drone is-listening" : "area-status-drone"} onClick={() => setOpen(true)} aria-label="Open citizen status" aria-haspopup="dialog" aria-expanded={open} title={voiceOn ? "Citizen status · voice active" : "Citizen status"}>
         <span className="area-status-drone-logo" aria-hidden="true">⌘</span>
         <span className="area-status-drone-signal" aria-hidden="true" />
       </button>
     </div>
     {open && <div className="area-status-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section ref={dialogRef} tabIndex={-1} className={view === "wallet" ? "area-status-window is-wallet-view" : "area-status-window"} role="dialog" aria-modal="true" aria-labelledby="area-status-title">
+      <section ref={dialogRef} tabIndex={-1} className="area-status-window" role="dialog" aria-modal="true" aria-labelledby="area-status-title">
         <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>
         <header className="area-status-heading"><div><span className="area-status-overline">PERSONAL STATUS</span><h2 id="area-status-title">STATUS<span>.</span></h2></div><span className="area-status-live"><i/> ACTIVE PROFILE</span></header>
-        {view === "wallet" ? <div className="area-status-wallet-view"><button type="button" className="area-status-back" onClick={() => setView("status")}>← STATUS OVERVIEW</button><AcWalletPanel initialWallet={null} paymentsEnabled={false} compact />
-          <button type="button" className="area-status-full-wallet" onClick={() => { setOpen(false); router.push("/wallet"); }}>Manage full wallet ↗</button></div> : <>
         <div className="area-status-voice-row">
           <div><strong>VOICE ACCESS</strong><span>{voiceOn ? "Listening for the Status command" : "Voice command is optional"}</span></div>
           <button type="button" className={voiceOn ? "area-status-voice-toggle is-listening" : "area-status-voice-toggle"} onClick={startVoice} aria-pressed={voiceOn}>
@@ -160,11 +154,9 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
           </div>
           <div className="area-status-promotion"><div className="area-status-promotion-head"><span>NEXT PROMOTION</span><strong>{promotion?.next_grade || "Progress record"}</strong><b>{promotion ? `${promotion.progress_percent}%` : "—"}</b></div><div className="area-status-promotion-track"><span style={{ width: `${Math.max(0, Math.min(100, promotion?.progress_percent ?? 0))}%` }} /></div><div className="area-status-promotion-stats"><span>{promotion?.qualified_posts ?? 0} posts</span><span>{promotion?.qualified_replies ?? 0} replies</span><span>{promotion?.active_days ?? 0} active days</span><span>{promotion?.distinct_responders ?? 0} people engaged</span><span>{promotion?.achievements ?? 0} marks</span><span>{promotion?.educated_endorsements ?? 0} educated reactions</span></div>{promotion?.is_paused && <small>{promotion.pause_reason || "Progress is paused."}</small>}</div>
           <div className="area-status-bottom"><span>ENTRY / {(citizen?.area_entry_tier || "PENDING").toUpperCase()}</span><span>RECORD / LIVE DATA</span></div>
-          <nav className="area-status-links" aria-label="Status shortcuts"><Link href={"/u/" + encodeURIComponent(citizen?.username || "")} onClick={() => setOpen(false)}>View profile ↗</Link><button type="button" className="area-status-wallet-open" onClick={() => setView("wallet")}>Open wallet ↗</button><Link href="/leaderboard" onClick={() => setOpen(false)}>Rankings ↗</Link></nav>
+          <nav className="area-status-links" aria-label="Status shortcuts"><Link href={"/u/" + encodeURIComponent(citizen?.username || "")} onClick={() => setOpen(false)}>View profile ↗</Link><Link href="/wallet" className="area-status-wallet-open" onClick={() => setOpen(false)}>Manage wallet ↗</Link><Link href="/leaderboard" onClick={() => setOpen(false)}>Rankings ↗</Link></nav>
         </>}
-
-        </>}
-        {view === "status" && <p className="area-status-footnote">{voiceOn ? "Say “Status” at any time to reopen this window. Voice recognition can be stopped here." : "Enable voice access to open this window by saying “Status”. Microphone permission is requested only when you enable it."}</p>}      </section>
+        <p className="area-status-footnote">{voiceOn ? "Say “Status” at any time to reopen this window. Voice recognition can be stopped here." : "Enable voice access to open this window by saying “Status”. Microphone permission is requested only when you enable it."}</p>      </section>
     </div>}
   </>;
 }
