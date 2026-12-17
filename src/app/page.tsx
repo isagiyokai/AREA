@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 type FeedPost={id:string;content:string;created_at:string;author_id:string;quoted_post_id:string|null;profiles:{username:string;display_name:string;area_class:string|null}[];quoted_post?:{id:string;content:string;created_at:string;author_id:string;profiles:{username:string;display_name:string;area_class:string|null}[]}|null;reposted_by:{username:string;display_name:string;area_class:string|null}[]|null;reposted_at:string|null};
 type RepostRow={post_id:string;user_id:string;created_at:string;profiles:{username:string;display_name:string;area_class:string|null}[]|{username:string;display_name:string;area_class:string|null}|null};
 const profileOne=(v:RepostRow["profiles"])=>Array.isArray(v)?v[0]??null:v;
+type PromotionProgress={current_grade:string;next_grade:string;qualified_posts:number;qualified_replies:number;distinct_responders:number;active_days:number;achievements:number;educated_endorsements:number;progress_percent:number;is_paused:boolean;pause_reason:string|null};
 
 export default async function Home() {
  const supabase=await createClient();
@@ -16,12 +17,15 @@ export default async function Home() {
  let currentUserId:string|null=null;
  let blockedUserIds:string[]=[];
  let unreadCount=0;
+ let isAreaAdmin=false;
+ let promotionProgress:PromotionProgress|null=null;
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();
   signedIn=!!user;
   currentUserId=user?.id??null;
   if(user){
-   const {data:isAreaAdmin}=await supabase.rpc("is_area_admin");
+   const {data:adminStatus}=await supabase.rpc("is_area_admin");
+   isAreaAdmin=!!adminStatus;
    if(!isAreaAdmin){
     const {data:entryProfile}=await supabase.from("profiles").select("area_entry_tier").eq("id",user.id).maybeSingle();
     if(!entryProfile?.area_entry_tier)redirect("/entry");
@@ -30,6 +34,8 @@ export default async function Home() {
      supabase.from("agbero_territories").select("id",{count:"exact",head:true}).eq("active",true)
     ]);
     if(!activeTerritory&&(activeTerritoryCount??0)>0)redirect("/territories");
+    const {data:progress}=await supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle();
+    promotionProgress=(progress??null) as PromotionProgress|null;
    }
   }
   if(user){const {data:blocks}=await supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id);blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);}
@@ -97,20 +103,41 @@ export default async function Home() {
      <a className="rail-link rail-active" href="#feed"><span>01</span> The street</a>
      <Link className="rail-link" href="/gbas-gbos"><span>02</span> Gbas Gbos</Link>
      <Link className="rail-link" href="/explore"><span>03</span> Explore</Link>
-     <Link className="rail-link" href="/leaderboard"><span>04</span> Street leaderboard</Link><Link className="rail-link" href="/wolves"><span>07</span> Community court</Link>
-     {signedIn&&<Link className="rail-link" href="/bookmarks"><span>04</span> Saved posts</Link>}{signedIn&&<Link className="rail-link" href="/messages"><span>05</span> Private messages</Link>}{signedIn&&<Link className="rail-link" href="/wallet"><span>06</span> AC Wallet</Link>}
-     <Link className="rail-link" href="/market"><span>08</span> AREA Market</Link>
-     <Link className="rail-link" href="/territories"><span>09</span> Territories</Link>
-     <Link className="rail-link" href="/society"><span>10</span> Society</Link>
-     <Link className="rail-link" href="/events"><span>11</span> Events</Link>
-     <Link className="rail-link" href="/chronicle"><span>12</span> Living Chronicle</Link>
+     <Link className="rail-link" href="/leaderboard"><span>04</span> Street leaderboard</Link>
+     <Link className="rail-link" href="/wolves"><span>05</span> Community court</Link>
+     {signedIn&&<Link className="rail-link" href="/bookmarks"><span>06</span> Saved posts</Link>}{signedIn&&<Link className="rail-link" href="/messages"><span>07</span> Private messages</Link>}{signedIn&&<Link className="rail-link" href="/wallet"><span>08</span> AC Wallet</Link>}
+     <Link className="rail-link" href="/market"><span>{signedIn?"09":"06"}</span> AREA Market</Link>
+     <Link className="rail-link" href="/territories"><span>{signedIn?"10":"07"}</span> Territories</Link>
+     <Link className="rail-link" href="/society"><span>{signedIn?"11":"08"}</span> Society</Link>
+     <Link className="rail-link" href="/events"><span>{signedIn?"12":"09"}</span> Events</Link>
+     <Link className="rail-link" href="/chronicle"><span>{signedIn?"13":"10"}</span> Living Chronicle</Link>
     </div>
-    <div className="rail-block start-block">
+    {signedIn ? isAreaAdmin ? <div className="rail-block start-block">
+     <span className="mini-label">AREA / OWNER</span>
+     <h2>The whole society, in your hands.</h2>
+     <p>Review the live system, treasury, citizen cases and launch readiness from the owner console.</p>
+     <Link className="rail-next-link" href="/fsocietyelliot">Open owner console ↗</Link>
+    </div> : <div className="rail-block start-block rail-next-move">
+     <span className="mini-label">YOUR NEXT MOVE</span>
+     {promotionProgress ? <>
+      <span className="rail-current-grade">CURRENT GRADE / {promotionProgress.current_grade.toUpperCase()}</span>
+      <h2>{promotionProgress.next_grade}</h2>
+      <div className="rail-progress-head"><span>GRADE PROGRESS</span><strong>{promotionProgress.progress_percent}%</strong></div>
+      <div className="rail-progress-track" role="progressbar" aria-label="Progress toward next grade" aria-valuemin={0} aria-valuemax={100} aria-valuenow={promotionProgress.progress_percent}><span style={{width:Math.max(0,Math.min(100,promotionProgress.progress_percent))+"%"}}/></div>
+      <div className="rail-progress-signals"><span>{promotionProgress.qualified_posts} meaningful posts</span><span>{promotionProgress.qualified_replies} useful replies</span><span>{promotionProgress.distinct_responders} people drawn in</span><span>{promotionProgress.active_days} active days</span><span>{promotionProgress.achievements} earned marks</span><span>{promotionProgress.educated_endorsements} educated endorsements</span></div>
+      {promotionProgress.is_paused && <p className="rail-progress-paused">{promotionProgress.pause_reason||"Promotion is paused for now."}</p>}
+     </> : <>
+      <h2>Make your first mark.</h2>
+      <p>Your grade grows through meaningful posts, useful replies and real people joining the conversation. AC cannot buy this progress.</p>
+     </>}
+     <Link className="rail-next-link" href="#feed">Go to the street ↗</Link>
+     <Link className="rail-next-secondary" href="/leaderboard">See the standings ↗</Link>
+    </div> : <div className="rail-block start-block">
      <span className="mini-label">NEW AROUND HERE?</span>
      <h2>Your start is yours.</h2>
      <p>Answer a few quick questions, awaken an ability, then let one fair roll decide your starting class.</p>
-     <span className="entry-stamp">ROLL YOUR START</span>
-    </div>
+     <Link className="entry-stamp" href="/signup">ROLL YOUR START ↗</Link>
+    </div>}
    </aside>
    <div className="feed-column"><Feed initialPosts={posts} initialFollowingPosts={followingPosts} signedIn={signedIn} currentUserId={currentUserId} blockedUserIds={blockedUserIds}/></div>
    <aside className="right">
