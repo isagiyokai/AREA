@@ -96,5 +96,5 @@ after insert or update of reaction_type on public.post_reactions
 for each row execute function public.area_promotion_event_dispatch();
 
 create trigger area_promotion_after_case_update
-after insert or update of status, penance_until on public.community_cases
+after insert or update of status, penance_until or delete on public.community_cases
 for each row execute function public.area_promotion_event_dispatch();

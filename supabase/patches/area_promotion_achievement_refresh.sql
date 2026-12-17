@@ -39,7 +39,11 @@ begin
     end if;
 
   elsif tg_table_name = 'community_cases' then
-    perform public.area_evaluate_grade_promotion(new.target_user_id);
+    if tg_op = 'DELETE' then
+      perform public.area_evaluate_grade_promotion(old.target_user_id);
+    else
+      perform public.area_evaluate_grade_promotion(new.target_user_id);
+    end if;
 
   elsif tg_table_name = 'follows' then
     if tg_op = 'DELETE' then
@@ -109,4 +113,11 @@ for each row execute function public.area_promotion_event_dispatch();
 drop trigger if exists area_promotion_after_comeback_award on public.citizen_comeback_awards;
 create trigger area_promotion_after_comeback_award
 after insert or delete on public.citizen_comeback_awards
+for each row execute function public.area_promotion_event_dispatch();
+
+
+-- A removed case can unpause promotion immediately; do not wait for another post.
+drop trigger if exists area_promotion_after_case_update on public.community_cases;
+create trigger area_promotion_after_case_update
+after insert or update of status, penance_until or delete on public.community_cases
 for each row execute function public.area_promotion_event_dispatch();

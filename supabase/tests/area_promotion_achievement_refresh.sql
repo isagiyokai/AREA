@@ -18,6 +18,16 @@ insert into public.post_reactions(post_id,user_id,reaction_type) values
 insert into public.community_cases(target_user_id,status) values
  ('10000000-0000-4000-8000-000000000004','voting');
 
+truncate public.promotion_calls;
+delete from public.community_cases where target_user_id='10000000-0000-4000-8000-000000000004';
+do $case_delete$
+begin
+  if not exists(select 1 from public.promotion_calls where user_id='10000000-0000-4000-8000-000000000004') then
+    raise exception 'Community case deletion did not refresh the former target.';
+  end if;
+end;
+$case_delete$;
+
 -- Follow milestones must refresh both sides of the relationship.
 truncate public.promotion_calls;
 insert into public.follows(follower_id,followed_id) values

@@ -9,6 +9,7 @@ test("promotion refresh covers every derived achievement source", () => {
   assert.match(migration, /after insert or delete or update of challenger_id, challenged_id on public\.argument_challenges/i);
   assert.match(migration, /after insert or delete on public\.debtless_survivor_awards/i);
   assert.match(migration, /after insert or delete on public\.citizen_comeback_awards/i);
+  assert.match(migration, /after insert or update of status, penance_until or delete on public\.community_cases/i);
 });
 
 test("both sides of relationships refresh and deletes use the old row", () => {
