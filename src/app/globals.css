@@ -1360,7 +1360,7 @@ button,a{touch-action:manipulation}
 
 /* Status Window: internal views stay inside the same manhwa-style panel. */
 .area-status-wallet-open{display:inline-flex;border:0;padding:0;background:transparent;color:var(--accent);font:inherit;cursor:pointer;text-align:left;text-decoration:none}
-.area-status-wallet-open:hover,.area-status-back:hover{text-decoration:underline}
+.area-status-wallet-open:hover{text-decoration:underline}
 .area-status-promotion{margin:14px 0;padding:12px;border:1px solid var(--line);background:var(--paper-deep)}
 .area-status-promotion-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .area-status-promotion-head>span{font:8px 'Courier New',monospace;color:var(--muted);letter-spacing:.8px}
