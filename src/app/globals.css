@@ -1359,8 +1359,7 @@ button,a{touch-action:manipulation}
 @media(max-width:680px){.area-mobile-more{touch-action:pan-y}.area-mobile-more-head{touch-action:pan-y}}
 
 /* Status Window: internal views stay inside the same manhwa-style panel. */
-.area-status-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:8px 10px;border:1px solid var(--line);background:var(--paper-deep);color:var(--accent);font:9px 'Courier New',monospace;letter-spacing:.7px;cursor:pointer}
-.area-status-wallet-open{border:0;padding:0;background:transparent;color:var(--accent);font:inherit;cursor:pointer;text-align:left}
+.area-status-wallet-open{display:inline-flex;border:0;padding:0;background:transparent;color:var(--accent);font:inherit;cursor:pointer;text-align:left;text-decoration:none}
 .area-status-wallet-open:hover,.area-status-back:hover{text-decoration:underline}
 .area-status-promotion{margin:14px 0;padding:12px;border:1px solid var(--line);background:var(--paper-deep)}
 .area-status-promotion-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -1372,29 +1371,6 @@ button,a{touch-action:manipulation}
 .area-status-promotion-stats{display:flex;gap:6px 12px;flex-wrap:wrap}
 .area-status-promotion-stats span,.area-status-promotion>small{font:9px 'Courier New',monospace;color:var(--muted)}
 .area-status-promotion>small{display:block;margin-top:8px}
-.area-status-wallet-view .wallet-layout{grid-template-columns:minmax(0,1fr);gap:12px}
-.area-status-wallet-view .wallet-topup,.area-status-wallet-view .wallet-transfer,.area-status-wallet-view .wallet-history{padding:13px}
-.area-status-wallet-view .wallet-package-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-
-/* Compact manhwa-style wallet inside the Status Window */
-.area-status-window.is-wallet-view{width:min(460px,calc(100vw - 28px));max-height:min(74vh,640px);overflow:hidden}
-.area-status-window.is-wallet-view .area-status-heading{margin-bottom:10px}
-.area-status-wallet-view{min-height:0;max-height:calc(74vh - 115px);overflow-y:auto;overscroll-behavior:contain;padding:0 2px 4px 0}
-.area-status-wallet-view .wallet-layout.wallet-compact{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.area-status-wallet-view .wallet-balance{padding:15px 16px}
-.area-status-wallet-view .wallet-amount{font-size:clamp(28px,7vw,38px);line-height:1.05}
-.area-status-wallet-view .wallet-balance>p{margin:5px 0;font-size:11px}
-.area-status-wallet-view .wallet-balance-foot{margin-top:10px}
-.area-status-wallet-view .wallet-history{padding:12px 14px}
-.area-status-wallet-view .wallet-history .wallet-section-head{align-items:center;margin-bottom:8px}
-.area-status-wallet-view .wallet-history h2{font-size:16px}
-.area-status-wallet-view .wallet-ledger-row{padding:9px 0;gap:8px}
-.area-status-wallet-view .wallet-ledger-row>div{min-width:0}
-.area-status-wallet-view .wallet-ledger-row small{overflow-wrap:anywhere}
-.area-status-wallet-view .wallet-footnote{display:none}
-.area-status-full-wallet{width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--line);background:var(--paper-deep);color:var(--accent);font:10px 'Courier New',monospace;letter-spacing:.5px;text-align:left;cursor:pointer}
-.area-status-back{margin-bottom:9px}
-@media(max-width:560px){.area-status-window.is-wallet-view{width:calc(100vw - 24px);max-height:78vh}.area-status-wallet-view{max-height:calc(78vh - 110px)}.area-status-wallet-view .wallet-history{padding:10px}.area-status-wallet-view .wallet-ledger-row{align-items:flex-start}.area-status-wallet-view .wallet-ledger-row>b{white-space:nowrap}}
 
 /* Clear first-session handoff: entry tier → territory review → street. */
 .entry-next-step,.territory-entry-guide{display:grid;gap:7px;margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--paper)}

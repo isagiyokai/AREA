@@ -17,13 +17,12 @@ test("Status still restores focus to its launcher after the dialog closes", () =
 
 const css = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
 
-test("Status wallet stays compact and page shortcuts close the window", () => {
-  assert.doesNotMatch(source, /compact \/>\\n\s*<button/);
-  assert.match(source, /compact \/>[\r\n]+\s*<button/);
-  assert.match(source, /onClick=\{\(\) => \{ setOpen\(false\); router\.push\("\/wallet"\); \}\}/);
-  assert.match(source, /Link href="\/leaderboard" onClick=\{\(\) => setOpen\(false\)\}/);
+test("Status keeps a compact AC summary and navigates directly to full pages", () => {
+  assert.doesNotMatch(source, /AcWalletPanel|is-wallet-view|area-status-wallet-view|setView|useRouter|router\.push/);
+  assert.match(source, /AVAILABLE AC/);
+  assert.ok(source.includes('<Link href="/wallet" className="area-status-wallet-open" onClick={() => setOpen(false)}>Manage wallet ↗</Link>'));
+  assert.ok(source.includes('<Link href="/leaderboard" onClick={() => setOpen(false)}>Rankings ↗</Link>'));
   assert.match(source, /Link href=\{"\/u\/" \+ encodeURIComponent\(citizen\?\.username \|\| ""\)\} onClick=\{\(\) => setOpen\(false\)\}/);
-  assert.match(css, /\.area-status-window\.is-wallet-view\{width:min\(460px,calc\(100vw - 28px\)\);max-height:min\(74vh,640px\);overflow:hidden\}/);
-  assert.doesNotMatch(css, /width:min\(760px/);
-  assert.doesNotMatch(css, /max-height:92vh/);
+  assert.match(css, /\.area-status-window\{width:min\(560px,100%\)/);
+  assert.doesNotMatch(css, /area-status-window\.is-wallet-view|area-status-wallet-view/);
 });
