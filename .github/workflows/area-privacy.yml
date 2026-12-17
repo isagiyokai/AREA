@@ -61,11 +61,21 @@ jobs:
             supabase migration new area_optional_entry_awakening
             ENTRY_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_optional_entry_awakening.sql' -print -quit)"
           fi
+          PROMOTION_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_promotion_achievement_refresh.sql' -print -quit)"
+          if [ -z "$PROMOTION_MIGRATION" ]; then
+            sleep 1
+            supabase migration new area_promotion_achievement_refresh
+            PROMOTION_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_promotion_achievement_refresh.sql' -print -quit)"
+          fi
           test -n "$SOCIAL_MIGRATION"
           test -n "$EVENT_MIGRATION"
           test -n "$ENTRY_MIGRATION"
+          test -n "$PROMOTION_MIGRATION"
           if [ -f supabase/patches/area_optional_entry_awakening.sql ]; then
             cp supabase/patches/area_optional_entry_awakening.sql "$ENTRY_MIGRATION"
+          fi
+          if [ -f supabase/patches/area_promotion_achievement_refresh.sql ]; then
+            cp supabase/patches/area_promotion_achievement_refresh.sql "$PROMOTION_MIGRATION"
           fi
           if [ -f supabase/patches/area_private_social_reads.sql ]; then
             cp supabase/patches/area_private_social_reads.sql "$SOCIAL_MIGRATION"
@@ -75,7 +85,7 @@ jobs:
           fi
           rm -f supabase/patches/area_private_social_reads.sql supabase/patches/area_private_event_reads.sql
           rmdir supabase/patches 2>/dev/null || true
-          printf 'SOCIAL_MIGRATION=%s\nEVENT_MIGRATION=%s\nENTRY_MIGRATION=%s\n' "$SOCIAL_MIGRATION" "$EVENT_MIGRATION" "$ENTRY_MIGRATION" >> "$GITHUB_ENV"
+          printf 'SOCIAL_MIGRATION=%s\nEVENT_MIGRATION=%s\nENTRY_MIGRATION=%s\nPROMOTION_MIGRATION=%s\n' "$SOCIAL_MIGRATION" "$EVENT_MIGRATION" "$ENTRY_MIGRATION" "$PROMOTION_MIGRATION" >> "$GITHUB_ENV"
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -96,6 +106,14 @@ jobs:
           psql -h localhost -U postgres -d area_entry_test -v ON_ERROR_STOP=1 -f supabase/tests/area_entry_postgres_harness.sql
           psql -h localhost -U postgres -d area_entry_test -v ON_ERROR_STOP=1 -f "$ENTRY_MIGRATION"
           psql -h localhost -U postgres -d area_entry_test -v ON_ERROR_STOP=1 -f supabase/tests/area_entry_optional_awakening.sql
+      - name: Test achievement-source promotion refresh in isolated PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          createdb -h localhost -U postgres area_promotion_test
+          psql -h localhost -U postgres -d area_promotion_test -v ON_ERROR_STOP=1 -f supabase/tests/area_promotion_postgres_harness.sql
+          psql -h localhost -U postgres -d area_promotion_test -v ON_ERROR_STOP=1 -f "$PROMOTION_MIGRATION"
+          psql -h localhost -U postgres -d area_promotion_test -v ON_ERROR_STOP=1 -f supabase/tests/area_promotion_achievement_refresh.sql
       - name: Commit canonical migrations
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
