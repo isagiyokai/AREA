@@ -39,3 +39,11 @@ test("grade progress is accessible, responsive and respects reduced motion", () 
   assert.match(css, /\.rail-progress-track>span\{display:block;height:100%;background:var\(--accent\)/);
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.rail-progress-track>span\{transition:none\}\}/);
 });
+
+
+test("citizens without an active next-grade row still see their current grade", () => {
+  assert.match(home, /select\("area_entry_tier,area_class,area_grade"\)/);
+  assert.match(home, /citizenGrade \?/);
+  assert.match(home, /CURRENT GRADE \/ \{citizenGrade\.toUpperCase\(\)\}/);
+  assert.match(home, /Your next milestone will appear here when one is available/);
+});

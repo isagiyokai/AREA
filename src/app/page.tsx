@@ -18,6 +18,8 @@ export default async function Home() {
  let blockedUserIds:string[]=[];
  let unreadCount=0;
  let isAreaAdmin=false;
+ let citizenGrade:string|null=null;
+ let citizenClass:string|null=null;
  let promotionProgress:PromotionProgress|null=null;
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();
@@ -27,8 +29,10 @@ export default async function Home() {
    const {data:adminStatus}=await supabase.rpc("is_area_admin");
    isAreaAdmin=!!adminStatus;
    if(!isAreaAdmin){
-    const {data:entryProfile}=await supabase.from("profiles").select("area_entry_tier").eq("id",user.id).maybeSingle();
+    const {data:entryProfile}=await supabase.from("profiles").select("area_entry_tier,area_class,area_grade").eq("id",user.id).maybeSingle();
     if(!entryProfile?.area_entry_tier)redirect("/entry");
+    citizenGrade=entryProfile.area_grade??null;
+    citizenClass=entryProfile.area_class??null;
     const [{data:activeTerritory},{count:activeTerritoryCount}]=await Promise.all([
      supabase.from("agbero_memberships").select("id").eq("citizen_id",user.id).eq("status","inside").maybeSingle(),
      supabase.from("agbero_territories").select("id",{count:"exact",head:true}).eq("active",true)
@@ -126,6 +130,10 @@ export default async function Home() {
       <div className="rail-progress-track" role="progressbar" aria-label="Progress toward next grade" aria-valuemin={0} aria-valuemax={100} aria-valuenow={promotionProgress.progress_percent}><span style={{width:Math.max(0,Math.min(100,promotionProgress.progress_percent))+"%"}}/></div>
       <div className="rail-progress-signals"><span>{promotionProgress.qualified_posts} meaningful posts</span><span>{promotionProgress.qualified_replies} useful replies</span><span>{promotionProgress.distinct_responders} people drawn in</span><span>{promotionProgress.active_days} active days</span><span>{promotionProgress.achievements} earned marks</span><span>{promotionProgress.educated_endorsements} educated endorsements</span></div>
       {promotionProgress.is_paused && <p className="rail-progress-paused">{promotionProgress.pause_reason||"Promotion is paused for now."}</p>}
+     </> : citizenGrade ? <>
+      <span className="rail-current-grade">CURRENT GRADE / {citizenGrade.toUpperCase()}</span>
+      <h2>Keep shaping the street.</h2>
+      <p>Your {citizenClass?.toUpperCase()||"AREA"} standing is intact. Your next milestone will appear here when one is available. AC cannot buy grade progression.</p>
      </> : <>
       <h2>Make your first mark.</h2>
       <p>Your grade grows through meaningful posts, useful replies and real people joining the conversation. AC cannot buy this progress.</p>
