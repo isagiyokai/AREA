@@ -141,7 +141,8 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
       <section ref={dialogRef} tabIndex={-1} className={view === "wallet" ? "area-status-window is-wallet-view" : "area-status-window"} role="dialog" aria-modal="true" aria-labelledby="area-status-title">
         <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>
         <header className="area-status-heading"><div><span className="area-status-overline">PERSONAL STATUS</span><h2 id="area-status-title">STATUS<span>.</span></h2></div><span className="area-status-live"><i/> ACTIVE PROFILE</span></header>
-        {view === "wallet" ? <div className="area-status-wallet-view"><button type="button" className="area-status-back" onClick={() => setView("status")}>← STATUS OVERVIEW</button><AcWalletPanel initialWallet={null} paymentsEnabled={false} compact />\n          <button type="button" className="area-status-full-wallet" onClick={() => { setOpen(false); router.push("/wallet"); }}>Manage full wallet ↗</button></div> : <>
+        {view === "wallet" ? <div className="area-status-wallet-view"><button type="button" className="area-status-back" onClick={() => setView("status")}>← STATUS OVERVIEW</button><AcWalletPanel initialWallet={null} paymentsEnabled={false} compact />
+          <button type="button" className="area-status-full-wallet" onClick={() => { setOpen(false); router.push("/wallet"); }}>Manage full wallet ↗</button></div> : <>
         <div className="area-status-voice-row">
           <div><strong>VOICE ACCESS</strong><span>{voiceOn ? "Listening for the Status command" : "Voice command is optional"}</span></div>
           <button type="button" className={voiceOn ? "area-status-voice-toggle is-listening" : "area-status-voice-toggle"} onClick={startVoice} aria-pressed={voiceOn}>
