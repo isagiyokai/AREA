@@ -183,8 +183,8 @@ begin
   if v_mode='tollbound' and (
     v_membership.duty_paid_ac<v_membership.duty_due_ac
     or v_membership.recharge_paid_ac<v_membership.recharge_due_ac
-    or (v_membership.noncash_obligation is not null and not v_membership.noncash_completed)
-    or (v_membership.recharge_obligation is not null and not v_membership.recharge_obligation_completed)
+    or (v_membership.duty_paid_ac<v_membership.duty_due_ac and v_membership.noncash_obligation is not null and not v_membership.noncash_completed)
+    or (v_membership.recharge_paid_ac<v_membership.recharge_due_ac and v_membership.recharge_obligation is not null and not v_membership.recharge_obligation_completed)
   ) then
     raise exception 'This is a tollbound territory. Settle the outstanding duty and recharge, or complete the agreed non-cash obligations, before leaving.';
   end if;
