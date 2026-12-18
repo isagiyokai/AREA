@@ -23,7 +23,8 @@ export default function TerritoriesBoard({territories,membership,charterApplicat
  function savePassage(id:string){void act("passage-"+id,()=>createClient().rpc("owner_set_agbero_access_mode",{p_territory_id:id,p_access_mode:passageModes[id]??ownedTerritories.find(t=>t.id===id)?.access_mode??"open"}));}
  function leave(id:string){void act("leave-"+id,()=>createClient().rpc("citizen_leave_agbero_territory",{p_membership_id:id}));}
  function startChallenge(id:string){void act("challenge-start",()=>createClient().rpc("start_area_territory_challenge",{p_territory_id:id}));}
- function voteChallenge(id:string,support:boolean){void act("challenge-vote",()=>createClient().rpc("cast_area_territory_challenge_vote",{p_challenge_id:id,p_support:support}));}\n function resolveChallenge(id:string){void act("challenge-resolve",()=>createClient().rpc("resolve_area_territory_challenge",{p_challenge_id:id}));}
+ function voteChallenge(id:string,support:boolean){void act("challenge-vote",()=>createClient().rpc("cast_area_territory_challenge_vote",{p_challenge_id:id,p_support:support}));}
+ function resolveChallenge(id:string){void act("challenge-resolve",()=>createClient().rpc("resolve_area_territory_challenge",{p_challenge_id:id}));}
  function setObligation(id:string){void act("obligation-"+id,()=>createClient().rpc("owner_set_agbero_obligation",{p_membership_id:id,p_obligation:obligations[id]??""}));}
  function complete(id:string){void act("complete-"+id,()=>createClient().rpc("owner_complete_agbero_obligation",{p_membership_id:id}));}
  function release(id:string){void (async()=>{if(await act("release-"+id,()=>createClient().rpc("owner_release_agbero_citizen",{p_membership_id:id})))setPendingRelease(null);})();}
