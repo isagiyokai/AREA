@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync(new URL("../supabase/migrations/20261218090000_area_territory_charters_and_citizen_succession.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261218073931_area_territory_charters_and_citizen_succession.sql", import.meta.url), "utf8");
 const board = readFileSync(new URL("../src/components/territories-board.tsx", import.meta.url), "utf8");
 const page = readFileSync(new URL("../src/app/territories/page.tsx", import.meta.url), "utf8");
 
