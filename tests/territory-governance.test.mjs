@@ -29,7 +29,7 @@ test("territory leadership can be challenged and succession is decided by curren
   assert.match(migration, /cast_area_territory_challenge_vote/);
   assert.match(migration, /resolve_area_territory_challenge/);
   assert.match(migration, /join public.agbero_memberships m[\s\S]*m.status='inside'/);
-  assert.match(migration, /support_votes>v_oppose/);
+  assert.match(migration, /v_support>v_oppose/);
   assert.match(migration, /set owner_id=v_challenge.challenger_id/);
   assert.match(migration, /insert into public.area_chronicle_entries/);
   assert.match(board, /Challenge the owner/);
