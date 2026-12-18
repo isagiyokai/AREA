@@ -1449,3 +1449,14 @@ button,a{touch-action:manipulation}
 .street-pulse-copy{margin:0;font:13px/1.45 Georgia,serif;color:var(--ink)}
 .street-pulse-counts{font:9px 'Courier New',monospace;color:var(--accent)}
 .street-pulse-empty{margin:0;font:12px/1.5 Georgia,serif;color:var(--muted)}
+
+
+/* Territory governance: clear rules, visible pressure, and citizen succession. */
+.territory-governance{display:grid;gap:10px;margin-top:18px;padding:15px;border:1px solid var(--line);background:var(--paper)}
+.territory-governance>p,.territory-challenge p{margin:0;color:var(--muted);font:12px/1.6 Georgia,serif}
+.territory-challenge{display:grid;gap:9px;padding:12px;border-left:3px solid var(--accent);background:var(--paper-deep)}
+.territory-challenge>strong{font:700 15px Georgia,serif}
+.territory-challenge>small,.territory-governance>small{color:var(--muted);font:10px/1.55 'Courier New',monospace}
+.owner-duty-setting select{width:100%;min-width:180px;border:1px solid var(--line);background:var(--paper);padding:9px;color:var(--ink);font:11px Arial,sans-serif}
+.territory-card .mini-label{display:inline-block}
+@media(max-width:620px){.owner-duty-setting{grid-template-columns:1fr 1fr}.owner-duty-setting label:first-child{grid-column:1/-1}.owner-duty-setting select{min-width:0}.territory-governance{padding:12px}}
