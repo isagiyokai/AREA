@@ -20,6 +20,8 @@ create table if not exists public.area_territory_challenges (
   check ((status = 'open' and result is null and resolved_at is null)
       or (status = 'resolved' and result is not null and resolved_at is not null))
 );
+create unique index if not exists agbero_one_active_territory_per_owner
+  on public.agbero_territories(owner_id) where active = true;
 create unique index if not exists area_one_open_territory_challenge
   on public.area_territory_challenges(territory_id) where status = 'open';
 create index if not exists area_territory_challenges_recent_idx
@@ -246,9 +248,11 @@ as $function$
 declare
   v_user uuid:=auth.uid();
   v_id uuid;
+  v_territory_name text;
+  v_challenger_name text;
 begin
   if v_user is null then raise exception 'Sign in to challenge a territory owner.'; end if;
-  perform 1 from public.agbero_territories where id=p_territory_id and active=true for update;
+  select name into v_territory_name from public.agbero_territories where id=p_territory_id and active=true for update;
   if not found then raise exception 'This territory is unavailable.'; end if;
   if not exists(select 1 from public.agbero_memberships
     where territory_id=p_territory_id and citizen_id=v_user and status='inside') then
@@ -269,6 +273,11 @@ begin
   end if;
   insert into public.area_territory_challenges(territory_id,challenger_id)
   values(p_territory_id,v_user) returning id into v_id;
+  select coalesce(display_name,username) into v_challenger_name from public.profiles where id=v_user;
+  insert into public.area_chronicle_entries(title,body,entry_type,status,territory_id,created_by,published_at)
+  values('A challenge has been called at '||v_territory_name,
+    coalesce(v_challenger_name,'A citizen')||' has formally challenged the current leadership. The territory has 24 hours to decide whether power should change hands.',
+    'decision','published',p_territory_id,v_user,now());
   return v_id;
 exception when unique_violation then
   raise exception 'A leadership challenge is already underway.';
