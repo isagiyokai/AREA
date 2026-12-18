@@ -48,7 +48,7 @@ create or replace function public.owner_set_agbero_access_mode(
 language plpgsql security definer set search_path = ''
 as $function$
 begin
-  if p_access_mode not in ('open','tollbound') then
+  if p_access_mode is null or p_access_mode not in ('open','tollbound') then
     raise exception 'Choose open passage or tollbound passage.';
   end if;
   update public.agbero_territories
@@ -400,10 +400,6 @@ begin
     order by resolved_at desc limit 1;
   end if;
   if v_challenge.id is null then return null; end if;
-  if v_challenge.status='open' and v_challenge.closes_at<=now() then
-    v_result:=public.resolve_area_territory_challenge(v_challenge.id);
-    select * into v_challenge from public.area_territory_challenges where id=v_challenge.id;
-  end if;
   select username into v_username from public.profiles where id=v_challenge.challenger_id;
   if auth.uid() is not null then
     select support into v_vote from public.area_territory_challenge_votes
