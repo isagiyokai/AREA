@@ -321,6 +321,8 @@ declare
   v_challenge public.area_territory_challenges;
   v_eligible integer;
   v_votes integer;
+  v_support integer;
+  v_oppose integer;
   v_result text;
   v_territory_name text;
   v_challenger_name text;
@@ -336,10 +338,19 @@ begin
   select count(*)::integer into v_eligible from public.agbero_memberships
   where territory_id=v_challenge.territory_id and status='inside'
     and citizen_id<>v_challenge.challenger_id;
-  v_votes:=v_challenge.support_votes+v_challenge.oppose_votes;
+  select count(*) filter (where v.support)::integer,
+         count(*) filter (where not v.support)::integer
+  into v_support,v_oppose
+  from public.area_territory_challenge_votes v
+  join public.agbero_memberships m
+    on m.citizen_id=v.voter_id and m.territory_id=v_challenge.territory_id and m.status='inside'
+  where v.challenge_id=p_challenge_id and v.voter_id<>v_challenge.challenger_id;
+  v_support:=coalesce(v_support,0);
+  v_oppose:=coalesce(v_oppose,0);
+  v_votes:=v_support+v_oppose;
 
   if v_eligible>0 and v_votes>=least(3,v_eligible)
-     and v_challenge.support_votes>v_challenge.oppose_votes then
+     and v_support>v_oppose then
     v_result:='overthrown';
     update public.agbero_territories set owner_id=v_challenge.challenger_id
     where id=v_challenge.territory_id and active=true;
@@ -350,7 +361,7 @@ begin
   end if;
 
   update public.area_territory_challenges
-  set status='resolved',result=v_result,resolved_at=now()
+  set status='resolved',result=v_result,resolved_at=now(),support_votes=v_support,oppose_votes=v_oppose
   where id=p_challenge_id;
 
   select name into v_territory_name from public.agbero_territories where id=v_challenge.territory_id;
