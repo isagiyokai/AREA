@@ -25,7 +25,7 @@ type Config = { webhook_secret: string; vapid_keys: JsonWebKeyPair | null };
 type JsonWebKeyPair = { privateKey: JsonWebKey; publicKey: JsonWebKey };
 type PushSubscriptionRow = { endpoint: string; subscription: { endpoint: string; keys: { auth: string; p256dh: string } } };
 type NotificationRow = {
-  id: string; recipient_id: string; notification_type: string; post_id: string | null;
+  id: string; recipient_id: string; actor_id: string | null; notification_type: string; post_id: string | null;
   challenge_id: string | null; community_case_id: string | null; chronicle_entry_id: string | null;
   read_at: string | null;
 };
@@ -51,7 +51,7 @@ async function getVapidKeys(config: Config): Promise<{ keys: CryptoKeyPair; publ
 
 type PreferenceKey = "social_enabled" | "arguments_enabled" | "community_enabled" | "chronicle_enabled" | "connections_enabled";
 
-function preferenceColumn(type: string): PreferenceKey {
+function preferenceColumn(type: string): PreferenceKey {\n  if (type === "direct_message") return "connections_enabled";
   if (type.startsWith("argument_") || type.includes("challenge") || type.includes("escalation")) return "arguments_enabled";
   if (type.startsWith("community_")) return "community_enabled";
   if (type.startsWith("chronicle_")) return "chronicle_enabled";
@@ -69,7 +69,7 @@ function notificationCopy(type: string): { title: string; body: string; url: str
   if (type.startsWith("chronicle_")) {
     return { title: "The Chronicle changed", body: "A decision or story you follow has moved.", url: "/chronicle" };
   }
-  if (type === "post_reply" || type === "quote_post") {
+  if (type === "new_post") {\n    return { title: "New post from someone you follow", body: "Open the Street to catch up.", url: "/" };\n  }\n  if (type === "direct_message") {\n    return { title: "New message", body: "Someone sent you a message.", url: "/messages" };\n  }\n  if (type === "post_reply" || type === "quote_post") {
     return { title: "Your conversation moved", body: "Someone responded to a conversation you're part of.", url: "/#feed" };
   }
   return { title: "Something happened in AREA", body: "You have new activity waiting.", url: "/account" };
@@ -77,7 +77,7 @@ function notificationCopy(type: string): { title: string; body: string; url: str
 
 async function handleNotification(notificationId: string): Promise<Response> {
   const { data: notification, error } = await admin.from("notifications")
-    .select("id,recipient_id,notification_type,post_id,challenge_id,community_case_id,chronicle_entry_id,read_at")
+    .select("id,recipient_id,actor_id,notification_type,post_id,challenge_id,community_case_id,chronicle_entry_id,read_at")
     .eq("id", notificationId).maybeSingle();
   if (error) throw error;
   if (!notification || notification.read_at) return Response.json({ ok: true, skipped: "missing_or_read" });
@@ -103,7 +103,7 @@ async function handleNotification(notificationId: string): Promise<Response> {
     title: copy.title,
     body: copy.body,
     url: row.post_id ? `/p/${row.post_id}` : copy.url,
-    tag: `area-${row.id}`,
+    tag: row.notification_type === "new_post" && row.actor_id ? `area-follow-post-${row.actor_id}` : `area-${row.id}`,
   });
 
   const results = await Promise.allSettled((subscriptions as PushSubscriptionRow[]).map(async (entry) => {
