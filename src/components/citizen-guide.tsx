@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import PushPermissionControl from "@/components/push-permission-control";
+import InstallAreaControl from "@/components/install-area-control";
 
 const steps = [
   {
@@ -232,7 +233,7 @@ export default function CitizenGuide({ signedIn }: { signedIn: boolean }) {
             <h2 id="area-guide-title">{current.title}</h2>
             <p className="area-guide-copy" id="area-guide-copy">{current.body}</p>
             {step === steps.length - 2 && <button type="button" className="area-guide-voice-action" onClick={() => window.dispatchEvent(new Event("area:open-status"))}>Open Status · microphone stays asleep ↗</button>}
-            {step === steps.length - 1 && <PushPermissionControl compact />}
+            {step === steps.length - 1 && <><InstallAreaControl compact /><PushPermissionControl compact /></>}
             <div className="area-guide-tip">
               <strong>GOOD TO KNOW</strong>
               <p>{current.tip}</p>
