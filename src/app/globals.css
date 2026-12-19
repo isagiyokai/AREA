@@ -1537,3 +1537,6 @@ button,a{touch-action:manipulation}
 @keyframes area-die-roll{0%{transform:rotate(0) scale(1)}25%{transform:translateY(-12px) rotate(95deg) scale(1.08)}55%{transform:translateY(2px) rotate(225deg) scale(.98)}80%{transform:translateY(-4px) rotate(320deg) scale(1.02)}100%{transform:rotate(360deg) scale(1)}}
 @media(max-width:560px){.area-entry-dice-stage{gap:10px}.area-entry-die-cube{width:72px;height:72px;font-size:48px}}
 @media(prefers-reduced-motion:reduce){.area-entry-die-cube{transition:none}.area-entry-die-button.is-rolling .area-entry-die-cube{animation:none}}
+
+.area-guide-voice-action{display:block;width:100%;margin:10px 0;padding:12px 14px;border:1px solid var(--line,#343631);border-radius:10px;background:#ffffff05;color:inherit;font:inherit;font-size:11px;font-weight:700;text-align:left;cursor:pointer}
+.area-guide-voice-action:hover,.area-guide-voice-action:focus-visible{border-color:var(--accent,#c8d59b);background:#c8d59b10}
