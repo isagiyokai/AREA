@@ -34,7 +34,7 @@ test("push backend verifies the user and only sends opted-in, generic notificati
   const [edge, migration, grants] = await Promise.all([
     read("../supabase/functions/area-web-push/index.ts"),
     read("../supabase/migrations/20261219184307_area_web_push_and_social_hangouts.sql"),
-    read("../supabase/migrations/20261219194500_area_push_service_role_reads.sql"),
+    read("../supabase/migrations/20261219184419_area_push_service_role_reads.sql"),
   ]);
   assert.match(edge, /admin\.auth\.getUser\(token\)/);
   assert.match(edge, /area_push_upsert_subscription/);
