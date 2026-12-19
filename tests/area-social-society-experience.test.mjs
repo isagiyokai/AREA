@@ -33,7 +33,7 @@ test("push permission is only requested after an explicit user action", async ()
 test("push backend verifies the user and only sends opted-in, generic notifications", async () => {
   const [edge, migration, grants] = await Promise.all([
     read("../supabase/functions/area-web-push/index.ts"),
-    read("../supabase/migrations/20261219190000_area_web_push_and_social_hangouts.sql"),
+    read("../supabase/migrations/20261219184307_area_web_push_and_social_hangouts.sql"),
     read("../supabase/migrations/20261219194500_area_push_service_role_reads.sql"),
   ]);
   assert.match(edge, /admin\.auth\.getUser\(token\)/);
@@ -67,7 +67,7 @@ test("microphone is asleep by default and only wakes for a short explicit comman
 test("manual and automatic dice choices call the same authoritative roll", async () => {
   const [flow, migration] = await Promise.all([
     read("../src/components/area-entry-flow.tsx"),
-    read("../supabase/migrations/20261219190000_area_web_push_and_social_hangouts.sql"),
+    read("../supabase/migrations/20261219184307_area_web_push_and_social_hangouts.sql"),
   ]);
   assert.match(flow, /roll\("manual"\)/);
   assert.match(flow, /roll\("automatic"\)/);
@@ -84,7 +84,7 @@ test("manual and automatic dice choices call the same authoritative roll", async
 test("casual public invitations reuse the existing event and RSVP system", async () => {
   const [board, migration] = await Promise.all([
     read("../src/components/events-board.tsx"),
-    read("../supabase/migrations/20261219190000_area_web_push_and_social_hangouts.sql"),
+    read("../supabase/migrations/20261219184307_area_web_push_and_social_hangouts.sql"),
   ]);
   assert.match(board, /label:"Picnic"/);
   assert.match(board, /label:"Food run"/);
