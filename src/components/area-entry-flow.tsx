@@ -54,6 +54,8 @@ const reflections = [
   ["change", "A path I kept taking after it stopped working"],
 ] as const;
 
+const dieGlyphs = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
 const classCopy = {
   slums: "You start with the street and the choices you make from here.",
   lapo: "You have a little backing. What you do with it is yours to decide.",
