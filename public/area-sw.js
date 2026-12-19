@@ -1,5 +1,28 @@
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+const AREA_SHELL_CACHE = "area-shell-v1";
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(AREA_SHELL_CACHE);
+    await cache.addAll(["/offline.html", "/area-icon.svg"]);
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener("activate", event => event.waitUntil((async () => {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(key => key.startsWith("area-shell-") && key !== AREA_SHELL_CACHE).map(key => caches.delete(key)));
+  await self.clients.claim();
+})()));
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || request.mode !== "navigate") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  event.respondWith(fetch(request).catch(async () => {
+    const offline = await caches.match("/offline.html");
+    return offline || new Response("AREA is offline. Reconnect and try again.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }));
+});
 
 self.addEventListener("push", event => {
   event.waitUntil((async () => {
