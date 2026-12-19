@@ -5,11 +5,11 @@ import { createClient } from "@/lib/supabase/client";
 
 type PushState = "checking" | "unsupported" | "off" | "on" | "denied";
 
-function decodeBase64Url(value: string): Uint8Array {
+function decodeBase64Url(value: string): ArrayBuffer {
   const padding = "=".repeat((4 - value.length % 4) % 4);
   const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
   const raw = window.atob(base64);
-  return Uint8Array.from(raw, character => character.charCodeAt(0));
+  const buffer = new ArrayBuffer(raw.length);\n  const bytes = new Uint8Array(buffer);\n  for (let index = 0; index < raw.length; index += 1) bytes[index] = raw.charCodeAt(index);\n  return buffer;
 }
 
 function isIOSHomeScreenRequired(): boolean {
