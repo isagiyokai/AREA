@@ -55,6 +55,14 @@ const steps = [
     tip: "Read the current rules and costs before escalating a dispute. You can step away from a conversation.",
   },
   {
+    label: "Voice is opt-in",
+    title: "Your microphone has a sleep switch",
+    body: "Browser microphone permission is not the same as recording. Open Status, then tap Speak only when you want one short voice command. It sleeps after one phrase or seven seconds, and closing Status stops it.",
+    href: "/account",
+    action: "Open account settings",
+    tip: "AREA never needs an always-listening microphone to use your status window.",
+  },
+  {
     label: "Stay connected",
     title: "Keep your place close",
     body: "Choose whether AREA can reach you when a message or important moment happens. Your browser will ask before allowing notifications. You can change this later in Account settings.",
@@ -223,6 +231,7 @@ export default function CitizenGuide({ signedIn }: { signedIn: boolean }) {
             </span>
             <h2 id="area-guide-title">{current.title}</h2>
             <p className="area-guide-copy" id="area-guide-copy">{current.body}</p>
+            {step === steps.length - 2 && <button type="button" className="area-guide-voice-action" onClick={() => window.dispatchEvent(new Event("area:open-status"))}>Open Status · microphone stays asleep ↗</button>}
             {step === steps.length - 1 && <PushPermissionControl compact />}
             <div className="area-guide-tip">
               <strong>GOOD TO KNOW</strong>
