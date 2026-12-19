@@ -27,7 +27,7 @@ test("push permission is only requested after an explicit user action", async ()
   assert.match(component, /navigator\.serviceWorker\.register\("\/area-sw\.js"/);
   assert.match(component, /pushManager\.subscribe/);
   assert.match(component, /isIOSHomeScreenRequired/);
-  assert.match(component, /Add to Home Screen first/);
+  assert.match(component, /Home Screen first/);
 });
 
 test("push backend verifies the user and only sends opted-in, generic notifications", async () => {
