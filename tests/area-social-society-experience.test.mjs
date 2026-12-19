@@ -78,7 +78,7 @@ test("manual and automatic dice choices call the same authoritative roll", async
   assert.match(migration, /v_human numeric := 4/);
   assert.match(migration, /v_adapt numeric := 4/);
   assert.match(migration, /v_draw := random\(\) \* v_total/);
-  assert.match(migration, /any answer guarantees/i);
+  assert.match(migration, /no answer guarantees/i);
 });
 
 test("casual public invitations reuse the existing event and RSVP system", async () => {
