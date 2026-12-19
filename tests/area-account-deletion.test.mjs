@@ -15,6 +15,7 @@ test("deletion is blocked by outstanding money, governance, court and leadership
     "private.area_admins",
     "private.wallet_accounts",
     "public.agbero_territories",
+    "public.agbero_memberships",
     "public.area_communities",
     "public.community_cases",
     "public.community_case_votes",
@@ -30,6 +31,8 @@ test("historical moderation and payment records are anonymized rather than orpha
   assert.match(migration, /area_community_bans_banned_by_fkey[\s\S]*on delete set null/i);
   assert.match(migration, /area_community_content_actions_acted_by_fkey[\s\S]*on delete set null/i);
   assert.match(migration, /community_cases_source_report_id_fkey[\s\S]*on delete set null/i);
+  assert.match(migration, /m\.status = 'inside'/);
+  assert.match(migration, /t\.access_mode = 'tollbound'/);
   assert.match(migration, /provider_payload = jsonb_build_object\('anonymized', true\)/);
   assert.match(migration, /cancelled_at = case when starts_at > now\(\)/);
 });
