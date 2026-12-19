@@ -64,8 +64,8 @@ begin
 
   select coalesce(wa.balance_ac, 0) into v_balance
   from private.wallet_accounts wa where wa.user_id = v_user_id;
-  if coalesce(v_balance, 0) > 0 then
-    v_blockers := array_append(v_blockers, 'Your AC balance must be spent or transferred before deletion.');
+  if coalesce(v_balance, 0) <> 0 then
+    v_blockers := array_append(v_blockers, 'Your AC balance must be settled to zero before deletion.');
   end if;
 
   if exists (select 1 from public.agbero_territories t where t.owner_id = v_user_id) then
