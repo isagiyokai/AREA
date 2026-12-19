@@ -113,7 +113,7 @@ test("the Street shows real open invitations and live arguments instead of stati
   assert.doesNotMatch(home, /Jollof rice: who really get am/);
   assert.match(events, /navigator\.share/);
   assert.match(events, /navigator\.clipboard/);
-  assert.match(events, /event-\{event\.id\}/);
+  assert.match(events, /id=\{"event-"\+event\.id\}/);
   assert.match(migration, /p\.community_id is null/);
   assert.match(migration, /p\.community_hidden_at is null/);
   assert.match(migration, /status in \('pending','active'\)/);
