@@ -23,6 +23,8 @@ test("quick composer reuses the atomic poll publisher and existing post table", 
   assert.match(launcher, /sb\.rpc\("publish_area_poll"/);
   assert.match(launcher, /sb\.from\("posts"\)\.insert/);
   assert.match(launcher, /2–4 different options/);
+  assert.match(launcher, /Post published/);
+  assert.match(launcher, /View on the Street/);
   assert.match(launcher, /aria-modal="true"/);
   assert.match(launcher, /document\.body\.style\.overflow = "hidden"/);
   assert.match(launcher, /event\.key === "Escape"/);
