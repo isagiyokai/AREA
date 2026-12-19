@@ -45,6 +45,20 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
   }, [unreadCount]);
 
   useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const onPushMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "AREA_PUSH") return;
+      const payload = event.data.payload ?? {};
+      setLiveNotice({
+        message: typeof payload.title === "string" ? payload.title : "New activity in AREA",
+        href: typeof payload.url === "string" && payload.url.startsWith("/") && !payload.url.startsWith("//") ? payload.url : "/account",
+      });
+    };
+    navigator.serviceWorker.addEventListener("message", onPushMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onPushMessage);
+  }, []);
+
+  useEffect(() => {
     if (!signedIn) { setLiveUnread(0); setUnreadMessages(0); return; }
     const sb = createClient();
     let alive = true;
@@ -62,7 +76,10 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
       if (!channel) {
         channel = sb.channel("area-navigation-awareness")
           .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, payload => {
-            if (payload.eventType === "INSERT") setLiveNotice({ message: "New activity in the postman", href: "/account" });
+            if (payload.eventType === "INSERT" && (payload.new as { notification_type?: string }).notification_type !== "direct_message") {
+              const type = (payload.new as { notification_type?: string }).notification_type;
+              setLiveNotice({ message: type === "new_post" ? "Someone you follow posted" : "New activity in AREA", href: type === "new_post" ? "/" : "/account" });
+            }
             void refreshCounts();
           })
           .on("postgres_changes", { event: "*", schema: "public", table: "direct_messages", filter: "recipient_id=eq." + user.id }, payload => {
