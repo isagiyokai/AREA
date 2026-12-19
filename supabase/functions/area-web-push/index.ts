@@ -49,7 +49,9 @@ async function getVapidKeys(config: Config): Promise<{ keys: CryptoKeyPair; publ
   return { keys, publicKey: await exportApplicationServerKey(keys) };
 }
 
-type PreferenceKey = "social_enabled" | "arguments_enabled" | "community_enabled" | "chronicle_enabled" | "connections_enabled";\n\nfunction preferenceColumn(type: string): PreferenceKey {
+type PreferenceKey = "social_enabled" | "arguments_enabled" | "community_enabled" | "chronicle_enabled" | "connections_enabled";
+
+function preferenceColumn(type: string): PreferenceKey {
   if (type.startsWith("argument_") || type.includes("challenge") || type.includes("escalation")) return "arguments_enabled";
   if (type.startsWith("community_")) return "community_enabled";
   if (type.startsWith("chronicle_")) return "chronicle_enabled";
