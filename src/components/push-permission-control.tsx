@@ -32,13 +32,13 @@ export default function PushPermissionControl({ compact = false }: { compact?: b
     async function inspect() {
       const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
       if (!supported) { if (alive) setState("unsupported"); return; }
-      if (Notification.permission === "denied") { if (alive) setState("denied"); return; }
       try {
         const registration = await navigator.serviceWorker.getRegistration("/");
         const subscription = await registration?.pushManager.getSubscription();
-        if (alive) setState(subscription ? "on" : "off");
+        if (subscription) { if (alive) setState("on"); return; }
+        if (alive) setState(Notification.permission === "denied" ? "denied" : "off");
       } catch {
-        if (alive) setState("off");
+        if (alive) setState(Notification.permission === "denied" ? "denied" : "off");
       }
     }
     void inspect();
