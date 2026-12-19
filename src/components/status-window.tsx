@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import AreaCreateLauncher from "@/components/area-create-launcher";
 
 type Citizen = { username: string; display_name: string; area_class: string | null; area_grade: string | null; area_entry_tier: string | null };
 type Standing = { standing_title: string | null; standing_rank: number | null; standing_points: number | null; yard_title: string | null; yard_rank: number | null; influence_title: string | null; influence_rank: number | null };
@@ -20,6 +21,7 @@ const fmt = (value: number) => new Intl.NumberFormat("en-NG").format(value || 0)
 
 export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
+  const [launcherOpen, setLauncherOpen] = useState(false);
   const [citizen, setCitizen] = useState<Citizen | null>(null);
   const [standing, setStanding] = useState<Standing | null>(null);
   const [promotion, setPromotion] = useState<Promotion | null>(null);
@@ -128,11 +130,12 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   return <>
     <div className="area-status-controls">
-      <button ref={triggerRef} type="button" className={voiceOn ? "area-status-drone is-listening" : "area-status-drone"} onClick={() => setOpen(true)} aria-label="Open citizen status" aria-haspopup="dialog" aria-expanded={open} title={voiceOn ? "Citizen status · voice active" : "Citizen status"}>
+      <button ref={triggerRef} type="button" className={voiceOn ? "area-status-drone is-listening" : "area-status-drone"} onClick={() => setLauncherOpen(value => !value)} aria-label="Open AREA quick actions" aria-haspopup="true" aria-expanded={launcherOpen} title={voiceOn ? "Citizen status · voice active" : "Citizen status"}>
         <span className="area-status-drone-logo" aria-hidden="true">⌘</span>
         <span className="area-status-drone-signal" aria-hidden="true" />
       </button>
     </div>
+    <AreaCreateLauncher open={launcherOpen} onClose={() => setLauncherOpen(false)} onStatus={() => { setLauncherOpen(false); setOpen(true); }} />
     {open && <div className="area-status-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section ref={dialogRef} tabIndex={-1} className="area-status-window" role="dialog" aria-modal="true" aria-labelledby="area-status-title">
         <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>

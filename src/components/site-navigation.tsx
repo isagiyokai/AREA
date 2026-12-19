@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import StatusWindow from "@/components/status-window";
+import { createClient } from "@/lib/supabase/client";
 
 const primary = [
   { href: "/", label: "The street" },
@@ -32,9 +33,41 @@ function active(pathname: string, href: string) {
 
 export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: boolean; unreadCount: number }) {
   const pathname = usePathname();
+  const [liveUnread, setLiveUnread] = useState(unreadCount);
+  const [unreadMessages, setUnreadMessages] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreExpanded, setMoreExpanded] = useState(false);
   const touchStartY = useRef<number | null>(null);
+
+  useEffect(() => {
+    setLiveUnread(unreadCount);
+  }, [unreadCount]);
+
+  useEffect(() => {
+    if (!signedIn) { setLiveUnread(0); setUnreadMessages(0); return; }
+    const sb = createClient();
+    let alive = true;
+    let channel: ReturnType<typeof sb.channel> | null = null;
+    async function refreshCounts() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!alive || !user) return;
+      const [notifications, messages] = await Promise.all([
+        sb.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null),
+        sb.from("direct_messages").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null),
+      ]);
+      if (!alive) return;
+      if (!notifications.error) setLiveUnread(notifications.count ?? 0);
+      if (!messages.error) setUnreadMessages(messages.count ?? 0);
+      if (!channel) {
+        channel = sb.channel("area-navigation-awareness")
+          .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, () => { void refreshCounts(); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "direct_messages", filter: "recipient_id=eq." + user.id }, () => { void refreshCounts(); })
+          .subscribe();
+      }
+    }
+    void refreshCounts();
+    return () => { alive = false; if (channel) void sb.removeChannel(channel); };
+  }, [signedIn]);
 
   useEffect(() => {
     setMoreOpen(false);
@@ -89,15 +122,15 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
             <details className="area-more-menu" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.open = false; }}>
               <summary aria-label="More sections" aria-haspopup="true">More <span aria-hidden="true">⌄</span></summary>
               <div className="area-more-list">
-                {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}{item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</Link>)}
+                {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}{item.href === "/messages" && unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${unreadMessages} unread messages`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}{item.href === "/account" && liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}</Link>)}
               </div>
             </details>
           </nav>
           <div className="area-header-actions">
             {signedIn ? (
               <>
-                <Link href="/messages" className={active(pathname, "/messages") ? "is-active" : undefined}>Messages</Link>
-                <Link href="/account" className={`area-account-nav ${active(pathname, "/account") ? "is-active" : ""}`}>My account{unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}</Link>
+                <Link href="/messages" className={active(pathname, "/messages") ? "is-active" : undefined}>Messages{unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${unreadMessages} unread messages`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</Link>
+                <Link href="/account" className={`area-account-nav ${active(pathname, "/account") ? "is-active" : ""}`}>My account{liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}</Link>
                 <form action="/auth/signout" method="post"><button type="submit" className="area-signout">Sign out</button></form>
               </>
             ) : <Link href="/login" className="area-signin">Sign in</Link>}
@@ -138,7 +171,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
               <Link key={item.href} href={item.href} style={{ animationDelay: `${index * 28}ms` }} className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }} aria-current={active(pathname, item.href) ? "page" : undefined}>
                 {moreExpanded && <span className="area-mobile-app-mark" aria-hidden="true">{item.mark}</span>}
                 <span className="area-mobile-option-label">{item.label}</span>
-                {item.href === "/account" && unreadCount > 0 && <span className="area-nav-notice" aria-label={`${unreadCount} unread notifications`}>{unreadCount > 9 ? "9+" : unreadCount}</span>}
+                {item.href === "/account" && liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}
               </Link>
             ))}
             {!signedIn && <Link href="/login" className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }}>{moreExpanded && <span className="area-mobile-app-mark" aria-hidden="true">IN</span>}<span className="area-mobile-option-label">Sign in</span></Link>}

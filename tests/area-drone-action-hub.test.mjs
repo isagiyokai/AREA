@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const [status, launcher, navigation, feed, css, realtimeMigration] = await Promise.all([
+  readFile(new URL("../src/components/status-window.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/area-create-launcher.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/site-navigation.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/20261219165200_area_notifications_realtime.sql", import.meta.url), "utf8"),
+]);
+
+test("drone opens two distinct quick actions and preserves the status window", () => {
+  assert.match(status, /setLauncherOpen\(value => !value\)/);
+  assert.match(status, /AreaCreateLauncher open=\{launcherOpen\}/);
+  assert.match(status, /onStatus=\{\(\) => \{ setLauncherOpen\(false\); setOpen\(true\); \}\}/);
+  assert.match(launcher, /<strong>Status<\/strong>/);
+  assert.match(launcher, /<strong>Create<\/strong>/);
+});
+
+test("quick composer reuses the atomic poll publisher and existing post table", () => {
+  assert.match(launcher, /sb\.rpc\("publish_area_poll"/);
+  assert.match(launcher, /sb\.from\("posts"\)\.insert/);
+  assert.match(launcher, /2–4 different options/);
+  assert.match(launcher, /aria-modal="true"/);
+  assert.match(launcher, /document\.body\.style\.overflow = "hidden"/);
+  assert.match(launcher, /event\.key === "Escape"/);
+});
+
+test("navigation subscribes to recipient-scoped unread notifications and messages", () => {
+  assert.match(navigation, /table: "notifications", filter: "recipient_id=eq\."/);
+  assert.match(navigation, /table: "direct_messages", filter: "recipient_id=eq\."/);
+  assert.match(navigation, /setUnreadMessages\(messages\.count \?\? 0\)/);
+});
+
+test("Street announces new public posts without forcing a feed jump", () => {
+  assert.match(feed, /table:"posts"/);
+  assert.match(feed, /newStreetPosts>0/);
+  assert.match(feed, /Bring me up to date/);
+  assert.doesNotMatch(feed, /router\.push\("\/p\/" \+ postId\)/);
+});
+
+test("new interactions remain responsive and respect reduced motion", () => {
+  assert.match(css, /\.area-drone-orb/);
+  assert.match(css, /\.area-create-dialog/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /max-width:600px/);
+});
+
+test("notifications are included in the database publication the live badge listens to", () => {
+  assert.match(realtimeMigration, /alter publication supabase_realtime add table public\.notifications/i);
+});
