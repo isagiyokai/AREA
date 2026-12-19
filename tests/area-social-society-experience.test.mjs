@@ -24,6 +24,8 @@ test("AREA is installable and the service worker handles privacy-conscious push"
   assert.match(worker, /showNotification/);
   assert.match(worker, /notificationclick/);
   assert.match(navigation, /AREA_PUSH/);
+  assert.match(navigation, /setAppBadge/);
+  assert.match(navigation, /clearAppBadge/);
   assert.match(navigation, /removeEventListener\("message"/);
   assert.match(install, /getAreaInstallPrompt/);
   assert.match(install, /Add to Home Screen/);
