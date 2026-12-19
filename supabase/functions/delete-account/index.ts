@@ -83,7 +83,15 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
   return json({ ok: true });
 });
 
-Deno.serve((req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  return handler(req);
+  try {
+    const response = await handler(req);
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(corsHeaders)) headers.set(key, value);
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  } catch (error) {
+    console.error("Account deletion request failed", error);
+    return Response.json({ ok: false, error: "AREA could not complete account deletion. Please retry." }, { status: 500, headers: corsHeaders });
+  }
 });
