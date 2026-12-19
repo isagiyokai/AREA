@@ -22,6 +22,8 @@ declare
   v_user_id uuid := auth.uid();
   v_challenge public.argument_challenges;
   v_winner_id uuid;
+  v_other_user_id uuid;
+  v_chronicle_entry_id uuid;
   v_challenger_name text;
   v_challenged_name text;
   v_title text;
@@ -31,7 +33,7 @@ begin
     raise exception 'Sign in to close this exchange.';
   end if;
 
-  if p_resolution not in ('conceded', 'walked_away') then
+  if p_resolution is null or p_resolution not in ('conceded', 'walked_away') then
     raise exception 'Choose a valid resolution.';
   end if;
 
@@ -46,6 +48,8 @@ begin
     or v_user_id not in (v_challenge.challenger_id, v_challenge.challenged_id) then
     raise exception 'This exchange is no longer open to you.';
   end if;
+
+  v_other_user_id := case when v_user_id = v_challenge.challenger_id then v_challenge.challenged_id else v_challenge.challenger_id end;
 
   if p_resolution = 'conceded' then
     v_winner_id := case
@@ -90,7 +94,28 @@ begin
     title, body, entry_type, status, created_by, published_at
   ) values (
     v_title, v_body, 'outcome', 'published', v_user_id, now()
-  );
+  )
+  returning id into v_chronicle_entry_id;
+
+  if not exists (
+    select 1
+    from public.area_notification_preferences np
+    where np.user_id = v_other_user_id
+      and np.arguments_enabled = false
+  ) then
+    insert into public.notifications (
+      recipient_id, actor_id, notification_type, message,
+      post_id, challenge_id, chronicle_entry_id
+    ) values (
+      v_other_user_id,
+      v_user_id,
+      'chronicle_outcome',
+      'A Gbas Gbos exchange you were part of has ended. Read the outcome in the Living Chronicle.',
+      v_challenge.post_id,
+      v_challenge.id,
+      v_chronicle_entry_id
+    );
+  end if;
 
   return v_challenge;
 end;
