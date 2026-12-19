@@ -7,6 +7,7 @@ import {
   generateVapidKeys,
   importVapidKeys,
   PushMessageError,
+  Urgency,
 } from "jsr:@negrel/webpush@0.5.0";
 
 const corsHeaders = {
@@ -48,7 +49,7 @@ async function getVapidKeys(config: Config): Promise<{ keys: CryptoKeyPair; publ
   return { keys, publicKey: await exportApplicationServerKey(keys) };
 }
 
-function preferenceColumn(type: string): string {
+type PreferenceKey = "social_enabled" | "arguments_enabled" | "community_enabled" | "chronicle_enabled" | "connections_enabled";\n\nfunction preferenceColumn(type: string): PreferenceKey {
   if (type.startsWith("argument_") || type.includes("challenge") || type.includes("escalation")) return "arguments_enabled";
   if (type.startsWith("community_")) return "community_enabled";
   if (type.startsWith("chronicle_")) return "chronicle_enabled";
@@ -107,7 +108,7 @@ async function handleNotification(notificationId: string): Promise<Response> {
     try {
       await appServer.subscribe(entry.subscription).pushTextMessage(payload, {
         ttl: 3600,
-        urgency: row.notification_type.startsWith("argument_") ? "high" as never : "normal" as never,
+        urgency: row.notification_type.startsWith("argument_") ? Urgency.High : Urgency.Normal,
       });
     } catch (error) {
       if (error instanceof PushMessageError && error.isGone()) {
