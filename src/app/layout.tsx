@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import SiteNavigation from "@/components/site-navigation";
 import AreaServiceWorker from "@/components/area-service-worker";
+import AreaInstallManager from "@/components/area-install-manager";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
