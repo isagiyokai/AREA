@@ -145,3 +145,15 @@ test("followed public posts create awareness while blocked and community posts s
   assert.match(nav, /notification_type\?: string/);
   assert.match(nav, /!== "direct_message"/);
 });
+
+test("new-post notifications preserve every existing notification type", async () => {
+  const migration = await read("../supabase/migrations/20261219190136_area_notification_type_compatibility.sql");
+  for (const type of [
+    "argument_invitation","argument_response","argument_escalation","escalation_response",
+    "post_reply","quote_post","mention_post","mention_reply","direct_message",
+    "community_case_opened","community_case_resolved","starter_introduction","chronicle_outcome",
+    "grade_promotion","community_join_request","community_join_approved","community_join_rejected","new_post",
+  ]) assert.ok(migration.includes("'" + type + "'"), "Missing notification type: " + type);
+  assert.match(migration, /mention_reply','direct_message','new_post/);
+  assert.match(migration, /p\.social_enabled/);
+});
