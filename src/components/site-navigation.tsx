@@ -65,7 +65,8 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
   const pathname = usePathname();
   const [liveUnread, setLiveUnread] = useState(unreadCount);
   const [unreadMessages, setUnreadMessages] = useState(0);
-  const [liveNotice, setLiveNotice] = useState<{ message: string; href: string } | null>(null);\n  const [signingOut, setSigningOut] = useState(false);
+  const [liveNotice, setLiveNotice] = useState<{ message: string; href: string } | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreExpanded, setMoreExpanded] = useState(false);
   const touchStartY = useRef<number | null>(null);
