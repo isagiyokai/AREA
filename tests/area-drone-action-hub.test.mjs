@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [status, launcher, navigation, feed, css] = await Promise.all([
+const [status, launcher, navigation, feed, css, realtimeMigration] = await Promise.all([
   readFile(new URL("../src/components/status-window.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/area-create-launcher.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/site-navigation.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/20261219165200_area_notifications_realtime.sql", import.meta.url), "utf8"),
 ]);
 
 test("drone opens two distinct quick actions and preserves the status window", () => {
@@ -45,4 +46,8 @@ test("new interactions remain responsive and respect reduced motion", () => {
   assert.match(css, /\.area-create-dialog/);
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /max-width:600px/);
+});
+
+test("notifications are included in the database publication the live badge listens to", () => {
+  assert.match(realtimeMigration, /alter publication supabase_realtime add table public\.notifications/i);
 });
