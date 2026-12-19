@@ -46,7 +46,10 @@ test("push backend verifies the user and only sends opted-in, generic notificati
   assert.match(edge, /area_push_upsert_subscription/);
   assert.match(edge, /area_notification_preferences/);
   assert.match(edge, /PushMessageError/);
-  assert.match(edge, /notificationCopy/);\n  assert.match(edge, /New post from someone you follow/);\n  assert.match(edge, /New message/);\n  assert.match(edge, /connections_enabled/);
+  assert.match(edge, /notificationCopy/);
+  assert.match(edge, /New post from someone you follow/);
+  assert.match(edge, /New message/);
+  assert.match(edge, /connections_enabled/);
   assert.match(migration, /private\.area_push_subscriptions/);
   assert.match(migration, /x-area-push-hook/);
   assert.match(migration, /after insert on public\.notifications/i);
