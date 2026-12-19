@@ -1512,14 +1512,28 @@ button,a{touch-action:manipulation}
 .area-push-control.is-compact{margin:16px 0}
 .area-push-copy{display:flex;align-items:flex-start;gap:12px}.area-push-mark{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:#c8d59b18;color:var(--accent,#c8d59b);font-size:21px}
 .area-push-copy strong{display:block;font-size:13px}.area-push-copy p{margin:4px 0 0;color:var(--muted,#9b9d94);font-size:11px;line-height:1.55}
-.area-push-button{justify-self:start;min-height:40px;padding:0 15px;border:1px solid var(--accent,#c8d59b);border-radius:999px;background:var(--accent,#c8d59b);color:#171913;font:700 11px inherit;cursor:pointer}
+.area-push-button{justify-self:start;min-height:40px;padding:0 15px;border:1px solid var(--accent,#c8d59b);border-radius:999px;background:var(--accent,#c8d59b);color:#171913;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .area-push-button.is-on{background:transparent;color:var(--text,#eee)}.area-push-button:disabled{opacity:.55;cursor:wait}
 .area-push-message,.area-push-denied{margin:0;color:var(--muted,#a9aa9f);font-size:11px;line-height:1.55}.area-push-denied{color:#d4b18a}
 .event-quick-invites{margin:0 0 18px;padding:14px;border:1px solid var(--line,#343631);border-radius:13px;background:#ffffff05}
 .event-quick-invites>p{margin:5px 0 12px;color:var(--muted,#9b9d94);font-size:11px;line-height:1.5}
 .event-quick-invite-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.event-quick-invite-grid button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:8px 10px;border:1px solid var(--line,#343631);border-radius:9px;background:#ffffff05;color:inherit;font:600 11px inherit;text-align:left;cursor:pointer;transition:border-color .18s,background .18s}
+.event-quick-invite-grid button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;padding:8px 10px;border:1px solid var(--line,#343631);border-radius:9px;background:#ffffff05;color:inherit;font-family:inherit;font-size:11px;font-weight:600;text-align:left;cursor:pointer;transition:border-color .18s,background .18s}
 .event-quick-invite-grid button:hover,.event-quick-invite-grid button:focus-visible{border-color:var(--accent,#c8d59b);background:#c8d59b12}
 .event-quick-invite-grid button span{color:var(--accent,#c8d59b)}
 @media(max-width:560px){.area-push-control{padding:13px}.event-quick-invite-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.event-quick-invite-grid button{transition:none}}
+
+.area-entry-dice-stage{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:22px 0 10px}
+.area-entry-die-button{display:grid;justify-items:center;gap:9px;min-width:112px;padding:10px;border:0;background:transparent;color:inherit;cursor:pointer}
+.area-entry-die-cube{display:grid;place-items:center;width:82px;height:82px;border:1px solid #d2d4c6;border-radius:19px;background:linear-gradient(145deg,#f7f5e9,#c9c9b7);box-shadow:inset -7px -8px 16px #0002,0 12px 26px #0004;color:#1a1b16;font-size:55px;line-height:1;text-shadow:0 1px 0 #fff8;transition:transform .22s ease,box-shadow .22s ease}
+.area-entry-die-button:hover .area-entry-die-cube{transform:translateY(-3px) rotate(-4deg);box-shadow:inset -7px -8px 16px #0002,0 17px 30px #0005}
+.area-entry-die-button.is-rolling .area-entry-die-cube{animation:area-die-roll .82s cubic-bezier(.2,.8,.25,1)}
+.area-entry-die-button strong{font-size:11px;letter-spacing:.03em}
+.area-entry-dice-or{color:var(--muted,#92948b);font-size:9px;letter-spacing:.18em}
+.area-entry-auto-roll{min-height:42px}
+.area-entry-dice-note{max-width:520px;margin:12px auto 0;color:var(--muted,#92948b);font-size:11px;line-height:1.6;text-align:center}
+.area-entry-dice-result-note{display:block;margin:8px auto;color:var(--muted,#92948b);font-size:10px;text-align:center}
+@keyframes area-die-roll{0%{transform:rotate(0) scale(1)}25%{transform:translateY(-12px) rotate(95deg) scale(1.08)}55%{transform:translateY(2px) rotate(225deg) scale(.98)}80%{transform:translateY(-4px) rotate(320deg) scale(1.02)}100%{transform:rotate(360deg) scale(1)}}
+@media(max-width:560px){.area-entry-dice-stage{gap:10px}.area-entry-die-cube{width:72px;height:72px;font-size:48px}}
+@media(prefers-reduced-motion:reduce){.area-entry-die-cube{transition:none}.area-entry-die-button.is-rolling .area-entry-die-cube{animation:none}}
