@@ -715,7 +715,7 @@ button{color:inherit}
 .society-chat-empty{margin:auto;text-align:center;max-width:330px;color:var(--muted)}
 .society-chat-empty strong{font:700 20px Georgia,serif;color:var(--ink)}
 .society-chat-empty p{font:12px/1.6 Georgia,serif}
-.society-chat-compose{padding:14px 17px;border-top:1px solid var(--line);background:#f2efe8}
+.society-chat-compose{position:sticky;bottom:0;z-index:5;padding:14px 17px;border-top:1px solid var(--line);background:#f2efe8;box-shadow:0 -5px 16px #211f1b0d}.society-chat-compose-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.society-chat-compose-heading label{font:9px 'Courier New',monospace;letter-spacing:.07em;color:var(--accent)}.society-chat-compose-heading a{font:9px 'Courier New',monospace;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .society-chat-compose textarea{display:block;width:100%;min-height:64px;resize:vertical;padding:11px;border:1px solid var(--line);background:#fffefa;color:var(--ink);font:13px/1.5 Georgia,serif;outline:none}
 .society-chat-compose textarea:focus{border-color:var(--accent)}
 .society-chat-compose-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px;font:9px 'Courier New',monospace;color:var(--muted)}
