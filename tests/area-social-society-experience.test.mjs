@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = path => readFile(new URL(path, import.meta.url), "utf8");
+
+test("AREA is installable and the service worker handles privacy-conscious push", async () => {
+  const [manifest, worker, layout] = await Promise.all([
+    read("../src/app/manifest.ts"),
+    read("../public/area-sw.js"),
+    read("../src/app/layout.tsx"),
+  ]);
+  assert.match(manifest, /display: "standalone"/);
+  assert.match(manifest, /area-icon\.svg/);
+  assert.match(layout, /manifest: "\/manifest\.webmanifest"/);
+  assert.match(worker, /addEventListener\("push"/);
+  assert.match(worker, /clients\.matchAll/);
+  assert.match(worker, /client\.focused/);
+  assert.match(worker, /showNotification/);
+  assert.match(worker, /notificationclick/);
+});
+
+test("push permission is only requested after an explicit user action", async () => {
+  const component = await read("../src/components/push-permission-control.tsx");
+  assert.match(component, /onClick=\{\(\) => void togglePush\(\)\}/);
+  assert.match(component, /Notification\.requestPermission\(\)/);
+  assert.match(component, /navigator\.serviceWorker\.register\("\/area-sw\.js"/);
+  assert.match(component, /pushManager\.subscribe/);
+  assert.match(component, /isIOSHomeScreenRequired/);
+  assert.match(component, /Add to Home Screen first/);
+});
+
+test("push backend verifies the user and only sends opted-in, generic notifications", async () => {
+  const [edge, migration, grants] = await Promise.all([
+    read("../supabase/functions/area-web-push/index.ts"),
+    read("../supabase/migrations/20261219190000_area_web_push_and_social_hangouts.sql"),
+    read("../supabase/migrations/20261219194500_area_push_service_role_reads.sql"),
+  ]);
+  assert.match(edge, /admin\.auth\.getUser\(token\)/);
+  assert.match(edge, /area_push_upsert_subscription/);
+  assert.match(edge, /area_notification_preferences/);
+  assert.match(edge, /PushMessageError/);
+  assert.match(edge, /notificationCopy/);
+  assert.match(migration, /private\.area_push_subscriptions/);
+  assert.match(migration, /x-area-push-hook/);
+  assert.match(migration, /after insert on public\.notifications/i);
+  assert.match(migration, /revoke all on table private\.area_push_subscriptions from public, anon, authenticated/i);
+  assert.match(grants, /grant select on table public\.notifications to service_role/i);
+  assert.match(grants, /grant select on table public\.area_notification_preferences to service_role/i);
+});
+
+test("microphone is asleep by default and only wakes for a short explicit command", async () => {
+  const [status, guide] = await Promise.all([
+    read("../src/components/status-window.tsx"),
+    read("../src/components/citizen-guide.tsx"),
+  ]);
+  assert.match(status, /engine\.continuous = false/);
+  assert.match(status, /engine\.start\(\)/);
+  assert.match(status, /setTimeout\([\s\S]*?7000\)/);
+  assert.match(status, /if \(!open && recognition\.current\) stopVoice\(\)/);
+  assert.match(status, /Microphone asleep until you tap Speak/);
+  assert.doesNotMatch(status, /if \(voiceEnabled\.current && recognition\.current === engine\)[\s\S]*?engine\.start\(\)/);
+  assert.match(guide, /microphone has a sleep switch/i);
+  assert.match(guide, /area:open-status/);
+});
+
+test("manual and automatic dice choices call the same authoritative roll", async () => {
+  const [flow, migration] = await Promise.all([
+    read("../src/components/area-entry-flow.tsx"),
+    read("../supabase/migrations/20261219190000_area_web_push_and_social_hangouts.sql"),
+  ]);
+  assert.match(flow, /roll\("manual"\)/);
+  assert.match(flow, /roll\("automatic"\)/);
+  assert.match(flow, /rpc\("roll_area_entry_class"\)/);
+  assert.match(flow, /same fair server-side six-sided roll/i);
+  assert.match(migration, /v_iron numeric := 4/);
+  assert.match(migration, /v_pattern numeric := 4/);
+  assert.match(migration, /v_human numeric := 4/);
+  assert.match(migration, /v_adapt numeric := 4/);
+  assert.match(migration, /v_draw := random\(\) \* v_total/);
+  assert.match(migration, /any answer guarantees/i);
+});
+
+test("casual public invitations reuse the existing event and RSVP system", async () => {
+  const [board, migration] = await Promise.all([
+    read("../src/components/events-board.tsx"),
+    read("../supabase/migrations/20261219190000_area_web_push_and_social_hangouts.sql"),
+  ]);
+  assert.match(board, /label:"Picnic"/);
+  assert.match(board, /label:"Food run"/);
+  assert.match(board, /label:"Walk & gist"/);
+  assert.match(board, /setEventType\("hangout"\)/);
+  assert.match(board, /value="hangout"/);
+  assert.match(migration, /'hangout'/);
+});
