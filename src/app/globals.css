@@ -1486,3 +1486,5 @@ button,a{touch-action:manipulation}
 
 .area-new-posts-notice{position:sticky;top:10px;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;padding:11px 14px;border:1px solid var(--line,#444);border-radius:10px;background:var(--panel,#111);box-shadow:0 8px 24px #0004;font-size:12px}
 .area-new-posts-notice span{font-weight:700}.area-new-posts-notice button{border:0;background:transparent;color:var(--accent,#b7d46a);font:inherit;font-weight:700;cursor:pointer}
+
+.challenge-outcome{display:block;margin-top:5px;color:var(--accent);font-size:11px;font-weight:700}
