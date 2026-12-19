@@ -63,11 +63,20 @@ function notificationCopy(type: string): { title: string; body: string; url: str
   if (type.startsWith("argument_") || type.includes("challenge") || type.includes("escalation")) {
     return { title: "Gbas Gbos moved", body: "An exchange you're part of has new activity.", url: "/gbas-gbos" };
   }
-  if (type.startsWith("community_")) {
-    return { title: "Community update", body: "There's an update involving your community.", url: "/wolves" };
+  if (type.startsWith("community_join_")) {
+    return { title: "Community update", body: "A community request or membership has changed.", url: "/communities" };
+  }
+  if (type.startsWith("community_case_")) {
+    return { title: "Wolves update", body: "A community case you're involved in has moved.", url: "/wolves" };
   }
   if (type.startsWith("chronicle_")) {
     return { title: "The Chronicle changed", body: "A decision or story you follow has moved.", url: "/chronicle" };
+  }
+  if (type === "starter_introduction") {
+    return { title: "A new connection is waiting", body: "AREA has an introduction for you.", url: "/explore" };
+  }
+  if (type === "grade_promotion") {
+    return { title: "Your standing changed", body: "Your new grade is part of your AREA record.", url: "/account" };
   }
   if (type === "new_post") {
     return { title: "New post from someone you follow", body: "Open the Street to catch up.", url: "/" };
