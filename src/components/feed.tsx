@@ -42,6 +42,7 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
  const router=useRouter();
  const [posts,setPosts]=useState(initialPosts),[followingPosts,setFollowingPosts]=useState(initialFollowingPosts),[activeStream,setActiveStream]=useState<"street"|"following">("street"),[content,setContent]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const [actionNotice,setActionNotice]=useState("");
+ const [newStreetPosts,setNewStreetPosts]=useState(0);
  const [composeMode,setComposeMode]=useState<"post"|"poll">("post"),[pollOptions,setPollOptions]=useState(["",""]),[pollDuration,setPollDuration]=useState("3"),[quoteTarget,setQuoteTarget]=useState<Post|null>(null);
  const [pollData,setPollData]=useState<Record<string,PollView>>({}),[pollError,setPollError]=useState("");
  const [feedLoading,setFeedLoading]=useState(initialPosts.length===0&&loadFallback);
