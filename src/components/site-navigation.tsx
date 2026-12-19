@@ -81,8 +81,8 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
       clearAppBadge?: () => Promise<void>;
     };
     const total = liveUnread + unreadMessages;
-    if (total > 0) void badge.setAppBadge?.(total).catch(() => undefined);
-    else void badge.clearAppBadge?.().catch(() => undefined);
+    if (total > 0 && badge.setAppBadge) void badge.setAppBadge(total).catch(() => undefined);
+    else if (total === 0 && badge.clearAppBadge) void badge.clearAppBadge().catch(() => undefined);
   }, [liveUnread, unreadMessages]);
 
   useEffect(() => {
