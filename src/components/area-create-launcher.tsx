@@ -23,6 +23,15 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
   const firstFieldRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
+    if (!open || composerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, composerOpen, onClose]);
+
+  useEffect(() => {
     if (!composerOpen) return;
     const dialog = dialogRef.current;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
