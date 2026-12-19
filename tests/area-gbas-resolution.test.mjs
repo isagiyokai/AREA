@@ -12,6 +12,10 @@ test("Gbas Gbos outcomes distinguish concession from walking away", () => {
   assert.match(migration, /winner_id uuid references auth\.users/);
   assert.match(migration, /v_winner_id := case/);
   assert.match(migration, /No winner was declared/);
+  assert.match(migration, /p_resolution is null or p_resolution not in/);
+  assert.match(migration, /notification_type, message/);
+  assert.match(migration, /chronicle_outcome/);
+  assert.match(migration, /np.arguments_enabled = false/);
   assert.match(migration, /entry_type, status, created_by, published_at/);
   assert.match(migration, /'outcome', 'published'/);
 });
