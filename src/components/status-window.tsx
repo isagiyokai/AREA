@@ -34,6 +34,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   const dialogRef = useRef<HTMLElement | null>(null);
   const voiceEnabled = useRef(false);
   const wasOpen = useRef(false);
+  const voiceSleepTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadStatus = useCallback(async () => {
     if (!signedIn) return;
@@ -82,44 +83,83 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   const stopVoice = useCallback(() => {
     voiceEnabled.current = false;
+    if (voiceSleepTimer.current) clearTimeout(voiceSleepTimer.current);
+    voiceSleepTimer.current = null;
     recognition.current?.stop();
     recognition.current = null;
     setVoiceOn(false);
+    setVoiceMessage("Microphone asleep. It only listens after you tap Speak.");
   }, []);
 
   const startVoice = useCallback(() => {
     const speechWindow = window as SpeechWindow;
     const Constructor = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
-    if (!Constructor) { setVoiceMessage("Voice trigger is not supported in this browser. Tap the floating Status icon."); return; }
+    if (!Constructor) {
+      setVoiceMessage("Voice input is not supported here. Your microphone remains asleep; use the Status controls.");
+      return;
+    }
     if (recognition.current) { stopVoice(); return; }
     const engine = new Constructor();
     engine.lang = "en-NG";
-    engine.continuous = true;
-    engine.interimResults = true;
+    engine.continuous = false;
+    engine.interimResults = false;
     voiceEnabled.current = true;
     engine.onresult = (event) => {
       const spoken = Array.from({ length: event.results.length - event.resultIndex }, (_, index) => event.results[event.resultIndex + index]?.[0]?.transcript ?? "").join(" ").toLowerCase();
-      const normalized = spoken.replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
-      if (/\b(status|stat us|status window|my status)\b/.test(normalized)) {
+      const normalized = spoken.replace(/[^a-z\\s]/g, " ").replace(/\\s+/g, " ").trim();
+      if (/\\b(status|stat us|status window|my status)\\b/.test(normalized)) {
         setOpen(true);
-        setVoiceMessage("Status opened.");
+        setVoiceMessage("Status command heard. Microphone asleep.");
+      } else if (/\\b(close|hide) (my )?status\\b/.test(normalized)) {
+        setOpen(false);
+        setVoiceMessage("Status closed. Microphone asleep.");
+      } else if (normalized) {
+        setVoiceMessage("Heard you. Microphone asleep.");
       }
     };
     engine.onerror = () => {
       voiceEnabled.current = false;
+      if (voiceSleepTimer.current) clearTimeout(voiceSleepTimer.current);
+      voiceSleepTimer.current = null;
       recognition.current = null;
       setVoiceOn(false);
-      setVoiceMessage("Voice access stopped. Check microphone permission or use the Status button.");
+      setVoiceMessage("Voice input stopped. Microphone asleep. Check browser permission if you want to try again.");
     };
     engine.onend = () => {
-      if (voiceEnabled.current && recognition.current === engine) {
-        try { engine.start(); } catch { /* Browser is already restarting the recognizer. */ }
-      }
+      if (recognition.current === engine) recognition.current = null;
+      voiceEnabled.current = false;
+      if (voiceSleepTimer.current) clearTimeout(voiceSleepTimer.current);
+      voiceSleepTimer.current = null;
+      setVoiceOn(false);
+      setVoiceMessage(current => current.startsWith("Status command") || current.startsWith("Status closed") || current.startsWith("Heard you")
+        ? current
+        : "Microphone asleep. Tap Speak when you want to use it.");
     };
     recognition.current = engine;
-    try { engine.start(); setVoiceOn(true); setVoiceMessage("Listening for “Status” · English (Nigeria)"); }
-    catch { recognition.current = null; voiceEnabled.current = false; setVoiceOn(false); setVoiceMessage("Could not start the microphone. Check browser permission."); }
+    try {
+      engine.start();
+      setVoiceOn(true);
+      setVoiceMessage("Microphone awake for one phrase. It sleeps automatically after you speak or in 7 seconds.");
+      voiceSleepTimer.current = setTimeout(() => {
+        if (recognition.current === engine) {
+          voiceEnabled.current = false;
+          engine.stop();
+          recognition.current = null;
+          setVoiceOn(false);
+          setVoiceMessage("Microphone asleep.");
+        }
+      }, 7000);
+    } catch {
+      recognition.current = null;
+      voiceEnabled.current = false;
+      setVoiceOn(false);
+      setVoiceMessage("Could not start voice input. Microphone asleep.");
+    }
   }, [stopVoice]);
+
+  useEffect(() => {
+    if (!open && recognition.current) stopVoice();
+  }, [open, stopVoice]);
 
   useEffect(() => () => {
     voiceEnabled.current = false;
@@ -141,9 +181,9 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
         <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>
         <header className="area-status-heading"><div><span className="area-status-overline">PERSONAL STATUS</span><h2 id="area-status-title">STATUS<span>.</span></h2></div><span className="area-status-live"><i/> ACTIVE PROFILE</span></header>
         <div className="area-status-voice-row">
-          <div><strong>VOICE ACCESS</strong><span>{voiceOn ? "Listening for the Status command" : "Voice command is optional"}</span></div>
+          <div><strong>VOICE ACCESS</strong><span>{voiceOn ? "Microphone awake for one phrase" : "Microphone asleep until you tap Speak"}</span></div>
           <button type="button" className={voiceOn ? "area-status-voice-toggle is-listening" : "area-status-voice-toggle"} onClick={startVoice} aria-pressed={voiceOn}>
-            <span className="area-status-voice-indicator" aria-hidden="true" />{voiceOn ? "Disable voice" : "Enable voice"}
+            <span className="area-status-voice-indicator" aria-hidden="true" />{voiceOn ? "Sleep microphone" : "Tap to speak"}
           </button>
         </div>
         {voiceMessage && <p className="area-status-voice-message" role="status" aria-live="polite">{voiceMessage}</p>}
@@ -159,7 +199,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
           <div className="area-status-bottom"><span>ENTRY / {(citizen?.area_entry_tier || "PENDING").toUpperCase()}</span><span>RECORD / LIVE DATA</span></div>
           <nav className="area-status-links" aria-label="Status shortcuts"><Link href={"/u/" + encodeURIComponent(citizen?.username || "")} onClick={() => setOpen(false)}>View profile ↗</Link><Link href="/wallet" className="area-status-wallet-open" onClick={() => setOpen(false)}>Manage wallet ↗</Link><Link href="/leaderboard" onClick={() => setOpen(false)}>Rankings ↗</Link></nav>
         </>}
-        <p className="area-status-footnote">{voiceOn ? "Say “Status” at any time to reopen this window. Voice recognition can be stopped here." : "Enable voice access to open this window by saying “Status”. Microphone permission is requested only when you enable it."}</p>      </section>
+        <p className="area-status-footnote">{voiceOn ? "The microphone is awake for this one phrase only. It will not listen in the background." : "Browser permission can stay granted without listening. The microphone wakes only when you tap Speak, then sleeps after one phrase or seven seconds. Closing Status also puts it to sleep."}</p>      </section>
     </div>}
   </>;
 }
