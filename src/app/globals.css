@@ -1540,3 +1540,13 @@ button,a{touch-action:manipulation}
 
 .area-guide-voice-action{display:block;width:100%;margin:10px 0;padding:12px 14px;border:1px solid var(--line,#343631);border-radius:10px;background:#ffffff05;color:inherit;font:inherit;font-size:11px;font-weight:700;text-align:left;cursor:pointer}
 .area-guide-voice-action:hover,.area-guide-voice-action:focus-visible{border-color:var(--accent,#c8d59b);background:#c8d59b10}
+
+.area-install-control{display:grid;gap:11px;margin:12px 0;padding:15px;border:1px solid var(--line,#343631);border-radius:14px;background:#ffffff05}
+.area-install-control.is-compact{margin:12px 0}
+.area-install-copy{display:flex;align-items:flex-start;gap:11px}.area-install-mark{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:#c8d59b16;color:var(--accent,#c8d59b);font-size:18px}
+.area-install-copy strong{display:block;font-size:12px}.area-install-copy p{margin:4px 0 0;color:var(--muted,#9b9d94);font-size:11px;line-height:1.5}
+.area-install-button{justify-self:start;min-height:38px;padding:0 14px;border:1px solid var(--line,#444);border-radius:999px;background:transparent;color:inherit;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.area-install-button:hover,.area-install-button:focus-visible{border-color:var(--accent,#c8d59b);background:#c8d59b10}
+.area-install-help,.area-install-message{margin:0;padding:10px 11px;border-radius:9px;background:#ffffff08;color:var(--muted,#b3b4aa);font-size:11px;line-height:1.6}
+@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top)}.area-global-header{padding-top:max(0px,env(safe-area-inset-top))}.area-mobile-nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
