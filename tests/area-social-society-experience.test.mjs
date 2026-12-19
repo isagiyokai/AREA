@@ -5,12 +5,13 @@ import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
 test("AREA is installable and the service worker handles privacy-conscious push", async () => {
-  const [manifest, worker, layout, navigation, install] = await Promise.all([
+  const [manifest, worker, layout, navigation, install, offline] = await Promise.all([
     read("../src/app/manifest.ts"),
     read("../public/area-sw.js"),
     read("../src/app/layout.tsx"),
     read("../src/components/site-navigation.tsx"),
     read("../src/components/install-area-control.tsx"),
+    read("../public/offline.html"),
   ]);
   assert.match(manifest, /display: "standalone"/);
   assert.match(manifest, /area-icon\.svg/);
@@ -24,6 +25,9 @@ test("AREA is installable and the service worker handles privacy-conscious push"
   assert.match(navigation, /removeEventListener\("message"/);
   assert.match(install, /beforeinstallprompt/);
   assert.match(install, /Add to Home Screen/);
+  assert.match(worker, /request\.mode !== "navigate"/);
+  assert.match(worker, /cache\.addAll\(\["\/offline\.html", "\/area-icon\.svg"\]\)/);
+  assert.match(offline, /private pages out of its offline cache/);
 });
 
 test("push permission is only requested after an explicit user action", async () => {
@@ -82,6 +86,9 @@ test("manual and automatic dice choices call the same authoritative roll", async
   assert.match(flow, /roll\("automatic"\)/);
   assert.match(flow, /rpc\("roll_area_entry_class"\)/);
   assert.match(flow, /same fair server-side six-sided roll/i);
+  assert.match(flow, /die-face die-front/);
+  assert.match(flow, /die-face die-back/);
+  assert.match(flow, /dieGlyphs/);
   assert.match(migration, /v_iron numeric := 4/);
   assert.match(migration, /v_pattern numeric := 4/);
   assert.match(migration, /v_human numeric := 4/);
