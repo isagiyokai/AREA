@@ -1486,3 +1486,13 @@ button,a{touch-action:manipulation}
 
 .area-new-posts-notice{position:sticky;top:10px;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;padding:11px 14px;border:1px solid var(--line,#444);border-radius:10px;background:var(--panel,#111);box-shadow:0 8px 24px #0004;font-size:12px}
 .area-new-posts-notice span{font-weight:700}.area-new-posts-notice button{border:0;background:transparent;color:var(--accent,#b7d46a);font:inherit;font-weight:700;cursor:pointer}
+
+.account-delete-panel{margin-top:24px;padding:22px;border:1px solid #7e3939;background:var(--panel,#111);border-radius:14px}
+.account-delete-panel h2{margin:6px 0 10px;font-size:22px}.account-delete-panel>p{max-width:760px;color:var(--muted,#999);font-size:13px;line-height:1.6}
+.account-delete-preflight{margin:18px 0;padding:14px;border:1px solid var(--line,#444);border-radius:10px;background:#ffffff05}
+.account-delete-preflight-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.account-delete-preflight p,.account-delete-preflight li{font-size:12px;line-height:1.5}.account-delete-preflight ul{margin:10px 0 0;padding-left:20px}.account-delete-preflight li+li{margin-top:6px}.account-delete-clear{color:var(--accent,#b7d46a)}
+.account-delete-links{font-size:12px}.account-delete-links a{color:var(--accent,#b7d46a);text-decoration:underline}
+.account-delete-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.account-delete-fields label{display:grid;gap:6px;font-size:11px;color:var(--muted,#999)}.account-delete-fields label:last-child{grid-column:1/-1}.account-delete-fields input{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line,#444);border-radius:9px;background:transparent;color:inherit;font:inherit}
+.account-delete-error{padding:10px;border-left:3px solid #c66;background:#c6611018;color:inherit;font-size:12px}
+.account-delete-button{padding:12px 16px;border:1px solid #a74d4d;border-radius:9px;background:#632626;color:#fff;font:700 12px inherit;cursor:pointer}.account-delete-button:disabled{opacity:.45;cursor:not-allowed}.account-delete-panel>small{display:block;margin-top:10px;color:var(--muted,#999);font-size:10px}
+@media(max-width:600px){.account-delete-panel{padding:16px}.account-delete-fields{grid-template-columns:1fr}.account-delete-fields label:last-child{grid-column:auto}}
