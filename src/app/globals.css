@@ -1483,3 +1483,6 @@ button,a{touch-action:manipulation}
 @keyframes area-orb-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.area-drone-launcher{right:12px;bottom:calc(82px + env(safe-area-inset-bottom))}.area-create-backdrop{align-items:end;padding:8px}.area-create-dialog{max-height:92dvh;padding:18px;border-radius:18px 18px 12px 12px}.area-create-foot{align-items:flex-end}.area-create-foot>span{max-width:45%}}
 @media(prefers-reduced-motion:reduce){.area-drone-launcher,.area-drone-orb{animation:none;transition:none}}
+
+.area-new-posts-notice{position:sticky;top:10px;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;padding:11px 14px;border:1px solid var(--line,#444);border-radius:10px;background:var(--panel,#111);box-shadow:0 8px 24px #0004;font-size:12px}
+.area-new-posts-notice span{font-weight:700}.area-new-posts-notice button{border:0;background:transparent;color:var(--accent,#b7d46a);font:inherit;font-weight:700;cursor:pointer}
