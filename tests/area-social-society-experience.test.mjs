@@ -21,7 +21,9 @@ test("AREA is installable and the service worker handles privacy-conscious push"
   assert.match(worker, /showNotification/);
   assert.match(worker, /notificationclick/);
   assert.match(navigation, /AREA_PUSH/);
-  assert.match(navigation, /removeEventListener\("message"/);\n  assert.match(install, /beforeinstallprompt/);\n  assert.match(install, /Add to Home Screen/);
+  assert.match(navigation, /removeEventListener\("message"/);
+  assert.match(install, /beforeinstallprompt/);
+  assert.match(install, /Add to Home Screen/);
 });
 
 test("push permission is only requested after an explicit user action", async () => {
