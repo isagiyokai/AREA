@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type CaseRow={
- id:string;target_user_id:string;reason:string;summary:string;severity:string;status:string;phase:"witnessing"|"judgment";vote_closes_at:string;penance_until:string|null;ac_penalty_requested:number;created_at:string;
+ id:string;target_user_id:string;reporter_id:string;reason:string;summary:string;severity:string;status:string;phase:"witnessing"|"judgment";vote_closes_at:string;penance_until:string|null;ac_penalty_requested:number;created_at:string;
  discussion_post_id:string|null;offended_user_id:string|null;apology_text:string|null;apology_submitted_at:string|null;apology_accepted_at:string|null;reinstated_at:string|null;
  target:{username:string;display_name:string;area_class:string|null;area_grade:string|null}|null;
  tally:{total_votes:number;uphold_votes:number;dismiss_votes:number};
@@ -51,7 +51,7 @@ export default function CommunityCourt({cases,currentUserId,returnFeeAc,acPerNgn
        <button className="btn primary" disabled={busy===item.id||item.my_witness_vote===true||item.witness_tally.report_count<2||item.witness_tally.report_weight<3} onClick={()=>void act(item.id,"vote_community_witness_case",{p_case_id:item.id,p_supports_hearing:true},"Your witness vote has been recorded.")}>{item.my_witness_vote===true?"You voted proceed":"Send to The Wolves"}</button>
        <button className="btn" disabled={busy===item.id||item.my_witness_vote===false||item.witness_tally.report_count<2||item.witness_tally.report_weight<3} onClick={()=>void act(item.id,"vote_community_witness_case",{p_case_id:item.id,p_supports_hearing:false},"Your witness vote has been recorded.")}>{item.my_witness_vote===false?"You voted close":"Close the matter"}</button>
       </div>}
-      {expired&&item.status==="voting"&&<button className="btn primary" disabled={busy===item.id} onClick={()=>void act(item.id,"resolve_community_witness_case",{p_case_id:item.id},"The witness stage has been resolved.")}>Call the witnesses' result ↗</button>}
+      {expired&&item.status==="voting"&&<button className="btn primary" disabled={busy===item.id} onClick={()=>void act(item.id,"resolve_community_witness_case",{p_case_id:item.id},"The witness stage has been resolved.")}>Call the witnesses' result ↗</button>}{item.status==="voting"&&witnessing&&(currentUserId===item.reporter_id||currentUserId===item.offended_user_id)&&<button className="btn" disabled={busy===item.id} onClick={()=>void act(item.id,"withdraw_community_case",{p_case_id:item.id},"The matter has been closed. No Wolves hearing or penalty will follow.")}>Withdraw report · close the matter</button>}
      </div>:<div className="wolves-stage-panel">
       <strong>STAGE TWO / THE WOLVES</strong>
       <p>The witness review passed. This is the full community verdict. The case is upheld only when uphold votes outnumber dismiss votes. A tie is dismissed; fewer than three eligible votes means no penalty.</p>
@@ -73,7 +73,7 @@ export default function CommunityCourt({cases,currentUserId,returnFeeAc,acPerNgn
     {item.status==="upheld"&&!item.reinstated_at&&penanceActive&&isTarget&&!item.offended_user_id&&<p className="notice">No directly affected citizen was identified in this case, so the apology-and-forgiveness return route is unavailable.</p>}
     {item.reinstated_at&&<p className="wolves-result">Apology accepted. The citizen paid the return fee and has been reinstated. <small>{date(item.reinstated_at)}</small></p>}
     {item.status==="dismissed"&&<p className="wolves-result">The community did not uphold the case. No penance applies.</p>}
-    {item.status==="insufficient_votes"&&<p className="wolves-result">Not enough eligible votes. No penalty applies.</p>}
+    {item.status==="insufficient_votes"&&<p className="wolves-result">Not enough eligible votes. No penalty applies.</p>}{item.status==="withdrawn"&&<p className="wolves-result">The reporting side withdrew the matter during witness review. The case is closed without a Wolves penalty.</p>}
     <footer>Opened {date(item.created_at)} · {expired?"Voting period ended":"Closes "+date(item.vote_closes_at)}</footer>
    </article>;
   })}
