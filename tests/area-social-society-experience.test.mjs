@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 
 test("AREA is installable and the service worker handles privacy-conscious push", async () => {
-  const [manifest, worker, layout, navigation, install, offline, registration] = await Promise.all([
+  const [manifest, worker, layout, navigation, install, offline, registration, installManager] = await Promise.all([
     read("../src/app/manifest.ts"),
     read("../public/area-sw.js"),
     read("../src/app/layout.tsx"),
@@ -13,6 +13,7 @@ test("AREA is installable and the service worker handles privacy-conscious push"
     read("../src/components/install-area-control.tsx"),
     read("../public/offline.html"),
     read("../src/components/area-service-worker.tsx"),
+    read("../src/components/area-install-manager.tsx"),
   ]);
   assert.match(manifest, /display: "standalone"/);
   assert.match(manifest, /area-icon\.svg/);
@@ -32,6 +33,8 @@ test("AREA is installable and the service worker handles privacy-conscious push"
   assert.match(layout, /AreaServiceWorker/);
   assert.match(layout, /AreaInstallManager/);
   assert.match(install, /area:installprompt/);
+  assert.match(installManager, /beforeinstallprompt/);
+  assert.match(installManager, /setAreaInstallPrompt/);
   assert.match(registration, /navigator\.serviceWorker\.register/);
   assert.doesNotMatch(registration, /Notification\.requestPermission/);
 });
