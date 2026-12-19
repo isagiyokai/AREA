@@ -24,7 +24,9 @@ export default async function Home() {
  let citizenGrade:string|null=null;
  let citizenClass:string|null=null;
  let promotionProgress:PromotionProgress|null=null;
- let streetPulse:StreetPulse[]=[];\n let openHangouts:OpenHangout[]=[];\n let liveArguments:LiveArgument[]=[];
+ let streetPulse:StreetPulse[]=[];
+ let openHangouts:OpenHangout[]=[];
+ let liveArguments:LiveArgument[]=[];
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();
   signedIn=!!user;
