@@ -12,9 +12,9 @@ const handler = withSupabase({ auth: "user" }, async (req, ctx) => {
 
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed." }, 405);
 
-  const claims = ctx.userClaims as { sub?: string; auth_time?: number };
-  const userId = claims.sub;
-  const authTime = Number(claims.auth_time ?? 0);
+  const userId = ctx.userClaims?.id;
+  const claims = ctx.jwtClaims as { auth_time?: number } | null;
+  const authTime = Number(claims?.auth_time ?? 0);
   const now = Math.floor(Date.now() / 1000);
 
   if (!userId) return json({ ok: false, error: "Your session could not be verified." }, 401);
