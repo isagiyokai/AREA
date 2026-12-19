@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import PushPermissionControl from "@/components/push-permission-control";
 
 type Preferences = {
   social_enabled: boolean;
@@ -58,6 +59,7 @@ export default function NotificationPreferences({ userId, initial }: { userId: s
         <div className="notification-drawer-grip" aria-hidden="true"/>
         <div className="notification-drawer-heading"><div><span className="mini-label">YOUR SIGNAL SETTINGS</span><h2 id="notification-drawer-title">What reaches you</h2></div><button type="button" className="notification-drawer-close" onClick={() => setOpen(false)} aria-label="Close notification settings">×</button></div>
         <span className="notification-save-state">{saving ? "Saving…" : "Changes save automatically"}</span>
+        <PushPermissionControl />
         <div className="notification-preference-list">
           {categories.map(category => <label className="notification-preference" key={category.key}>
             <span><strong>{category.title}</strong><small>{category.detail}</small></span>
