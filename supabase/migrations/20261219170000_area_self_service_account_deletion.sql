@@ -77,6 +77,23 @@ begin
   end if;
 
   if exists (
+    select 1
+    from public.agbero_memberships m
+    join public.agbero_territories t on t.id = m.territory_id
+    where m.citizen_id = v_user_id
+      and m.status = 'inside'
+      and t.access_mode = 'tollbound'
+      and (
+        m.duty_due_ac > m.duty_paid_ac
+        or m.recharge_due_ac > m.recharge_paid_ac
+        or (m.noncash_obligation is not null and not m.noncash_completed)
+        or (m.recharge_obligation is not null and not m.recharge_obligation_completed)
+      )
+  ) then
+    v_blockers := array_append(v_blockers, 'Set the territory to open or settle your outstanding Agbero obligations before deletion.');
+  end if;
+
+  if exists (
     select 1 from public.community_cases cc
     where cc.status = 'voting'
       and (cc.opened_by = v_user_id or cc.reporter_id = v_user_id or cc.target_user_id = v_user_id or cc.offended_user_id = v_user_id)
