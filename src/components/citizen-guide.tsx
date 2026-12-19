@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import PushPermissionControl from "@/components/push-permission-control";
 
 const steps = [
   {
@@ -52,6 +53,14 @@ const steps = [
     href: "/gbas-gbos",
     action: "Explore Gbas Gbos",
     tip: "Read the current rules and costs before escalating a dispute. You can step away from a conversation.",
+  },
+  {
+    label: "Stay connected",
+    title: "Keep your place close",
+    body: "Choose whether AREA can reach you when a message or important moment happens. Your browser will ask before allowing notifications. You can change this later in Account settings.",
+    href: "/account",
+    action: "Open account settings",
+    tip: "Push is optional. AREA still works if you say no.",
   },
 ];
 
@@ -214,6 +223,7 @@ export default function CitizenGuide({ signedIn }: { signedIn: boolean }) {
             </span>
             <h2 id="area-guide-title">{current.title}</h2>
             <p className="area-guide-copy" id="area-guide-copy">{current.body}</p>
+            {step === steps.length - 1 && <PushPermissionControl compact />}
             <div className="area-guide-tip">
               <strong>GOOD TO KNOW</strong>
               <p>{current.tip}</p>
