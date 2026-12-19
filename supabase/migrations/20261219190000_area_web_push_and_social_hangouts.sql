@@ -194,3 +194,106 @@ $function$;
 
 revoke all on function public.create_area_event(text,text,text,timestamptz,timestamptz,text,uuid) from public, anon;
 grant execute on function public.create_area_event(text,text,text,timestamptz,timestamptz,text,uuid) to authenticated;
+ 
+-- The answers create weak affinities, not a one-answer/one-ability personality test.
+create or replace function public.complete_area_awakening(p_survey jsonb, p_reflection_key text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user uuid := auth.uid();
+  v_awakening private.area_entry_awakening;
+  v_survey jsonb := coalesce(p_survey, '{}'::jsonb);
+  v_reflection_key text;
+  v_iron numeric := 4;
+  v_pattern numeric := 4;
+  v_human numeric := 4;
+  v_adapt numeric := 4;
+  v_total numeric;
+  v_draw numeric;
+  v_key text;
+  v_name text;
+  v_description text;
+begin
+  if v_user is null then raise exception 'Sign in to complete your entry.'; end if;
+  if jsonb_typeof(v_survey) <> 'object' or (v_survey - 'q1' - 'q2' - 'q3') <> '{}'::jsonb then
+    raise exception 'The instinct check contains an unknown answer.';
+  end if;
+  if v_survey ? 'q1' and coalesce(v_survey->>'q1','') not in ('move','observe','pattern') then raise exception 'Invalid answer for instinct question one.'; end if;
+  if v_survey ? 'q2' and coalesce(v_survey->>'q2','') not in ('lead','connect','route') then raise exception 'Invalid answer for instinct question two.'; end if;
+  if v_survey ? 'q3' and coalesce(v_survey->>'q3','') not in ('protect','understand','rebuild') then raise exception 'Invalid answer for instinct question three.'; end if;
+  if p_reflection_key is not null and p_reflection_key not in ('will','knowledge','people','change') then raise exception 'Invalid reflection choice.'; end if;
+  if not exists(select 1 from public.profiles p where p.id=v_user) then raise exception 'Citizen profile not found.'; end if;
+
+  select * into v_awakening from private.area_entry_awakening where user_id=v_user;
+  if v_awakening.user_id is not null then
+    return jsonb_build_object('ability_key',v_awakening.ability_key,'ability_name',v_awakening.ability_name,'ability_description',v_awakening.ability_description,'created_at',v_awakening.created_at);
+  end if;
+
+  -- Every ability starts with equal weight. Each optional answer adds only a small hidden nudge.
+  -- The reflection is deliberately cross-mapped; no answer guarantees its apparent theme.
+  if v_survey ? 'q1' then
+    case v_survey->>'q1'
+      when 'move' then v_adapt := v_adapt + 1;
+      when 'observe' then v_human := v_human + 1;
+      when 'pattern' then v_iron := v_iron + 1;
+    end case;
+  end if;
+  if v_survey ? 'q2' then
+    case v_survey->>'q2'
+      when 'lead' then v_human := v_human + 1;
+      when 'connect' then v_pattern := v_pattern + 1;
+      when 'route' then v_adapt := v_adapt + 1;
+    end case;
+  end if;
+  if v_survey ? 'q3' then
+    case v_survey->>'q3'
+      when 'protect' then v_iron := v_iron + 1;
+      when 'understand' then v_adapt := v_adapt + 1;
+      when 'rebuild' then v_human := v_human + 1;
+    end case;
+  end if;
+
+  v_reflection_key := p_reflection_key;
+  if v_reflection_key is null then
+    v_reflection_key := (array['will','knowledge','people','change'])[floor(random()*4)::integer+1];
+  end if;
+  case v_reflection_key
+    when 'will' then v_pattern := v_pattern + 1;
+    when 'knowledge' then v_human := v_human + 1;
+    when 'people' then v_adapt := v_adapt + 1;
+    when 'change' then v_iron := v_iron + 1;
+  end case;
+
+  v_total := v_iron + v_pattern + v_human + v_adapt;
+  v_draw := random() * v_total;
+  if v_draw < v_iron then
+    v_key := 'iron_will'; v_name := 'Iron Will';
+    v_description := 'Pressure does not easily move you. Your strength is persistence when the easy route disappears.';
+  elsif v_draw < v_iron + v_pattern then
+    v_key := 'pattern_sight'; v_name := 'Pattern Sight';
+    v_description := 'You notice connections others overlook. Your strength is understanding what is really happening.';
+  elsif v_draw < v_iron + v_pattern + v_human then
+    v_key := 'human_thread'; v_name := 'Human Thread';
+    v_description := 'You recognise the value of people and trust. Your strength grows through meaningful connection.';
+  else
+    v_key := 'adaptation'; v_name := 'Adaptation';
+    v_description := 'You can change shape without losing yourself. Your strength is finding another way forward.';
+  end if;
+
+  insert into private.area_entry_awakening(user_id,survey_answers,reflection_key,ability_key,ability_name,ability_description)
+  values(v_user,v_survey,v_reflection_key,v_key,v_name,v_description)
+  on conflict(user_id) do nothing
+  returning * into v_awakening;
+
+  if v_awakening.user_id is null then
+    select * into v_awakening from private.area_entry_awakening where user_id=v_user;
+  end if;
+
+  return jsonb_build_object('ability_key',v_awakening.ability_key,'ability_name',v_awakening.ability_name,'ability_description',v_awakening.ability_description,'created_at',v_awakening.created_at);
+end;
+$function$;
+revoke all on function public.complete_area_awakening(jsonb,text) from public, anon;
+grant execute on function public.complete_area_awakening(jsonb,text) to authenticated;
