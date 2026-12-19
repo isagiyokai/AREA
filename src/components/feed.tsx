@@ -59,10 +59,10 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
   const channel=sb.channel("area-street-new-posts")
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"posts"},payload=>{
     const row=payload.new as {id:string;author_id:string;community_id:string|null};
-    if(row.community_id===null&&row.author_id!==currentUserId&&!posts.some(post=>post.id===row.id))setNewStreetPosts(count=>count+1);
+    if(row.community_id===null&&row.author_id!==currentUserId)setNewStreetPosts(count=>count+1);
    }).subscribe();
   return()=>{void sb.removeChannel(channel);};
- },[communityId,currentUserId,posts]);
+ },[communityId,currentUserId]);
  useEffect(()=>{let cancelled=false;const sb=createClient();void sb.from("area_economy_settings").select("setting_key,setting_value").then(({data,error})=>{if(cancelled||error)return;const next:Record<string,number>={};for(const row of data??[])next[row.setting_key]=Number(row.setting_value);setEconomySettings(next);});return()=>{cancelled=true;};},[]);
  const escalationCostLabel=(key:string)=>{const value=economySettings[key];const rate=economySettings.ac_per_ngn??0;return value!==undefined?" · "+new Intl.NumberFormat("en-NG").format(value)+" AC"+(rate>0?" (≈ ₦"+new Intl.NumberFormat("en-NG",{maximumFractionDigits:2}).format(value/rate)+")":""):" · price unavailable";};
  const escalationPrice=(level:2|3)=>economySettings[level===2?"gbas_gbos_level_2_cost_ac":"gbas_gbos_level_3_cost_ac"]??null;
