@@ -83,6 +83,9 @@ export default function DeleteAccountPanel({ email }: { email: string }) {
       <div className="account-delete-preflight-head"><strong>Before you leave</strong><button type="button" className="text-action" onClick={() => void refreshPreflight()} disabled={checking || busy}>{checking ? "Checking…" : "Check again"}</button></div>
       {checking ? <p>Checking outstanding obligations…</p> : blockers.length ? <ul>{blockers.map(item => <li key={item}>{item}</li>)}</ul> : <p className="account-delete-clear">No active obligations are blocking deletion. {storageCount > 0 ? "Your uploaded files will be removed as part of deletion." : "No uploaded files need cleanup."}</p>}
     </div>
+    {blockers.some(item => item.includes("AC balance") || item.includes("payment")) && <p className="account-delete-links">Settle or transfer your balance and check pending payments in your <a href="/wallet">wallet</a>.</p>}
+    {blockers.some(item => item.includes("Wolves")) && <p className="account-delete-links">Resolve or withdraw your active case in <a href="/wolves">Wolves</a>, or finish any jury/witness duty there.</p>}
+    {blockers.some(item => item.includes("Gbas Gbos")) && <p className="account-delete-links">Close your active exchange from its Street callout, or wait for it to resolve.</p>}
     {blockers.some(item => item.includes("territory")) && <p className="account-delete-links">Transfer territory ownership in <a href="/territories">Agbero</a>.</p>}
     {blockers.some(item => item.includes("community")) && <p className="account-delete-links">Transfer community ownership in <a href="/society">Communities</a>.</p>}
     <div className="account-delete-fields">
