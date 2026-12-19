@@ -161,3 +161,12 @@ test("new-post notifications preserve every existing notification type", async (
   ]) assert.ok(migration.includes("'" + type + "'"), "Missing notification type: " + type);
   assert.match(migration, /p\.social_enabled/);
 });
+
+test("signing out removes the current device push subscription before auth sign-out", async () => {
+  const nav = await read("../src/components/site-navigation.tsx");
+  assert.match(nav, /async function handleSignOut/);
+  assert.match(nav, /area-web-push/);
+  assert.match(nav, /subscription\.unsubscribe\(\)/);
+  assert.match(nav, /form\.submit\(\)/);
+  assert.match(nav, /onSubmit=\{handleSignOut\}/);
+});
