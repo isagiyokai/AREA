@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "post" | "poll";
@@ -14,9 +15,21 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
   const [options, setOptions] = useState(["", ""]);
   const [duration, setDuration] = useState("3");
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [error, setError] = useState("");
+  const [publishedPostId, setPublishedPostId] = useState<string | null>(null);
+  const [publishedLabel, setPublishedLabel] = useState("");
   const dialogRef = useRef<HTMLElement>(null);
   const firstFieldRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!open || composerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, composerOpen, onClose]);
 
   useEffect(() => {
     if (!composerOpen) return;
@@ -26,7 +39,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
     document.body.style.overflow = "hidden";
     firstFieldRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !busy) { setComposerOpen(false); return; }
+      if (event.key === "Escape" && !busyRef.current) { setComposerOpen(false); return; }
       if (event.key !== "Tab" || !dialog) return;
       const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]'));
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
@@ -40,7 +53,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
       document.body.style.overflow = previousOverflow;
       previous?.focus();
     };
-  }, [composerOpen, busy]);
+  }, [composerOpen]);
 
   function closeComposer() {
     if (busy) return;
@@ -57,6 +70,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
       return;
     }
     setBusy(true);
+    busyRef.current = true;
     setError("");
     try {
       const sb = createClient();
@@ -79,6 +93,8 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
         postId = data?.id ?? null;
       }
       if (!postId) throw new Error("AREA could not confirm the publication. Check the Street before retrying.");
+      setPublishedPostId(postId);
+      setPublishedLabel(mode === "poll" ? "Poll published" : "Post published");
       setContent("");
       setOptions(["", ""]);
       setDuration("3");
@@ -89,6 +105,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not publish. Please try again.");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
@@ -96,7 +113,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
   return <>
     {open && <div className="area-drone-launcher" role="group" aria-label="Quick actions">
       <button type="button" className="area-drone-orb" onClick={onStatus}>
-        <span className="area-drone-orb-icon" aria-hidden="true">⌘</span>
+        <span className="area-drone-orb-icon" aria-hidden="true">◉</span>
         <span><strong>Status</strong><small>Your citizen record</small></span>
       </button>
       <button type="button" className="area-drone-orb" onClick={() => { setComposerOpen(true); setError(""); }}>
@@ -105,6 +122,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
       </button>
       <button type="button" className="area-drone-launcher-close" onClick={onClose} aria-label="Close quick actions">×</button>
     </div>}
+    {publishedPostId && <div className="area-create-success" role="status" aria-live="polite"><strong>{publishedLabel}</strong><Link href={"/p/" + publishedPostId}>View on the Street ↗</Link><button type="button" onClick={() => { setPublishedPostId(null); setPublishedLabel(""); }} aria-label="Dismiss publication confirmation">×</button></div>}
     {composerOpen && <div className="area-create-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeComposer(); }}>
       <section ref={dialogRef} className="area-create-dialog" role="dialog" aria-modal="true" aria-labelledby="area-create-title">
         <header className="area-create-head">

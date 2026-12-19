@@ -35,6 +35,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
   const pathname = usePathname();
   const [liveUnread, setLiveUnread] = useState(unreadCount);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [liveNotice, setLiveNotice] = useState<{ message: string; href: string } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreExpanded, setMoreExpanded] = useState(false);
   const touchStartY = useRef<number | null>(null);
@@ -60,8 +61,14 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
       if (!messages.error) setUnreadMessages(messages.count ?? 0);
       if (!channel) {
         channel = sb.channel("area-navigation-awareness")
-          .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, () => { void refreshCounts(); })
-          .on("postgres_changes", { event: "*", schema: "public", table: "direct_messages", filter: "recipient_id=eq." + user.id }, () => { void refreshCounts(); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, payload => {
+            if (payload.eventType === "INSERT") setLiveNotice({ message: "New activity in the postman", href: "/account" });
+            void refreshCounts();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "direct_messages", filter: "recipient_id=eq." + user.id }, payload => {
+            if (payload.eventType === "INSERT") setLiveNotice({ message: "New message waiting in your inbox", href: "/messages" });
+            void refreshCounts();
+          })
           .subscribe();
       }
     }
@@ -137,12 +144,13 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
           </div>
         </div>
       </header>
+      {liveNotice && <div className="area-live-notice" role="status" aria-live="polite"><Link href={liveNotice.href} onClick={() => setLiveNotice(null)}>{liveNotice.message} ↗</Link><button type="button" onClick={() => setLiveNotice(null)} aria-label="Dismiss notification">×</button></div>}
       <StatusWindow signedIn={signedIn} />
       <nav className="area-mobile-nav" aria-label="Mobile navigation">
         {primary.slice(0, 4).map(item => (
           <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
         ))}
-        <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => { setMoreOpen(value => !value); setMoreExpanded(false); }}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span></button>
+        <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => { setMoreOpen(value => !value); setMoreExpanded(false); }}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span>{liveUnread + unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${liveUnread + unreadMessages} unread items`}>{liveUnread + unreadMessages > 9 ? "9+" : liveUnread + unreadMessages}</span>}</button>
       </nav>
       {moreOpen && moreExpanded && (
         <button

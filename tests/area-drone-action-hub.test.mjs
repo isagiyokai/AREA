@@ -23,6 +23,8 @@ test("quick composer reuses the atomic poll publisher and existing post table", 
   assert.match(launcher, /sb\.rpc\("publish_area_poll"/);
   assert.match(launcher, /sb\.from\("posts"\)\.insert/);
   assert.match(launcher, /2–4 different options/);
+  assert.match(launcher, /Post published/);
+  assert.match(launcher, /View on the Street/);
   assert.match(launcher, /aria-modal="true"/);
   assert.match(launcher, /document\.body\.style\.overflow = "hidden"/);
   assert.match(launcher, /event\.key === "Escape"/);
@@ -32,6 +34,9 @@ test("navigation subscribes to recipient-scoped unread notifications and message
   assert.match(navigation, /table: "notifications", filter: "recipient_id=eq\."/);
   assert.match(navigation, /table: "direct_messages", filter: "recipient_id=eq\."/);
   assert.match(navigation, /setUnreadMessages\(messages\.count \?\? 0\)/);
+  assert.match(navigation, /New message waiting in your inbox/);
+  assert.match(navigation, /New activity in the postman/);
+  assert.match(navigation, /liveUnread \+ unreadMessages/);
 });
 
 test("Street announces new public posts without forcing a feed jump", () => {
