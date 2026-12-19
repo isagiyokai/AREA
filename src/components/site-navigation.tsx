@@ -76,7 +76,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
       if (!channel) {
         channel = sb.channel("area-navigation-awareness")
           .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, payload => {
-            if (payload.eventType === "INSERT") setLiveNotice({ message: "New activity in the postman", href: "/account" });
+            if (payload.eventType === "INSERT" && (payload.new as { notification_type?: string }).notification_type !== "direct_message") {\n              const type = (payload.new as { notification_type?: string }).notification_type;\n              setLiveNotice({ message: type === "new_post" ? "Someone you follow posted" : "New activity in AREA", href: type === "new_post" ? "/" : "/account" });\n            }
             void refreshCounts();
           })
           .on("postgres_changes", { event: "*", schema: "public", table: "direct_messages", filter: "recipient_id=eq." + user.id }, payload => {
