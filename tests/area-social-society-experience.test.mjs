@@ -24,12 +24,14 @@ test("AREA is installable and the service worker handles privacy-conscious push"
   assert.match(worker, /notificationclick/);
   assert.match(navigation, /AREA_PUSH/);
   assert.match(navigation, /removeEventListener\("message"/);
-  assert.match(install, /beforeinstallprompt/);
+  assert.match(install, /getAreaInstallPrompt/);
   assert.match(install, /Add to Home Screen/);
   assert.match(worker, /request\.mode !== "navigate"/);
   assert.match(worker, /cache\.addAll\(\["\/offline\.html", "\/area-icon\.svg"\]\)/);
   assert.match(offline, /private pages out of its offline cache/);
   assert.match(layout, /AreaServiceWorker/);
+  assert.match(layout, /AreaInstallManager/);
+  assert.match(install, /area:installprompt/);
   assert.match(registration, /navigator\.serviceWorker\.register/);
   assert.doesNotMatch(registration, /Notification\.requestPermission/);
 });
