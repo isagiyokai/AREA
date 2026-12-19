@@ -79,9 +79,28 @@ begin
   if exists (
     select 1 from public.community_cases cc
     where cc.status = 'voting'
-      and (cc.opened_by = v_user_id or cc.reporter_id = v_user_id or cc.target_user_id = v_user_id)
+      and (cc.opened_by = v_user_id or cc.reporter_id = v_user_id or cc.target_user_id = v_user_id or cc.offended_user_id = v_user_id)
   ) then
     v_blockers := array_append(v_blockers, 'Wait until every active Wolves case involving you is resolved.');
+  end if;
+
+  if exists (
+    select 1
+    from public.community_case_votes cv
+    join public.community_cases cc on cc.id = cv.case_id
+    where cc.status = 'voting' and cv.voter_id = v_user_id
+  ) or exists (
+    select 1
+    from public.community_case_witness_reports wr
+    join public.community_cases cc on cc.id = wr.case_id
+    where cc.status = 'voting' and wr.reporter_id = v_user_id
+  ) or exists (
+    select 1
+    from public.community_case_witness_votes wv
+    join public.community_cases cc on cc.id = wv.case_id
+    where cc.status = 'voting' and wv.voter_id = v_user_id
+  ) then
+    v_blockers := array_append(v_blockers, 'Finish every active Wolves witness review or jury vote you are participating in.');
   end if;
 
   if exists (
