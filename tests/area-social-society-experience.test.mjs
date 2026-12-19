@@ -99,3 +99,22 @@ test("casual public invitations reuse the existing event and RSVP system", async
   assert.match(board, /value="hangout"/);
   assert.match(migration, /'hangout'/);
 });
+
+test("the Street shows real open invitations and live arguments instead of static prompts", async () => {
+  const [home, events, migration] = await Promise.all([
+    read("../src/app/page.tsx"),
+    read("../src/components/events-board.tsx"),
+    read("../supabase/migrations/20261219185121_area_live_social_surfaces.sql"),
+  ]);
+  assert.match(home, /from\("area_events"\)[\s\S]*?eq\("event_type","hangout"\)/);
+  assert.match(home, /rpc\("get_area_active_arguments"\)/);
+  assert.match(home, /OPEN INVITES/);
+  assert.match(home, /Arguments in motion/);
+  assert.doesNotMatch(home, /Jollof rice: who really get am/);
+  assert.match(events, /navigator\.share/);
+  assert.match(events, /navigator\.clipboard/);
+  assert.match(events, /event-\{event\.id\}/);
+  assert.match(migration, /p\.community_id is null/);
+  assert.match(migration, /p\.community_hidden_at is null/);
+  assert.match(migration, /status in \('pending','active'\)/);
+});
