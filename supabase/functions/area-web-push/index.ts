@@ -51,7 +51,8 @@ async function getVapidKeys(config: Config): Promise<{ keys: CryptoKeyPair; publ
 
 type PreferenceKey = "social_enabled" | "arguments_enabled" | "community_enabled" | "chronicle_enabled" | "connections_enabled";
 
-function preferenceColumn(type: string): PreferenceKey {\n  if (type === "direct_message") return "connections_enabled";
+function preferenceColumn(type: string): PreferenceKey {
+  if (type === "direct_message") return "connections_enabled";
   if (type.startsWith("argument_") || type.includes("challenge") || type.includes("escalation")) return "arguments_enabled";
   if (type.startsWith("community_")) return "community_enabled";
   if (type.startsWith("chronicle_")) return "chronicle_enabled";
@@ -69,7 +70,13 @@ function notificationCopy(type: string): { title: string; body: string; url: str
   if (type.startsWith("chronicle_")) {
     return { title: "The Chronicle changed", body: "A decision or story you follow has moved.", url: "/chronicle" };
   }
-  if (type === "new_post") {\n    return { title: "New post from someone you follow", body: "Open the Street to catch up.", url: "/" };\n  }\n  if (type === "direct_message") {\n    return { title: "New message", body: "Someone sent you a message.", url: "/messages" };\n  }\n  if (type === "post_reply" || type === "quote_post") {
+  if (type === "new_post") {
+    return { title: "New post from someone you follow", body: "Open the Street to catch up.", url: "/" };
+  }
+  if (type === "direct_message") {
+    return { title: "New message", body: "Someone sent you a message.", url: "/messages" };
+  }
+  if (type === "post_reply" || type === "quote_post") {
     return { title: "Your conversation moved", body: "Someone responded to a conversation you're part of.", url: "/#feed" };
   }
   return { title: "Something happened in AREA", body: "You have new activity waiting.", url: "/account" };
