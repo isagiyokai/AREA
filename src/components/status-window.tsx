@@ -57,6 +57,12 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
     setLoading(false);
   }, [signedIn]);
 
+  useEffect(() => {
+    const openStatus = () => setOpen(true);
+    window.addEventListener("area:open-status", openStatus);
+    return () => window.removeEventListener("area:open-status", openStatus);
+  }, []);
+
   useEffect(() => { if (open) void loadStatus(); }, [open, loadStatus]);
   useEffect(() => {
     if (!open) {
