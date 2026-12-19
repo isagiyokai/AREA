@@ -9,6 +9,8 @@ type RepostRow={post_id:string;user_id:string;created_at:string;profiles:{userna
 const profileOne=(v:RepostRow["profiles"])=>Array.isArray(v)?v[0]??null:v;
 type PromotionProgress={current_grade:string;next_grade:string;qualified_posts:number;qualified_replies:number;distinct_responders:number;active_days:number;achievements:number;educated_endorsements:number;progress_percent:number;is_paused:boolean;pause_reason:string|null};
 type StreetPulse={post_id:string;reply_count:number;reaction_count:number;last_activity_at:string};
+type OpenHangout={id:string;title:string;starts_at:string;location_label:string;creator:{username:string;display_name:string}|null;going_count:number};
+type LiveArgument={challenge_id:string;post_id:string;content:string;challenge_status:string;intensity:number;created_at:string;author_username:string;author_display_name:string};
 
 export default async function Home() {
  const supabase=await createClient();
@@ -22,7 +24,7 @@ export default async function Home() {
  let citizenGrade:string|null=null;
  let citizenClass:string|null=null;
  let promotionProgress:PromotionProgress|null=null;
- let streetPulse:StreetPulse[]=[];
+ let streetPulse:StreetPulse[]=[];\n let openHangouts:OpenHangout[]=[];\n let liveArguments:LiveArgument[]=[];
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();
   signedIn=!!user;
@@ -85,6 +87,18 @@ export default async function Home() {
    if(pulseError)console.error("AREA street pulse query failed:",pulseError.message);
    else streetPulse=((pulseRows??[]) as StreetPulse[]).filter(row=>posts.some(post=>post.id===row.post_id&&!blockedSet.has(post.author_id)));
   }
+  const now = new Date().toISOString();
+  const [hangoutRows, argumentRows, eventCountRows] = await Promise.all([
+   supabase.from("area_events").select("id,title,starts_at,location_label,creator:profiles!area_events_created_by_fkey(username,display_name)").eq("event_type","hangout").is("community_id",null).is("cancelled_at",null).gte("starts_at",now).order("starts_at",{ascending:true}).limit(3),
+   supabase.rpc("get_area_active_arguments"),
+   supabase.rpc("get_area_event_counts")
+  ]);
+  if(hangoutRows.error) console.error("AREA open invite query failed:",hangoutRows.error.message);
+  const counts = new Map(((eventCountRows.data??[]) as {event_id:string;going_count:number}[]).map(row=>[row.event_id,Number(row.going_count)]));
+  openHangouts = ((hangoutRows.data??[]) as unknown as Array<Omit<OpenHangout,"creator"|"going_count">&{creator:OpenHangout["creator"]|OpenHangout["creator"][]}>)
+   .map(event=>({...event,creator:Array.isArray(event.creator)?event.creator[0]??null:event.creator,going_count:counts.get(event.id)??0}));
+  if(argumentRows.error) console.error("AREA live argument query failed:",argumentRows.error.message);
+  liveArguments = (argumentRows.data??[]) as LiveArgument[];
   const quoteIds=Array.from(new Set([...posts,...followingPosts].flatMap(p=>p.quoted_post_id?[p.quoted_post_id]:[])));
   if(quoteIds.length){
    const {data:quoteRows}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",quoteIds);
@@ -168,12 +182,30 @@ export default async function Home() {
      </div> : <p className="street-pulse-empty">The Street is quiet right now. Start a conversation worth joining.</p>}
      <Link className="rail-next-link" href="#feed">Open the Street ↗</Link>
     </div>
+    <div className="rail-block open-invites-block">
+     <div className="street-pulse-heading"><span className="mini-label">OPEN INVITES</span><Link className="talk-count" href="/events">ALL EVENTS ↗</Link></div>
+     <h2>Don't just scroll. Show up.</h2>
+     {openHangouts.length ? <div className="open-invite-list">
+      {openHangouts.map(event=><Link className="open-invite-item" href={"/events#event-"+event.id} key={event.id}>
+       <span className="open-invite-time">{new Date(event.starts_at).toLocaleString("en-NG",{timeZone:"Africa/Lagos",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}</span>
+       <strong>{event.title}</strong>
+       <small>{event.location_label||"Meeting point to be agreed"} · {event.going_count} going</small>
+       {event.creator?.username&&<span className="open-invite-host">Hosted by @{event.creator.username}</span>}
+      </Link>)}
+     </div> : <p className="street-pulse-empty">No open hangouts on the calendar yet. Be the person who starts the first one.</p>}
+     <Link className="rail-next-link" href="/events">Start a picnic, food run or hangout ↗</Link>
+    </div>
     <div className="talk-panel" id="talking-points">
-     <div className="talk-heading"><span className="mini-label">GBAS GBOS</span><Link className="talk-count" href="/gbas-gbos">ENTER THE RING ↗</Link></div>
-     <h2>Wetin dey your mind?</h2>
-     <Link className="talk-item" href="/gbas-gbos"><span>01 / FOOD</span><strong>Jollof rice: who really get am?</strong><small>Take it to Gbas Gbos ↗</small></Link>
-     <Link className="talk-item" href="/gbas-gbos"><span>02 / EVERYDAY LIFE</span><strong>Soft life or hustle culture?</strong><small>Take it to Gbas Gbos ↗</small></Link>
-     <Link className="talk-item" href="/gbas-gbos"><span>03 / CULTURE</span><strong>Which Nigerian slang needs to retire?</strong><small>Take it to Gbas Gbos ↗</small></Link>
+     <div className="talk-heading"><span className="mini-label">GBAS GBOS / LIVE</span><Link className="talk-count" href="/gbas-gbos">ENTER THE RING ↗</Link></div>
+     <h2>Arguments in motion.</h2>
+     {liveArguments.length ? <div className="live-argument-list">
+      {liveArguments.map((argument,index)=><Link className="talk-item" href="/gbas-gbos" key={argument.challenge_id}>
+       <span>{String(index+1).padStart(2,"0")} / {argument.challenge_status==="active"?"ACTIVE EXCHANGE":"AWAITING RESPONSE"}</span>
+       <strong>{argument.content}</strong>
+       <small>Started by @{argument.author_username} · Follow the exchange ↗</small>
+      </Link>)}
+     </div> : <p className="street-pulse-empty">No public exchange is active right now. Put a claim on the table and give the Street something real to discuss.</p>}
+     <Link className="rail-next-link" href="/gbas-gbos">Start a Gbas Gbos ↗</Link>
     </div>
     <div className="right-note"><span className="mini-label">A SMALL REMINDER</span><p>Talk your talk. Disagree well. You can always leave a conversation that has gone too far.</p></div>
     <div className="right-signoff">Made of people.<br/>Not perfect people.</div>
