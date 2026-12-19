@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "post" | "poll";
 
 export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: boolean; onClose: () => void; onStatus: () => void }) {
+  const router = useRouter();
   const [composerOpen, setComposerOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("post");
   const [content, setContent] = useState("");
