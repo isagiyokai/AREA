@@ -39,6 +39,8 @@ test("historical moderation and payment records are anonymized rather than orpha
 
 test("Edge Function verifies recent user authentication and never accepts a target user ID", () => {
   assert.match(edge, /withSupabase\(\{ auth: "user" \}/);
+  assert.match(edge, /ctx\.userClaims\?\.id/);
+  assert.match(edge, /ctx\.jwtClaims as/);
   assert.match(edge, /auth_time/);
   assert.match(edge, /now - authTime > 300/);
   assert.match(edge, /body\.confirmation !== "DELETE"/);
