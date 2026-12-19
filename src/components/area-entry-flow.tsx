@@ -206,7 +206,7 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
         <div className="area-entry-reveal" aria-live="polite">
           <span className="mini-label">THE DICE HAVE SPOKEN</span>
           {result.dice_face && <small className="area-entry-dice-result-note">{rollChoice === "manual" ? "Your tap set the roll in motion." : "AREA rolled for you."} The server result is final.</small>}
-          {typeof result.dice_face === "number" && <div className="area-entry-die">{result.dice_face}</div>}
+          {typeof result.dice_face === "number" && <div className="area-entry-die-result"><span aria-hidden="true">{dieGlyphs[result.dice_face] ?? result.dice_face}</span><small>SERVER ROLL / {result.dice_face}</small></div>}
           <span className="area-entry-class-label">{result.area_class.toUpperCase()} CLASS</span>
           <h2>{result.area_grade}</h2>
           <p>{classCopy[result.area_class]}</p>
