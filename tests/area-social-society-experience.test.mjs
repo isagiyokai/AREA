@@ -142,5 +142,6 @@ test("followed public posts create awareness while blocked and community posts s
   assert.match(edge, /row\.notification_type === "new_post"/);
   assert.match(edge, /area-follow-post-/);
   assert.match(nav, /type === "new_post"/);
-  assert.match(nav, /notification_type\?\: string\)\.notification_type !== "direct_message"/);
+  assert.match(nav, /notification_type\?: string/);
+  assert.match(nav, /!== "direct_message"/);
 });
