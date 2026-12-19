@@ -46,7 +46,7 @@ test("push backend verifies the user and only sends opted-in, generic notificati
   assert.match(edge, /area_push_upsert_subscription/);
   assert.match(edge, /area_notification_preferences/);
   assert.match(edge, /PushMessageError/);
-  assert.match(edge, /notificationCopy/);
+  assert.match(edge, /notificationCopy/);\n  assert.match(edge, /New post from someone you follow/);\n  assert.match(edge, /New message/);\n  assert.match(edge, /connections_enabled/);
   assert.match(migration, /private\.area_push_subscriptions/);
   assert.match(migration, /x-area-push-hook/);
   assert.match(migration, /after insert on public\.notifications/i);
@@ -117,4 +117,20 @@ test("the Street shows real open invitations and live arguments instead of stati
   assert.match(migration, /p\.community_id is null/);
   assert.match(migration, /p\.community_hidden_at is null/);
   assert.match(migration, /status in \('pending','active'\)/);
+});
+
+test("followed public posts create awareness while blocked and community posts stay quiet", async () => {
+  const migration = await read("../supabase/migrations/20261219185314_area_followed_post_awareness.sql");
+  const edge = await read("../supabase/functions/area-web-push/index.ts");
+  const nav = await read("../src/components/site-navigation.tsx");
+  assert.match(migration, /notification_type.*new_post/s);
+  assert.match(migration, /new\.community_id is not null/);
+  assert.match(migration, /new\.community_hidden_at is not null/);
+  assert.match(migration, /np\.social_enabled/);
+  assert.match(migration, /public\.user_blocks/);
+  assert.match(migration, /private\.area_push_subscriptions/);
+  assert.match(edge, /row\.notification_type === "new_post"/);
+  assert.match(edge, /area-follow-post-/);
+  assert.match(nav, /type === "new_post"/);
+  assert.match(nav, /notification_type\?\: string\)\.notification_type !== "direct_message"/);
 });
