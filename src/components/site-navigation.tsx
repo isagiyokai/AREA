@@ -76,6 +76,16 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
   }, [unreadCount]);
 
   useEffect(() => {
+    const badge = navigator as Navigator & {
+      setAppBadge?: (count?: number) => Promise<void>;
+      clearAppBadge?: () => Promise<void>;
+    };
+    const total = liveUnread + unreadMessages;
+    if (total > 0) void badge.setAppBadge?.(total).catch(() => undefined);
+    else void badge.clearAppBadge?.().catch(() => undefined);
+  }, [liveUnread, unreadMessages]);
+
+  useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     const onPushMessage = (event: MessageEvent) => {
       if (event.data?.type !== "AREA_PUSH") return;
