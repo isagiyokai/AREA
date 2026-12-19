@@ -15,6 +15,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
   const [options, setOptions] = useState(["", ""]);
   const [duration, setDuration] = useState("3");
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [error, setError] = useState("");
   const [publishedPostId, setPublishedPostId] = useState<string | null>(null);
   const [publishedLabel, setPublishedLabel] = useState("");
@@ -29,7 +30,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
     document.body.style.overflow = "hidden";
     firstFieldRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !busy) { setComposerOpen(false); return; }
+      if (event.key === "Escape" && !busyRef.current) { setComposerOpen(false); return; }
       if (event.key !== "Tab" || !dialog) return;
       const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]'));
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
@@ -43,7 +44,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
       document.body.style.overflow = previousOverflow;
       previous?.focus();
     };
-  }, [composerOpen, busy]);
+  }, [composerOpen]);
 
   function closeComposer() {
     if (busy) return;
@@ -60,6 +61,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
       return;
     }
     setBusy(true);
+    busyRef.current = true;
     setError("");
     try {
       const sb = createClient();
@@ -94,6 +96,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not publish. Please try again.");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
