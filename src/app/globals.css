@@ -1460,3 +1460,5 @@ button,a{touch-action:manipulation}
 .owner-duty-setting select{width:100%;min-width:180px;border:1px solid var(--line);background:var(--paper);padding:9px;color:var(--ink);font:11px Arial,sans-serif}
 .territory-card .mini-label{display:inline-block}
 @media(max-width:620px){.owner-duty-setting{grid-template-columns:1fr 1fr}.owner-duty-setting label:first-child{grid-column:1/-1}.owner-duty-setting select{min-width:0}.territory-governance{padding:12px}}
+
+.challenge-outcome{display:block;margin-top:5px;color:var(--accent);font-size:11px;font-weight:700}
