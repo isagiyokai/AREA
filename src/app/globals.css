@@ -1565,3 +1565,7 @@ button,a{touch-action:manipulation}
 .event-card-meta a{color:inherit;text-decoration:underline;text-decoration-color:var(--line,#555);text-underline-offset:3px}
 .event-card-meta a:hover{color:var(--accent,#c8d59b)}
 @media(prefers-reduced-motion:reduce){.open-invite-item strong{transition:none}}
+
+.area-entry-die-result{display:grid;justify-items:center;gap:4px;margin:12px auto 16px}
+.area-entry-die-result span{display:grid;place-items:center;width:76px;height:76px;border:1px solid #d2d4c6;border-radius:16px;background:linear-gradient(145deg,#f7f5e9,#c9c9b7);box-shadow:inset -7px -8px 16px #0002,0 12px 26px #0004;color:#1a1b16;font-size:50px;line-height:1;text-shadow:0 1px 0 #fff8}
+.area-entry-die-result small{color:var(--muted,#92948b);font-size:9px;letter-spacing:.12em}
