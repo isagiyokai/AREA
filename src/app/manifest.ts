@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#10110f",
     orientation: "portrait",
     icons: [
-      { src: "/area-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" },
+      { src: "/area-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
     ],
     categories: ["social", "lifestyle"],
   };
