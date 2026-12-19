@@ -52,11 +52,10 @@ async function getVapidKeys(config: Config): Promise<{ keys: CryptoKeyPair; publ
 type PreferenceKey = "social_enabled" | "arguments_enabled" | "community_enabled" | "chronicle_enabled" | "connections_enabled";
 
 function preferenceColumn(type: string): PreferenceKey {
-  if (type === "direct_message") return "connections_enabled";
   if (type.startsWith("argument_") || type.includes("challenge") || type.includes("escalation")) return "arguments_enabled";
   if (type.startsWith("community_")) return "community_enabled";
   if (type.startsWith("chronicle_")) return "chronicle_enabled";
-  if (type.startsWith("connection_") || type.startsWith("introduction_")) return "connections_enabled";
+  if (type === "starter_introduction" || type.startsWith("connection_") || type.startsWith("introduction_")) return "connections_enabled";
   return "social_enabled";
 }
 
