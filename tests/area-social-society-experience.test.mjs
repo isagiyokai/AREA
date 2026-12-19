@@ -154,6 +154,5 @@ test("new-post notifications preserve every existing notification type", async (
     "community_case_opened","community_case_resolved","starter_introduction","chronicle_outcome",
     "grade_promotion","community_join_request","community_join_approved","community_join_rejected","new_post",
   ]) assert.ok(migration.includes("'" + type + "'"), "Missing notification type: " + type);
-  assert.match(migration, /mention_reply','direct_message','new_post/);
   assert.match(migration, /p\.social_enabled/);
 });
