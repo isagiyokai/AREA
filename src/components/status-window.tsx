@@ -106,11 +106,11 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
     voiceEnabled.current = true;
     engine.onresult = (event) => {
       const spoken = Array.from({ length: event.results.length - event.resultIndex }, (_, index) => event.results[event.resultIndex + index]?.[0]?.transcript ?? "").join(" ").toLowerCase();
-      const normalized = spoken.replace(/[^a-z\\s]/g, " ").replace(/\\s+/g, " ").trim();
-      if (/\\b(status|stat us|status window|my status)\\b/.test(normalized)) {
+      const normalized = spoken.replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+      if (/\b(status|stat us|status window|my status)\b/.test(normalized)) {
         setOpen(true);
         setVoiceMessage("Status command heard. Microphone asleep.");
-      } else if (/\\b(close|hide) (my )?status\\b/.test(normalized)) {
+      } else if (/\b(close|hide) (my )?status\b/.test(normalized)) {
         setOpen(false);
         setVoiceMessage("Status closed. Microphone asleep.");
       } else if (normalized) {
@@ -163,6 +163,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   useEffect(() => () => {
     voiceEnabled.current = false;
+    if (voiceSleepTimer.current) clearTimeout(voiceSleepTimer.current);
     recognition.current?.stop();
   }, []);
 
