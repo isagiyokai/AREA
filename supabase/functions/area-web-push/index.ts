@@ -104,7 +104,7 @@ async function handleNotification(notificationId: string): Promise<Response> {
   const config = await getConfig();
   if (!config.vapid_keys) return Response.json({ ok: true, skipped: "push_not_initialised" });
   const vapidKeys = await importVapidKeys(config.vapid_keys, { extractable: true });
-  const appServer = await ApplicationServer.new({ contactInformation: "mailto:hello@area-woad.vercel.app", vapidKeys });
+  const appServer = await ApplicationServer.new({ contactInformation: "https://area-woad.vercel.app", vapidKeys });
   const copy = notificationCopy(row.notification_type);
   const payload = JSON.stringify({
     title: copy.title,
