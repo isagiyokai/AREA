@@ -83,7 +83,7 @@ export default function DeleteAccountPanel({ email }: { email: string }) {
       <div className="account-delete-preflight-head"><strong>Before you leave</strong><button type="button" className="text-action" onClick={() => void refreshPreflight()} disabled={checking || busy}>{checking ? "Checking…" : "Check again"}</button></div>
       {checking ? <p>Checking outstanding obligations…</p> : blockers.length ? <ul>{blockers.map(item => <li key={item}>{item}</li>)}</ul> : <p className="account-delete-clear">No active obligations are blocking deletion. {storageCount > 0 ? "Your uploaded files will be removed as part of deletion." : "No uploaded files need cleanup."}</p>}
     </div>
-    {blockers.some(item => item.includes("territory")) && <p className="account-delete-links">Transfer territory ownership in <a href="/agbero">Agbero</a>.</p>}
+    {blockers.some(item => item.includes("territory")) && <p className="account-delete-links">Transfer territory ownership in <a href="/territories">Agbero</a>.</p>}
     {blockers.some(item => item.includes("community")) && <p className="account-delete-links">Transfer community ownership in <a href="/society">Communities</a>.</p>}
     <div className="account-delete-fields">
       <label>Email<input value={email} readOnly /></label>
