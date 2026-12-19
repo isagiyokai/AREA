@@ -1569,3 +1569,11 @@ button,a{touch-action:manipulation}
 .area-entry-die-result{display:grid;justify-items:center;gap:4px;margin:12px auto 16px}
 .area-entry-die-result span{display:grid;place-items:center;width:76px;height:76px;border:1px solid #d2d4c6;border-radius:16px;background:linear-gradient(145deg,#f7f5e9,#c9c9b7);box-shadow:inset -7px -8px 16px #0002,0 12px 26px #0004;color:#1a1b16;font-size:50px;line-height:1;text-shadow:0 1px 0 #fff8}
 .area-entry-die-result small{color:var(--muted,#92948b);font-size:9px;letter-spacing:.12em}
+
+/* Calm, tactile interaction defaults: clarity and feedback without glass effects. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
+:where(button,a,[role="button"],input,textarea,select):focus-visible{outline:2px solid var(--accent,#c8d59b);outline-offset:3px}
+@media(hover:none){button:active,.btn:active,[role="button"]:active{transform:scale(.985)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
