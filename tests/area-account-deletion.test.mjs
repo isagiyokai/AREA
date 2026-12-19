@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const [migration, edge, panel, page, tsconfig] = await Promise.all([
-  readFile(new URL("../supabase/migrations/20261219170000_area_self_service_account_deletion.sql", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/20261219170244_area_self_service_account_deletion.sql", import.meta.url), "utf8"),
   readFile(new URL("../supabase/functions/delete-account/index.ts", import.meta.url), "utf8"),
   readFile(new URL("../src/components/delete-account-panel.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/account/page.tsx", import.meta.url), "utf8"),
