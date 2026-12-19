@@ -8,7 +8,7 @@ const [status, launcher, navigation, feed, css, realtimeMigration] = await Promi
   readFile(new URL("../src/components/site-navigation.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
-  readFile(new URL("../supabase/migrations/20261219165200_area_notifications_realtime.sql", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/20261219165352_area_notifications_realtime.sql", import.meta.url), "utf8"),
 ]);
 
 test("drone opens two distinct quick actions and preserves the status window", () => {
