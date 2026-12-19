@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./citizen-guide.css";
 import SiteNavigation from "@/components/site-navigation";
+import CitizenGuide from "@/components/citizen-guide";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -18,6 +20,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="en">
       <body>
         <SiteNavigation signedIn={!!user} unreadCount={unreadNotifications ?? 0} />
+        <CitizenGuide signedIn={!!user} />
         <div id="main-content" tabIndex={-1}>{children}</div>
       </body>
     </html>
