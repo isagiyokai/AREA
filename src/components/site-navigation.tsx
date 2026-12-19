@@ -45,6 +45,20 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
   }, [unreadCount]);
 
   useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const onPushMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "AREA_PUSH") return;
+      const payload = event.data.payload ?? {};
+      setLiveNotice({
+        message: typeof payload.title === "string" ? payload.title : "New activity in AREA",
+        href: typeof payload.url === "string" && payload.url.startsWith("/") && !payload.url.startsWith("//") ? payload.url : "/account",
+      });
+    };
+    navigator.serviceWorker.addEventListener("message", onPushMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onPushMessage);
+  }, []);
+
+  useEffect(() => {
     if (!signedIn) { setLiveUnread(0); setUnreadMessages(0); return; }
     const sb = createClient();
     let alive = true;
