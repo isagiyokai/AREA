@@ -190,7 +190,7 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
           <small>This belongs to you. It will not appear on your public profile.</small>
           <div className="area-entry-dice-stage">
             <button type="button" className={rolling ? "area-entry-die-button is-rolling" : "area-entry-die-button"} disabled={busy} onClick={() => void roll("manual")} aria-label="Roll the six-sided die yourself">
-              <span className="area-entry-die-cube" aria-hidden="true">⚄</span>
+              <span className="area-entry-die-cube" aria-hidden="true"><span className="die-face die-front">⚀</span><span className="die-face die-back">⚅</span><span className="die-face die-right">⚁</span><span className="die-face die-left">⚄</span><span className="die-face die-top">⚃</span><span className="die-face die-bottom">⚂</span></span>
               <strong>{busy && rollChoice === "manual" ? "Rolling…" : "Tap the die"}</strong>
             </button>
             <div className="area-entry-dice-or">OR</div>
