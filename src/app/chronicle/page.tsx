@@ -21,7 +21,8 @@ type ChronicleRow = {
   id: string;
   title: string;
   body: string;
-  entry_type: "chapter" | "clue" | "decision" | "outcome";
+  entry_type: "chapter" | "clue" | "decision" | "outcome" | "event";
+  event_id: string | null;
   published_at: string | null;
   territory: { name: string } | { name: string }[] | null;
   outcome?: ChronicleOutcome | null;
@@ -34,6 +35,7 @@ const typeLabel: Record<ChronicleRow["entry_type"], string> = {
   clue: "A loose thread",
   decision: "Citizen decision",
   outcome: "Recorded outcome",
+  event: "A gathering",
 };
 const number = (value: number) => new Intl.NumberFormat("en-NG").format(Number(value || 0));
 
@@ -46,7 +48,7 @@ export default async function ChroniclePage() {
     const [pulseResult, entryResult] = await Promise.all([
       supabase.rpc("get_area_territory_pulse"),
       supabase.from("area_chronicle_entries")
-        .select("id,title,body,entry_type,published_at,follows_entry_id,territory:agbero_territories(name),follows:area_chronicle_entries!follows_entry_id(id,title,entry_type)")
+        .select("id,title,body,entry_type,published_at,event_id,follows_entry_id,territory:agbero_territories(name),follows:area_chronicle_entries!follows_entry_id(id,title,entry_type)")
         .eq("status", "published")
         .order("published_at", { ascending: false })
         .limit(40),
@@ -95,6 +97,7 @@ export default async function ChroniclePage() {
                 <div className="chronicle-entry-top"><span className="chronicle-entry-type">{typeLabel[entry.entry_type]}</span><time>{entry.published_at ? new Date(entry.published_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "Recently published"}</time></div>
                 <h3>{entry.title}</h3>
                 <p>{entry.body}</p>
+                {entry.entry_type === "event" && entry.event_id && <Link className="chronicle-entry-territory" href={"/events#event-"+entry.event_id}>OPEN THE GATHERING ↗</Link>}
                 {entry.entry_type === "clue" && <span className="chronicle-entry-territory">{resolvedClueIds.has(entry.id) ? "CLUE STATUS / RESOLVED" : "CLUE STATUS / UNRESOLVED"}</span>}
                 {entry.entry_type === "outcome" && entry.outcome && (() => {
                   const decision = Array.isArray(entry.outcome.decision) ? entry.outcome.decision[0] : entry.outcome.decision;
