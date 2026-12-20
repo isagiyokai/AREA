@@ -177,3 +177,17 @@ test("signing out removes the current device push subscription before auth sign-
   assert.match(nav, /form\.submit\(\)/);
   assert.match(nav, /onSubmit=\{handleSignOut\}/);
 });
+
+test("territory owners can host events on their own ground", async () => {
+  const migration = await read("../supabase/migrations/20261220123000_area_event_territory_owner_access.sql");
+  assert.match(migration, /and not exists\(select 1 from public\.agbero_territories t where t\.owner_id=v_user and t\.active=true\)/);
+  assert.match(migration, /grant execute on function public\.create_area_event\(text,text,text,timestamptz,timestamptz,text,uuid\) to authenticated/i);
+});
+
+test("completed non-cash territory obligations permit citizen and owner release", async () => {
+  const migration = await read("../supabase/migrations/20261220123000_area_event_territory_owner_access.sql");
+  assert.match(migration, /create or replace function public\.citizen_leave_agbero_territory/i);
+  assert.match(migration, /create or replace function public\.owner_release_agbero_citizen/i);
+  assert.match(migration, /v_membership\.duty_paid_ac<v_membership\.duty_due_ac\s+and\s+\(v_membership\.noncash_obligation is null or not v_membership\.noncash_completed\)/i);
+  assert.match(migration, /v_membership\.recharge_paid_ac<v_membership\.recharge_due_ac\s+and\s+\(v_membership\.recharge_obligation is null or not v_membership\.recharge_obligation_completed\)/i);
+});
