@@ -65,3 +65,11 @@ test("account settings requires password reauthentication and typed confirmation
 test("Deno Edge Function source is excluded from the Next.js typecheck", () => {
   assert.match(tsconfig, /"supabase\/functions"/);
 });
+
+test("account deletion preflight accepts completed non-cash territory obligations", async () => {
+  const sql = await readFile(new URL("../supabase/migrations/20261220124000_area_account_deletion_respects_completed_agbero_obligations.sql", import.meta.url), "utf8");
+  assert.match(sql, /m\.duty_due_ac > m\.duty_paid_ac and m\.noncash_obligation is null/i);
+  assert.match(sql, /m\.noncash_obligation is not null and not m\.noncash_completed/i);
+  assert.match(sql, /m\.recharge_due_ac > m\.recharge_paid_ac and m\.recharge_obligation is null/i);
+  assert.match(sql, /m\.recharge_obligation is not null and not m\.recharge_obligation_completed/i);
+});
