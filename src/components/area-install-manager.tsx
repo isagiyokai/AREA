@@ -5,21 +5,23 @@ import { setAreaInstallPrompt, type AreaInstallPromptEvent } from "@/lib/area-in
 
 export default function AreaInstallManager() {
   useEffect(() => {
-    const onBeforeInstall = (event: Event) => {
+    const onBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setAreaInstallPrompt(event as AreaInstallPromptEvent);
       window.dispatchEvent(new Event("area:installprompt"));
     };
-    const onInstalled = () => {
+    const onAppInstalled = () => {
       setAreaInstallPrompt(null);
       window.dispatchEvent(new Event("area:appinstalled"));
     };
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", onInstalled);
+
+    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    window.addEventListener("appinstalled", onAppInstalled);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", onAppInstalled);
     };
   }, []);
+
   return null;
 }

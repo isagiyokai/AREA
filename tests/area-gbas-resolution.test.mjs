@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const [migration, feed] = await Promise.all([
-  readFile(new URL("../supabase/migrations/20261219165100_area_gbas_gbos_resolution_outcomes.sql", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/20261219165819_area_gbas_gbos_resolution_outcomes.sql", import.meta.url), "utf8"),
   readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8"),
 ]);
 

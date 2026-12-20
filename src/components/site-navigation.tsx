@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type TouchEvent } from "react";
 import StatusWindow from "@/components/status-window";
 import { createClient } from "@/lib/supabase/client";
 
@@ -32,10 +32,41 @@ function active(pathname: string, href: string) {
 }
 
 export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: boolean; unreadCount: number }) {
+  async function handleSignOut(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (signingOut) return;
+    setSigningOut(true);
+    const form = event.currentTarget;
+    try {
+      if ("serviceWorker" in navigator) {
+        const registration = await navigator.serviceWorker.getRegistration("/");
+        const subscription = await registration?.pushManager.getSubscription();
+        if (subscription) {
+          try {
+            const sb = createClient();
+            const { data: { session } } = await sb.auth.getSession();
+            if (session?.access_token) {
+              await sb.functions.invoke("area-web-push", {
+                body: { action: "unsubscribe", endpoint: subscription.endpoint },
+                headers: { Authorization: `Bearer ${session.access_token}` },
+              });
+            }
+          } finally {
+            await subscription.unsubscribe().catch(() => false);
+          }
+        }
+      }
+    } catch {
+      // Sign-out must never be blocked by notification cleanup.
+    }
+    form.submit();
+  }
+
   const pathname = usePathname();
   const [liveUnread, setLiveUnread] = useState(unreadCount);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [liveNotice, setLiveNotice] = useState<{ message: string; href: string } | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreExpanded, setMoreExpanded] = useState(false);
   const touchStartY = useRef<number | null>(null);
@@ -43,6 +74,30 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
   useEffect(() => {
     setLiveUnread(unreadCount);
   }, [unreadCount]);
+
+  useEffect(() => {
+    const badge = navigator as Navigator & {
+      setAppBadge?: (count?: number) => Promise<void>;
+      clearAppBadge?: () => Promise<void>;
+    };
+    const total = liveUnread + unreadMessages;
+    if (total > 0 && badge.setAppBadge) void badge.setAppBadge(total).catch(() => undefined);
+    else if (total === 0 && badge.clearAppBadge) void badge.clearAppBadge().catch(() => undefined);
+  }, [liveUnread, unreadMessages]);
+
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const onPushMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "AREA_PUSH") return;
+      const payload = event.data.payload ?? {};
+      setLiveNotice({
+        message: typeof payload.title === "string" ? payload.title : "New activity in AREA",
+        href: typeof payload.url === "string" && payload.url.startsWith("/") && !payload.url.startsWith("//") ? payload.url : "/account",
+      });
+    };
+    navigator.serviceWorker.addEventListener("message", onPushMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onPushMessage);
+  }, []);
 
   useEffect(() => {
     if (!signedIn) { setLiveUnread(0); setUnreadMessages(0); return; }
@@ -62,7 +117,10 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
       if (!channel) {
         channel = sb.channel("area-navigation-awareness")
           .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, payload => {
-            if (payload.eventType === "INSERT") setLiveNotice({ message: "New activity in the postman", href: "/account" });
+            if (payload.eventType === "INSERT" && (payload.new as { notification_type?: string }).notification_type !== "direct_message") {
+              const type = (payload.new as { notification_type?: string }).notification_type;
+              setLiveNotice({ message: type === "new_post" ? "Someone you follow posted" : "New activity in AREA", href: type === "new_post" ? "/" : "/account" });
+            }
             void refreshCounts();
           })
           .on("postgres_changes", { event: "*", schema: "public", table: "direct_messages", filter: "recipient_id=eq." + user.id }, payload => {
@@ -138,7 +196,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
               <>
                 <Link href="/messages" className={active(pathname, "/messages") ? "is-active" : undefined}>Messages{unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${unreadMessages} unread messages`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</Link>
                 <Link href="/account" className={`area-account-nav ${active(pathname, "/account") ? "is-active" : ""}`}>My account{liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}</Link>
-                <form action="/auth/signout" method="post"><button type="submit" className="area-signout">Sign out</button></form>
+                <form action="/auth/signout" method="post" onSubmit={handleSignOut}><button type="submit" className="area-signout" disabled={signingOut}>{signingOut ? "Signing out…" : "Sign out"}</button></form>
               </>
             ) : <Link href="/login" className="area-signin">Sign in</Link>}
           </div>

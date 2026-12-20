@@ -8,7 +8,7 @@ const [status, launcher, navigation, feed, css, realtimeMigration] = await Promi
   readFile(new URL("../src/components/site-navigation.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
-  readFile(new URL("../supabase/migrations/20261219165200_area_notifications_realtime.sql", import.meta.url), "utf8"),
+  readFile(new URL("../supabase/migrations/20261219165352_area_notifications_realtime.sql", import.meta.url), "utf8"),
 ]);
 
 test("drone opens two distinct quick actions and preserves the status window", () => {
@@ -35,7 +35,7 @@ test("navigation subscribes to recipient-scoped unread notifications and message
   assert.match(navigation, /table: "direct_messages", filter: "recipient_id=eq\."/);
   assert.match(navigation, /setUnreadMessages\(messages\.count \?\? 0\)/);
   assert.match(navigation, /New message waiting in your inbox/);
-  assert.match(navigation, /New activity in the postman/);
+  assert.match(navigation, /New activity in AREA/);
   assert.match(navigation, /liveUnread \+ unreadMessages/);
 });
 

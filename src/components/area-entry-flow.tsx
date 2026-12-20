@@ -20,39 +20,41 @@ type RollResult = {
 const questions = [
   {
     key: "q1" as const,
-    prompt: "When something changes without warning, you usually…",
+    prompt: "A plan changes at the last minute. What do you notice first?",
     options: [
-      ["move", "Move first"],
-      ["observe", "Watch for a moment"],
-      ["pattern", "Look for the pattern"],
+      ["move", "Who still has room to act"],
+      ["observe", "What shifted underneath it"],
+      ["pattern", "Which part can still be saved"],
     ],
   },
   {
     key: "q2" as const,
-    prompt: "When a group gets stuck, you tend to…",
+    prompt: "A group is going in circles. What would you do without being asked?",
     options: [
-      ["lead", "Take the lead"],
-      ["connect", "Bring people together"],
-      ["route", "Find another route"],
+      ["lead", "Give everyone a next step"],
+      ["connect", "Find the point they agree on"],
+      ["route", "Try a different angle"],
     ],
   },
   {
     key: "q3" as const,
-    prompt: "When something matters to you, your first instinct is to…",
+    prompt: "You inherit a messy situation. Where do you start?",
     options: [
-      ["protect", "Protect it"],
-      ["understand", "Understand it"],
-      ["rebuild", "Build around it"],
+      ["protect", "Keep the important thing from breaking"],
+      ["understand", "Find out how it got here"],
+      ["rebuild", "Make a better arrangement"],
     ],
   },
 ];
 
 const reflections = [
-  ["will", "My will"],
-  ["knowledge", "What I know"],
-  ["people", "The people I trust"],
-  ["change", "My ability to change"],
+  ["will", "The moment I almost quit but didn't"],
+  ["knowledge", "The thing I noticed too late"],
+  ["people", "Someone I should have stood beside"],
+  ["change", "A path I kept taking after it stopped working"],
 ] as const;
+
+const dieGlyphs = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
 const classCopy = {
   slums: "You start with the street and the choices you make from here.",
@@ -70,6 +72,8 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
   const [result, setResult] = useState<RollResult | null>(initialState?.roll ?? null);
   const [step, setStep] = useState<"instinct" | "reflection" | "awakening" | "reveal">(initialState?.roll ? "reveal" : initialState?.awakening ? "awakening" : "instinct");
   const [busy, setBusy] = useState(false);
+  const [rolling, setRolling] = useState(false);
+  const [rollChoice, setRollChoice] = useState<"manual" | "automatic" | null>(null);
   const [error, setError] = useState("");
 
   async function awaken() {
@@ -90,17 +94,24 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
     }
   }
 
-  async function roll() {
+  async function roll(choice: "manual" | "automatic") {
     setBusy(true);
+    setRolling(true);
+    setRollChoice(choice);
     setError("");
     try {
-      const { data, error: rpcError } = await createClient().rpc("roll_area_entry_class");
+      const [response] = await Promise.all([
+        createClient().rpc("roll_area_entry_class"),
+        new Promise(resolve => setTimeout(resolve, 850)),
+      ]);
+      const { data, error: rpcError } = response;
       if (rpcError) throw rpcError;
       setResult(data as RollResult);
       setStep("reveal");
     } catch (err) {
       setError(err instanceof Error ? err.message : "The dice could not be rolled. Try again.");
     } finally {
+      setRolling(false);
       setBusy(false);
     }
   }
@@ -117,7 +128,7 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
         <>
           <span className="mini-label">A QUICK READ · ABOUT 10 SECONDS</span>
           <h2>How do you move?</h2>
-          <p className="area-entry-intro">No right answers. Answer only what you want. Skipping questions never changes your class roll.</p>
+          <p className="area-entry-intro">This is not a test or diagnosis. Your answers only add small hints to a chance-based reveal; any ability can still appear. Skipping is fine.</p>
           <div className="area-entry-questions">
             {questions.map((question, index) => (
               <fieldset className="area-entry-question" key={question.key}>
@@ -149,7 +160,7 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
         <>
           <span className="mini-label">ONE LAST QUESTION</span>
           <h2>When everything else is stripped away, what do you reach for first?</h2>
-          <p className="area-entry-intro">Choose the answer that feels closest, or skip for a random ability. Your class roll stays independent.</p>
+          <p className="area-entry-intro">Choose the memory that feels closest, or let chance decide. No answer guarantees a particular ability, and none changes your class roll.</p>
           <div className="area-entry-reflections">
             {reflections.map(([value, label]) => (
               <button
@@ -179,16 +190,25 @@ export default function AreaEntryFlow({ initialState }: { initialState?: { awake
           <h2>{awakening.ability_name}</h2>
           <p>{awakening.ability_description}</p>
           <small>This belongs to you. It will not appear on your public profile.</small>
-          <button className="btn primary" disabled={busy} onClick={() => void roll()}>
-            {busy ? "The dice are moving…" : "Roll for my starting class ↗"}
-          </button>
+          <div className="area-entry-dice-stage">
+            <button type="button" className={rolling ? "area-entry-die-button is-rolling" : "area-entry-die-button"} disabled={busy} onClick={() => void roll("manual")} aria-label="Roll the six-sided die yourself">
+              <span className="area-entry-die-cube" aria-hidden="true"><span className="die-face die-front">⚀</span><span className="die-face die-back">⚅</span><span className="die-face die-right">⚁</span><span className="die-face die-left">⚄</span><span className="die-face die-top">⚃</span><span className="die-face die-bottom">⚂</span></span>
+              <strong>{busy && rollChoice === "manual" ? "Rolling…" : "Tap the die"}</strong>
+            </button>
+            <div className="area-entry-dice-or">OR</div>
+            <button type="button" className="btn secondary area-entry-auto-roll" disabled={busy} onClick={() => void roll("automatic")}>
+              {busy && rollChoice === "automatic" ? "AREA is rolling…" : "Let AREA roll for me"}
+            </button>
+          </div>
+          <p className="area-entry-dice-note">Both choices use the exact same fair server-side six-sided roll. The animation is only visual; tapping the die cannot change the result or improve your odds.</p>
         </div>
       )}
 
       {step === "reveal" && result && (
         <div className="area-entry-reveal" aria-live="polite">
           <span className="mini-label">THE DICE HAVE SPOKEN</span>
-          {typeof result.dice_face === "number" && <div className="area-entry-die">{result.dice_face}</div>}
+          {result.dice_face && <small className="area-entry-dice-result-note">{rollChoice === "manual" ? "Your tap set the roll in motion." : "AREA rolled for you."} The server result is final.</small>}
+          {typeof result.dice_face === "number" && <div className="area-entry-die-result"><span aria-hidden="true">{dieGlyphs[result.dice_face] ?? result.dice_face}</span><small>SERVER ROLL / {result.dice_face}</small></div>}
           <span className="area-entry-class-label">{result.area_class.toUpperCase()} CLASS</span>
           <h2>{result.area_grade}</h2>
           <p>{classCopy[result.area_class]}</p>
