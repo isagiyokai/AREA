@@ -26,7 +26,7 @@ type ChronicleRow = {
   territory: { name: string } | { name: string }[] | null;
   outcome?: ChronicleOutcome | null;
   follows_entry_id: string | null;
-  follows?: { id: string; title: string; entry_type: "chapter" | "clue" | "decision" | "outcome" } | { id: string; title: string; entry_type: "chapter" | "clue" | "decision" | "outcome" }[] | null;
+  follows?: { id: string; title: string; entry_type: "chapter" | "clue" | "decision" | "outcome" | "event" } | { id: string; title: string; entry_type: "chapter" | "clue" | "decision" | "outcome" | "event" }[] | null;
 };
 
 const typeLabel: Record<ChronicleRow["entry_type"], string> = {

@@ -10,8 +10,8 @@ export default async function GbasGbosPage(){
   const {data:settings}=await supabase.from("area_economy_settings").select("setting_key,setting_value").in("setting_key",["gbas_gbos_level_2_cost_ac","gbas_gbos_level_3_cost_ac"]);for(const row of settings??[])economySettings[row.setting_key]=Number(row.setting_value);
   const blockedSet=new Set(blockedUserIds);
   const [{data:posts},{data:challenges}]=await Promise.all([
-   supabase.from("posts").select("id,content,created_at,author_id,profiles(username,display_name,area_class)").order("created_at",{ascending:false}).limit(30),
-   supabase.from("argument_challenges").select("id,post_id,challenger_id,challenged_id,intensity,status,created_at,expires_at,posts!argument_challenges_post_id_fkey(id,content),challenger:profiles!argument_challenges_challenger_id_fkey(username,display_name),challenged:profiles!argument_challenges_challenged_id_fkey(username,display_name)").in("status",["pending","active"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30)
+   supabase.from("posts").select("id,content,created_at,author_id,profiles(username,display_name,area_class)").is("community_id",null).is("community_hidden_at",null).order("created_at",{ascending:false}).limit(30),
+   supabase.from("argument_challenges").select("id,post_id,challenger_id,challenged_id,intensity,status,created_at,expires_at,posts!inner(id,content,community_id,community_hidden_at),challenger:profiles!argument_challenges_challenger_id_fkey(username,display_name),challenged:profiles!argument_challenges_challenged_id_fkey(username,display_name)").is("posts.community_id",null).is("posts.community_hidden_at",null).in("status",["pending","active"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30)
   ]);
   const visiblePosts=(posts??[]).filter(p=>!blockedSet.has(p.author_id));
   const visibleChallenges=(challenges??[]).filter(c=>!blockedSet.has(c.challenger_id)&&!blockedSet.has(c.challenged_id));
