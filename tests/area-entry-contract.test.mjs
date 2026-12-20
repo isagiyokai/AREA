@@ -75,12 +75,3 @@ test("first and repeated entry rolls use the configured tier starting AC", async
   assert.doesNotMatch(sql, /case v_profile\.area_class when 'lapo' then 5000 when 'nepo' then 25000/i);
   assert.doesNotMatch(sql, /v_starting_ac := 25000|v_starting_ac := 5000/);
 });
-
-test("first and repeated entry rolls use the configured tier starting AC", async () => {
-  const sql = await read("../supabase/migrations/20261220123500_area_entry_roll_uses_configured_starting_ac.sql");
-  assert.match(sql, /where t\.tier_key = v_profile\.area_entry_tier/i);
-  assert.match(sql, /where t\.tier_key = v_tier/i);
-  assert.match(sql, /'starting_ac',v_starting_ac/i);
-  assert.doesNotMatch(sql, /case v_profile\.area_class when 'lapo' then 5000 when 'nepo' then 25000/i);
-  assert.doesNotMatch(sql, /v_starting_ac := 25000|v_starting_ac := 5000/);
-});
