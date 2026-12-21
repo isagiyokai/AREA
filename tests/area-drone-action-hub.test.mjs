@@ -34,6 +34,7 @@ test("the drone morphs into the action hub instead of exposing a separate close 
   assert.match(css, /area-orbit-rise/);
   assert.match(css, /\.area-drone-orb:nth-child\(3\)\{animation-delay:90ms\}/);
   assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(css, /\.area-drone-orb\{transition:none\}/);
 });
 
 test("the drone offers a direct path into the existing gathering form", () => {
