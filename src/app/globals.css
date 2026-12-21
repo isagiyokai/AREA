@@ -1627,3 +1627,8 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .gbas-outcome-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
 .gbas-outcome-actions a{font:700 9px 'Courier New',monospace;letter-spacing:.5px;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .gbas-outcome-actions a:hover{color:var(--accent)}
+
+.challenge-card-main small{font-size:10px;line-height:1.4;color:var(--muted)}
+.spar-card-context{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:#77695e;font:9px 'Courier New',monospace}
+.spar-card-context span{font-weight:700;letter-spacing:.7px;color:var(--accent)}
+.spar-card-context time{font:9px 'Courier New',monospace;color:var(--muted);text-align:right}
