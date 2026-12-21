@@ -151,6 +151,21 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
         if (moreExpanded) setMoreExpanded(false);
         else { setMoreOpen(false); moreTriggerRef.current?.focus(); }
       }
+      if (event.key === "Tab") {
+        const panel = morePanelRef.current;
+        if (!panel) return;
+        const focusable = Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+        if (!focusable.length) { event.preventDefault(); return; }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
       if (event.key === "ArrowUp" && event.target instanceof HTMLElement && event.target.closest("#area-mobile-more")) {
         event.preventDefault();
         setMoreExpanded(true);

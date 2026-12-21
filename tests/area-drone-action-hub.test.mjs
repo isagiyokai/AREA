@@ -49,6 +49,8 @@ test("More menu is dismissible from outside and restores keyboard focus", () => 
   assert.match(navigation, /moreTriggerRef = useRef/);
   assert.match(navigation, /morePanelRef = useRef/);
   assert.match(navigation, /firstItem\?\.focus\(\)/);
+  assert.match(navigation, /event\.key === "Tab"/);
+  assert.match(navigation, /!panel\.contains\(document\.activeElement\)/);
   assert.match(navigation, /aria-label="Close More menu"/);
   assert.match(navigation, /moreTriggerRef\.current\?\.focus\(\)/);
   assert.match(navigation, />Dock ↓<\/button>/);
