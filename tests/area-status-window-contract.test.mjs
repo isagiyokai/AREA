@@ -44,7 +44,8 @@ test("Status reports failed refreshes and offers an explicit retry", () => {
 test("Status window expands out of the drone position and respects reduced motion", () => {
   assert.match(css, /area-status-window-arrive/);
   assert.match(css, /transform-origin:bottom right/);
-  assert.match(css, /translate\(38vw,32vh\) scale\(\.08\)/);
+  assert.match(css, /translate\(calc\(50vw - 51px - 50%\),calc\(50vh - 51px - 50%\)\) scale\(\.08\)/);
+  assert.match(css, /translate\(calc\(50vw - 34px - 50%\),calc\(50vh - 106px - 50%\)\) scale\(\.08\)/);
   assert.match(css, /area-status-backdrop-arrive/);
   assert.match(css, /prefers-reduced-motion:reduce\)\{\.area-status-backdrop,\.area-status-window/);
 });
