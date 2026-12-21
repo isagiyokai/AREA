@@ -1622,3 +1622,8 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 @keyframes area-orbit-item{from{opacity:0;transform:translate(12px,14px) scale(.82)}to{opacity:1;transform:translate(0,0) scale(1)}}
 @media(max-width:680px){.area-status-controls{right:10px;bottom:82px}.area-status-drone{width:48px;height:48px}.area-drone-launcher{right:12px;bottom:calc(140px + env(safe-area-inset-bottom))}.area-drone-orb{min-width:194px;min-height:56px}}
 @media(prefers-reduced-motion:reduce){.area-drone-dismiss,.area-drone-launcher,.area-drone-orb{animation:none}.area-status-drone,.area-status-drone-mark,.area-status-drone-mark:before,.area-status-drone-mark:after,.area-status-drone-mark i,.area-status-drone-mark b,.area-status-drone-mark em,.area-status-drone-mark span{transition:none}}
+
+.area-status-error{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--paper-deep);font:10px/1.5 'Courier New',monospace;color:var(--ink)}
+.area-status-error button{min-height:36px;padding:0 12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:700 10px 'Courier New',monospace;cursor:pointer}
+.area-status-error button:disabled{opacity:.55;cursor:wait}
+@media(max-width:420px){.area-status-error{align-items:flex-start;flex-direction:column}}

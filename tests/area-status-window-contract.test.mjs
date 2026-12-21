@@ -31,3 +31,12 @@ test("Status keeps a compact AC summary and navigates directly to full pages", (
 test("Status refreshes its live wallet and progression summary whenever reopened", () => {
   assert.match(source, /useEffect\(\(\) => \{ if \(open\) void loadStatus\(\); \}, \[open, loadStatus\]\)/);
 });
+
+test("Status reports failed refreshes and offers an explicit retry", () => {
+  assert.match(source, /const \[statusError, setStatusError\] = useState\(""/);
+  assert.match(source, /catch \(reason\)/);
+  assert.match(source, /finally \{\s*setLoading\(false\);\s*\}/);
+  assert.match(source, /Some citizen details could not be refreshed/);
+  assert.match(source, /onClick=\{\(\) => void loadStatus\(\)\}/);
+  assert.match(css, /\.area-status-error/);
+});
