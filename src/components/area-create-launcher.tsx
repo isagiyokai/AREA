@@ -111,7 +111,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
   }
 
   return <>
-    {open && <><button type="button" className="area-drone-dismiss" aria-label="Close quick actions" onClick={onClose} /><div className="area-drone-launcher" role="group" aria-label="Quick actions">
+    {open && <><button type="button" className="area-drone-dismiss" aria-label="Close quick actions" onClick={onClose} /><div id="area-drone-quick-actions" className="area-drone-launcher" role="group" aria-label="Quick actions">
       <button type="button" className="area-drone-orb" onClick={onStatus}>
         <span className="area-drone-orb-icon" aria-hidden="true">◉</span>
         <span><strong>Status</strong><small>Your citizen record</small></span>

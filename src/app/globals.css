@@ -1590,7 +1590,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 
 /* Morphing status orbit: one control becomes the quick-action hub. */
 .area-status-controls{z-index:45;isolation:isolate}
-.area-status-controls:has(.area-status-drone.is-open){z-index:82}
+.area-status-controls.is-open{z-index:82}
 .area-status-drone{width:54px;height:54px;border-radius:50%;filter:drop-shadow(0 4px 8px #0005);transition:transform .34s cubic-bezier(.2,.8,.2,1),filter .34s ease}
 .area-status-drone:hover{transform:translateY(-2px) scale(1.035)}
 .area-status-drone-mark{position:relative;width:40px;height:40px;display:block;border:1px solid color-mix(in srgb,var(--ink) 72%,transparent);border-radius:50%;background:color-mix(in srgb,var(--paper) 84%,transparent);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--paper) 80%,transparent),0 3px 12px #0002;transition:transform .48s cubic-bezier(.2,.8,.2,1),border-radius .48s ease,background .3s ease}
@@ -1601,12 +1601,12 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .area-status-drone-mark em{transform:translate(-50%,-50%) translateY(15px)}
 .area-status-drone-mark span{transform:translate(-50%,-50%) translateX(-15px)}
 .area-status-drone-mark i:after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--accent)}
-.area-status-drone.is-open .area-status-drone-mark{transform:rotate(135deg) scale(.92);border-radius:13px;background:var(--paper);border-color:var(--accent)}
-.area-status-drone.is-open .area-status-drone-mark:before,.area-status-drone.is-open .area-status-drone-mark:after{width:25px;background:var(--accent)}
-.area-status-drone.is-open .area-status-drone-mark i{transform:translate(-50%,-50%) translateY(-13px) scale(1.15);background:var(--accent)}
-.area-status-drone.is-open .area-status-drone-mark b{transform:translate(-50%,-50%) translateX(13px) scale(1.15);background:var(--accent)}
-.area-status-drone.is-open .area-status-drone-mark em{transform:translate(-50%,-50%) translateY(13px) scale(1.15);background:var(--accent)}
-.area-status-drone.is-open .area-status-drone-mark span{transform:translate(-50%,-50%) translateX(-13px) scale(1.15);background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark{transform:rotate(0) scale(1.04);border-radius:14px;background:radial-gradient(circle,var(--accent) 0 3px,transparent 3.5px),var(--paper);border-color:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark:before,.area-status-drone.is-open .area-status-drone-mark:after{width:14px;background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark i{transform:translate(-50%,-50%) translate(-8px,-8px) scale(1.15);background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark b{transform:translate(-50%,-50%) translate(8px,-8px) scale(1.15);background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark em{transform:translate(-50%,-50%) translate(8px,8px) scale(1.15);background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark span{transform:translate(-50%,-50%) translate(-8px,8px) scale(1.15);background:var(--accent)}
 .area-status-drone.is-listening .area-status-drone-mark{box-shadow:0 0 0 5px color-mix(in srgb,var(--green) 15%,transparent),0 3px 12px #0002}
 .area-drone-dismiss{position:fixed;z-index:70;inset:0;width:100%;height:100%;padding:0;border:0;background:#090a080c;cursor:default;animation:area-orbit-dim .22s ease both}
 .area-drone-launcher{z-index:76;right:22px;bottom:calc(88px + env(safe-area-inset-bottom));gap:9px;pointer-events:none;animation:area-orbit-rise .34s cubic-bezier(.16,1,.3,1) both}
