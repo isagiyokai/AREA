@@ -3,15 +3,16 @@ import GbasGbosBoard from "@/components/gbas-gbos-board";
 export const dynamic="force-dynamic";
 export default async function GbasGbosPage(){
  const supabase=await createClient();
- let signedIn=false;let blockedUserIds:string[]=[];let areaClass:string|null=null;let economySettings:Record<string,number>={};let initialPosts:Parameters<typeof GbasGbosBoard>[0]["initialPosts"]=[];let initialChallenges:Parameters<typeof GbasGbosBoard>[0]["initialChallenges"]=[];
+ let signedIn=false;let blockedUserIds:string[]=[];let areaClass:string|null=null;let economySettings:Record<string,number>={};let initialPosts:Parameters<typeof GbasGbosBoard>[0]["initialPosts"]=[];let initialChallenges:Parameters<typeof GbasGbosBoard>[0]["initialChallenges"]=[];let recentOutcomes:Parameters<typeof GbasGbosBoard>[0]["recentOutcomes"]=[];
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();signedIn=!!user;
   if(user){const [{data:blocks},{data:profile}]=await Promise.all([supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id),supabase.from("profiles").select("area_class").eq("id",user.id).maybeSingle()]);blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);areaClass=profile?.area_class??null;}
   const {data:settings}=await supabase.from("area_economy_settings").select("setting_key,setting_value").in("setting_key",["gbas_gbos_level_2_cost_ac","gbas_gbos_level_3_cost_ac"]);for(const row of settings??[])economySettings[row.setting_key]=Number(row.setting_value);
   const blockedSet=new Set(blockedUserIds);
-  const [{data:posts},{data:challenges}]=await Promise.all([
+  const [{data:posts},{data:challenges},{data:outcomes}]=await Promise.all([
    supabase.from("posts").select("id,content,created_at,author_id,profiles(username,display_name,area_class)").is("community_id",null).is("community_hidden_at",null).order("created_at",{ascending:false}).limit(30),
-   supabase.from("argument_challenges").select("id,post_id,challenger_id,challenged_id,intensity,status,created_at,expires_at,posts!inner(id,content,community_id,community_hidden_at),challenger:profiles!argument_challenges_challenger_id_fkey(username,display_name),challenged:profiles!argument_challenges_challenged_id_fkey(username,display_name)").is("posts.community_id",null).is("posts.community_hidden_at",null).in("status",["pending","active"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30)
+   supabase.from("argument_challenges").select("id,post_id,challenger_id,challenged_id,intensity,status,created_at,expires_at,posts!inner(id,content,community_id,community_hidden_at),challenger:profiles!argument_challenges_challenger_id_fkey(username,display_name),challenged:profiles!argument_challenges_challenged_id_fkey(username,display_name)").is("posts.community_id",null).is("posts.community_hidden_at",null).in("status",["pending","active"]).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(30),
+   supabase.from("area_chronicle_entries").select("id,title,body,published_at,challenge_id,challenge:argument_challenges!area_chronicle_entries_challenge_id_fkey(post_id,challenger_id,challenged_id)").eq("status","published").eq("entry_type","outcome").not("challenge_id","is",null).order("published_at",{ascending:false}).limit(6)
   ]);
   const visiblePosts=(posts??[]).filter(p=>!blockedSet.has(p.author_id));
   const visibleChallenges=(challenges??[]).filter(c=>!blockedSet.has(c.challenger_id)&&!blockedSet.has(c.challenged_id));
@@ -20,6 +21,7 @@ export default async function GbasGbosPage(){
   const counts=new Map<string,number>();for(const r of replies??[])counts.set(r.post_id,(counts.get(r.post_id)??0)+1);
   initialPosts=visiblePosts.map(p=>({...p,replyCount:counts.get(p.id)??0})) as typeof initialPosts;
   initialChallenges=visibleChallenges as typeof initialChallenges;
+  recentOutcomes=(outcomes??[]).filter(entry=>{const source=Array.isArray(entry.challenge)?entry.challenge[0]:entry.challenge;return !!source&&!blockedSet.has(source.challenger_id)&&!blockedSet.has(source.challenged_id);}) as typeof recentOutcomes;
  }
- return <GbasGbosBoard initialPosts={initialPosts} initialChallenges={initialChallenges} signedIn={signedIn} areaClass={areaClass} economySettings={economySettings}/>;
+ return <GbasGbosBoard initialPosts={initialPosts} initialChallenges={initialChallenges} recentOutcomes={recentOutcomes} signedIn={signedIn} areaClass={areaClass} economySettings={economySettings}/>;
 }

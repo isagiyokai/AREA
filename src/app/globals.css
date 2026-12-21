@@ -1586,3 +1586,13 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .event-recap-panel textarea{width:100%;min-height:80px;padding:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical}
 .event-recap-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font:10px 'Courier New',monospace}
 .event-chronicle-link{margin:10px 0 0;font:10px 'Courier New',monospace;color:var(--accent)}
+
+.gbas-recent-outcomes{margin-top:18px;padding:16px;border:1px solid var(--line);background:var(--paper)}
+.gbas-recent-outcomes .gbas-section-head{margin-bottom:12px}
+.gbas-outcome-card{padding:12px 0;border-top:1px solid var(--line)}
+.gbas-outcome-card:first-of-type{border-top:0}
+.gbas-outcome-card h3{margin:7px 0 5px;font:700 16px/1.2 Georgia,serif;color:var(--ink)}
+.gbas-outcome-card p,.gbas-outcome-empty{margin:0;color:var(--muted);font:12px/1.55 Georgia,serif}
+.gbas-outcome-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.gbas-outcome-actions a{font:700 9px 'Courier New',monospace;letter-spacing:.5px;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.gbas-outcome-actions a:hover{color:var(--accent)}
