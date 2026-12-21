@@ -45,6 +45,17 @@ test("quick composer reuses the atomic poll publisher and existing post table", 
   assert.match(launcher, /event\.key === "Escape"/);
 });
 
+test("More menu is dismissible from outside and restores keyboard focus", () => {
+  assert.match(navigation, /moreTriggerRef = useRef/);
+  assert.match(navigation, /morePanelRef = useRef/);
+  assert.match(navigation, /firstItem\?\.focus\(\)/);
+  assert.match(navigation, /aria-label="Close More menu"/);
+  assert.match(navigation, /moreTriggerRef\.current\?\.focus\(\)/);
+  assert.match(navigation, />Dock ↓<\/button>/);
+  assert.match(css, /\.area-mobile-more\{position:fixed;z-index:82;/);
+  assert.match(css, /\.area-mobile-more-backdrop\{position:fixed;inset:0;z-index:81/);
+});
+
 test("navigation subscribes to recipient-scoped unread notifications and messages", () => {
   assert.match(navigation, /table: "notifications", filter: "recipient_id=eq\."/);
   assert.match(navigation, /table: "direct_messages", filter: "recipient_id=eq\."/);
