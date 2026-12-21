@@ -22,6 +22,7 @@ test("drone opens two distinct quick actions and preserves the status window", (
 
 test("the drone morphs into the action hub instead of exposing a separate close control", () => {
   assert.match(status, /className=\{"area-status-drone" \+ \(launcherOpen \? " is-open" : ""\)/);
+  assert.match(status, /aria-haspopup="true"/);
   assert.match(status, /aria-controls="area-drone-quick-actions"/);
   assert.match(status, /aria-label=\{launcherOpen \? "Close quick actions" : "Open AREA quick actions"\}/);
   assert.match(status, /area-status-drone-mark/);

@@ -195,7 +195,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   return <>
     <div className={launcherOpen ? "area-status-controls is-open" : "area-status-controls"}>
-      <button ref={triggerRef} type="button" className={"area-status-drone" + (launcherOpen ? " is-open" : "") + (voiceOn ? " is-listening" : "")} onClick={() => setLauncherOpen(value => !value)} aria-label={launcherOpen ? "Close quick actions" : "Open AREA quick actions"} aria-expanded={launcherOpen} aria-controls="area-drone-quick-actions" title={voiceOn ? "Citizen status · voice active" : "AREA quick actions"}>
+      <button ref={triggerRef} type="button" className={"area-status-drone" + (launcherOpen ? " is-open" : "") + (voiceOn ? " is-listening" : "")} onClick={() => setLauncherOpen(value => !value)} aria-label={launcherOpen ? "Close quick actions" : "Open AREA quick actions"} aria-haspopup="true" aria-expanded={launcherOpen} aria-controls="area-drone-quick-actions" title={voiceOn ? "Citizen status · voice active" : "AREA quick actions"}>
         <span className="area-status-drone-mark" aria-hidden="true"><i /><b /><em /><span /></span>
         <span className="area-status-drone-signal" aria-hidden="true" />
       </button>
