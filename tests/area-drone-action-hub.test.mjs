@@ -25,7 +25,7 @@ test("the drone morphs into the action hub instead of exposing a separate close 
   assert.match(status, /aria-label=\{launcherOpen \? "Close quick actions" : "Open AREA quick actions"\}/);
   assert.match(status, /area-status-drone-mark/);
   assert.match(status, /launcherWasOpen\.current && !launcherOpen && !open/);
-  assert.match(launcher, /className="area-drone-dismiss"/);
+  assert.match(launcher, /className="area-drone-dismiss" aria-hidden="true" tabIndex=\{-1\}/);
   assert.doesNotMatch(launcher, /area-drone-launcher-close/);
   assert.match(css, /\.area-status-drone\.is-open \.area-status-drone-mark/);
   assert.doesNotMatch(css, /area-status-drone\.is-open \.area-status-drone-mark\{transform:rotate\(135deg\)/);
