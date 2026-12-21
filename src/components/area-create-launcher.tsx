@@ -120,6 +120,10 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
         <span className="area-drone-orb-icon" aria-hidden="true">＋</span>
         <span><strong>Create</strong><small>Post or poll</small></span>
       </button>
+      <Link href="/events#event-create" className="area-drone-orb" onClick={onClose}>
+        <span className="area-drone-orb-icon" aria-hidden="true">◎</span>
+        <span><strong>Gather</strong><small>Host a meetup</small></span>
+      </Link>
     </div></>}
     {publishedPostId && <div className="area-create-success" role="status" aria-live="polite"><strong>{publishedLabel}</strong><Link href={"/p/" + publishedPostId}>View on the Street ↗</Link><button type="button" onClick={() => { setPublishedPostId(null); setPublishedLabel(""); }} aria-label="Dismiss publication confirmation">×</button></div>}
     {composerOpen && <div className="area-create-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeComposer(); }}>

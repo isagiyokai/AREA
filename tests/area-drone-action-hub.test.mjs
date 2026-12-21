@@ -2,13 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [status, launcher, navigation, feed, css, realtimeMigration] = await Promise.all([
+const [status, launcher, navigation, feed, css, realtimeMigration, events] = await Promise.all([
   readFile(new URL("../src/components/status-window.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/area-create-launcher.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/site-navigation.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/components/feed.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/globals.css", import.meta.url), "utf8"),
   readFile(new URL("../supabase/migrations/20261219165352_area_notifications_realtime.sql", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/events-board.tsx", import.meta.url), "utf8"),
 ]);
 
 test("drone opens two distinct quick actions and preserves the status window", () => {
@@ -32,6 +33,13 @@ test("the drone morphs into the action hub instead of exposing a separate close 
   assert.match(css, /\.area-status-controls\.is-open\{z-index:87\}/);
   assert.match(css, /area-orbit-rise/);
   assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+test("the drone offers a direct path into the existing gathering form", () => {
+  assert.match(launcher, /href="\/events#event-create"/);
+  assert.match(launcher, /<strong>Gather<\/strong>/);
+  assert.match(events, /id="event-create" className="event-create-panel"/);
+  assert.match(events, /create_area_event/);
 });
 
 test("quick composer reuses the atomic poll publisher and existing post table", () => {
