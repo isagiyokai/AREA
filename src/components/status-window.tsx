@@ -67,7 +67,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
 
   const launcherWasOpen = useRef(false);
   useEffect(() => {
-    if (launcherWasOpen.current && !launcherOpen && !open) triggerRef.current?.focus();
+    if (launcherWasOpen.current && !launcherOpen && !open && !document.querySelector(".area-create-dialog")) triggerRef.current?.focus();
     launcherWasOpen.current = launcherOpen;
   }, [launcherOpen, open]);
 
@@ -189,7 +189,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
         <span className="area-status-drone-signal" aria-hidden="true" />
       </button>
     </div>
-    <AreaCreateLauncher open={launcherOpen} onClose={() => setLauncherOpen(false)} onStatus={() => { setLauncherOpen(false); setOpen(true); }} />
+    <AreaCreateLauncher open={launcherOpen} onClose={() => { setLauncherOpen(false); triggerRef.current?.focus(); }} onStatus={() => { setLauncherOpen(false); setOpen(true); }} />
     {open && <div className="area-status-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section ref={dialogRef} tabIndex={-1} className="area-status-window" role="dialog" aria-modal="true" aria-labelledby="area-status-title">
         <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>
