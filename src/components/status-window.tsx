@@ -27,6 +27,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   const [promotion, setPromotion] = useState<Promotion | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [statusError, setStatusError] = useState("");
   const [voiceOn, setVoiceOn] = useState(false);
   const [voiceMessage, setVoiceMessage] = useState("");
   const recognition = useRef<SpeechRecognitionLike | null>(null);
@@ -39,22 +40,32 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   const loadStatus = useCallback(async () => {
     if (!signedIn) return;
     setLoading(true);
-    const sb = createClient();
-    const { data: auth } = await sb.auth.getUser();
-    const userId = auth.user?.id;
-    if (!userId) { setLoading(false); return; }
-    const [profileResult, walletResult, standingResult, promotionResult] = await Promise.all([
-      sb.from("profiles").select("username,display_name,area_class,area_grade,area_entry_tier").eq("id", userId).maybeSingle(),
-      sb.rpc("get_my_ac_wallet"),
-      sb.from("citizen_standing").select("standing_title,standing_rank,standing_points,yard_title,yard_rank").eq("user_id", userId).maybeSingle(),
-      sb.from("area_grade_promotion_progress").select("next_grade,progress_percent,qualified_posts,qualified_replies,active_days,distinct_responders,achievements,educated_endorsements,is_paused,pause_reason").eq("user_id", userId).maybeSingle(),
-    ]);
-    setCitizen(profileResult.data as Citizen | null);
-    const wallet = walletResult.data as { balance_ac?: number } | null;
-    setBalance(typeof wallet?.balance_ac === "number" ? wallet.balance_ac : null);
-    setStanding(standingResult.data as Standing | null);
-    setPromotion(promotionResult.data as Promotion | null);
-    setLoading(false);
+    setStatusError("");
+    try {
+      const sb = createClient();
+      const { data: auth, error: authError } = await sb.auth.getUser();
+      if (authError) throw authError;
+      const userId = auth.user?.id;
+      if (!userId) throw new Error("Your session could not be verified. Please sign in again.");
+      const [profileResult, walletResult, standingResult, promotionResult] = await Promise.all([
+        sb.from("profiles").select("username,display_name,area_class,area_grade,area_entry_tier").eq("id", userId).maybeSingle(),
+        sb.rpc("get_my_ac_wallet"),
+        sb.from("citizen_standing").select("standing_title,standing_rank,standing_points,yard_title,yard_rank").eq("user_id", userId).maybeSingle(),
+        sb.from("area_grade_promotion_progress").select("next_grade,progress_percent,qualified_posts,qualified_replies,active_days,distinct_responders,achievements,educated_endorsements,is_paused,pause_reason").eq("user_id", userId).maybeSingle(),
+      ]);
+      setCitizen(profileResult.data as Citizen | null);
+      const wallet = walletResult.data as { balance_ac?: number } | null;
+      setBalance(typeof wallet?.balance_ac === "number" ? wallet.balance_ac : null);
+      setStanding(standingResult.data as Standing | null);
+      setPromotion(promotionResult.data as Promotion | null);
+      if ([profileResult, walletResult, standingResult, promotionResult].some(result => result.error)) {
+        setStatusError("Some citizen details could not be refreshed. Try again.");
+      }
+    } catch (reason) {
+      setStatusError(reason instanceof Error ? reason.message : "Could not synchronise your citizen record. Check your connection and retry.");
+    } finally {
+      setLoading(false);
+    }
   }, [signedIn]);
 
   useEffect(() => {
@@ -64,6 +75,13 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   }, []);
 
   useEffect(() => { if (open) void loadStatus(); }, [open, loadStatus]);
+
+  const launcherWasOpen = useRef(false);
+  useEffect(() => {
+    if (launcherWasOpen.current && !launcherOpen && !open && !document.querySelector(".area-create-dialog")) triggerRef.current?.focus();
+    launcherWasOpen.current = launcherOpen;
+  }, [launcherOpen, open]);
+
   useEffect(() => {
     if (!open) {
       if (wasOpen.current) triggerRef.current?.focus();
@@ -176,13 +194,13 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   if (!signedIn) return null;
 
   return <>
-    <div className="area-status-controls">
-      <button ref={triggerRef} type="button" className={voiceOn ? "area-status-drone is-listening" : "area-status-drone"} onClick={() => setLauncherOpen(value => !value)} aria-label="Open AREA quick actions" aria-haspopup="true" aria-expanded={launcherOpen} title={voiceOn ? "Citizen status · voice active" : "Citizen status"}>
-        <span className="area-status-drone-logo" aria-hidden="true">⌘</span>
+    <div className={launcherOpen ? "area-status-controls is-open" : "area-status-controls"}>
+      <button ref={triggerRef} type="button" className={"area-status-drone" + (launcherOpen ? " is-open" : "") + (voiceOn ? " is-listening" : "")} onClick={() => setLauncherOpen(value => !value)} aria-label={launcherOpen ? "Close quick actions" : "Open AREA quick actions"} aria-haspopup="true" aria-expanded={launcherOpen} aria-controls="area-drone-quick-actions" title={voiceOn ? "Citizen status · voice active" : "AREA quick actions"}>
+        <span className="area-status-drone-mark" aria-hidden="true"><i /><b /><em /><span /></span>
         <span className="area-status-drone-signal" aria-hidden="true" />
       </button>
     </div>
-    <AreaCreateLauncher open={launcherOpen} onClose={() => setLauncherOpen(false)} onStatus={() => { setLauncherOpen(false); setOpen(true); }} />
+    <AreaCreateLauncher open={launcherOpen} onClose={() => { setLauncherOpen(false); triggerRef.current?.focus(); }} onStatus={() => { setLauncherOpen(false); setOpen(true); }} />
     {open && <div className="area-status-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <section ref={dialogRef} tabIndex={-1} className="area-status-window" role="dialog" aria-modal="true" aria-labelledby="area-status-title">
         <div className="area-status-topline"><span>AREA SYSTEM / CITIZEN RECORD</span><button type="button" onClick={() => setOpen(false)} aria-label="Close status window">×</button></div>
@@ -194,6 +212,7 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
           </button>
         </div>
         {voiceMessage && <p className="area-status-voice-message" role="status" aria-live="polite">{voiceMessage}</p>}
+        {statusError && <div className="area-status-error" role="alert"><span>{statusError}</span><button type="button" onClick={() => void loadStatus()} disabled={loading}>{loading ? "Retrying…" : "Retry"}</button></div>}
         {loading ? <div className="area-status-loading">Synchronising citizen record…</div> : <>
           <div className="area-status-identity"><div className="area-status-avatar">{(citizen?.display_name || "A").slice(0,1).toUpperCase()}</div><div><strong>{citizen?.display_name || "Citizen"}</strong><span>@{citizen?.username || "unknown"}</span></div><span className="area-status-class">{(citizen?.area_class || "UNCLASSIFIED").toUpperCase()}</span></div>
           <div className="area-status-grid">

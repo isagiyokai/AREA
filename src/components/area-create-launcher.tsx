@@ -111,17 +111,20 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
   }
 
   return <>
-    {open && <div className="area-drone-launcher" role="group" aria-label="Quick actions">
+    {open && <><button type="button" className="area-drone-dismiss" aria-hidden="true" tabIndex={-1} onClick={onClose} /><div id="area-drone-quick-actions" className="area-drone-launcher" role="group" aria-label="Quick actions">
       <button type="button" className="area-drone-orb" onClick={onStatus}>
         <span className="area-drone-orb-icon" aria-hidden="true">◉</span>
         <span><strong>Status</strong><small>Your citizen record</small></span>
       </button>
-      <button type="button" className="area-drone-orb" onClick={() => { setComposerOpen(true); setError(""); }}>
+      <button type="button" className="area-drone-orb" onClick={() => { setComposerOpen(true); setError(""); onClose(); }}>
         <span className="area-drone-orb-icon" aria-hidden="true">＋</span>
         <span><strong>Create</strong><small>Post or poll</small></span>
       </button>
-      <button type="button" className="area-drone-launcher-close" onClick={onClose} aria-label="Close quick actions">×</button>
-    </div>}
+      <Link href="/events#event-create" className="area-drone-orb" onClick={onClose}>
+        <span className="area-drone-orb-icon" aria-hidden="true">◎</span>
+        <span><strong>Gather</strong><small>Host a meetup</small></span>
+      </Link>
+    </div></>}
     {publishedPostId && <div className="area-create-success" role="status" aria-live="polite"><strong>{publishedLabel}</strong><Link href={"/p/" + publishedPostId}>View on the Street ↗</Link><button type="button" onClick={() => { setPublishedPostId(null); setPublishedLabel(""); }} aria-label="Dismiss publication confirmation">×</button></div>}
     {composerOpen && <div className="area-create-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeComposer(); }}>
       <section ref={dialogRef} className="area-create-dialog" role="dialog" aria-modal="true" aria-labelledby="area-create-title">

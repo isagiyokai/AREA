@@ -70,6 +70,8 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreExpanded, setMoreExpanded] = useState(false);
   const touchStartY = useRef<number | null>(null);
+  const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const morePanelRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setLiveUnread(unreadCount);
@@ -141,10 +143,28 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
 
   useEffect(() => {
     if (!moreOpen) return;
+    const firstItem = morePanelRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])");
+    firstItem?.focus();
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         if (moreExpanded) setMoreExpanded(false);
-        else setMoreOpen(false);
+        else { setMoreOpen(false); moreTriggerRef.current?.focus(); }
+      }
+      if (event.key === "Tab") {
+        const panel = morePanelRef.current;
+        if (!panel) return;
+        const focusable = Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+        if (!focusable.length) { event.preventDefault(); return; }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+          event.preventDefault();
+          first.focus();
+        }
       }
       if (event.key === "ArrowUp" && event.target instanceof HTMLElement && event.target.closest("#area-mobile-more")) {
         event.preventDefault();
@@ -208,30 +228,29 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
         {primary.slice(0, 4).map(item => (
           <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
         ))}
-        <button type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => { setMoreOpen(value => !value); setMoreExpanded(false); }}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span>{liveUnread + unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${liveUnread + unreadMessages} unread items`}>{liveUnread + unreadMessages > 9 ? "9+" : liveUnread + unreadMessages}</span>}</button>
+        <button ref={moreTriggerRef} type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => { setMoreOpen(value => !value); setMoreExpanded(false); }}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span>{liveUnread + unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${liveUnread + unreadMessages} unread items`}>{liveUnread + unreadMessages > 9 ? "9+" : liveUnread + unreadMessages}</span>}</button>
       </nav>
-      {moreOpen && moreExpanded && (
+      {moreOpen && (
         <button
           type="button"
           className="area-mobile-more-backdrop"
           aria-label="Close More menu"
-          onClick={() => { setMoreOpen(false); setMoreExpanded(false); }}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
+          onClick={() => { setMoreOpen(false); setMoreExpanded(false); moreTriggerRef.current?.focus(); }}
         />
       )}
       {moreOpen && (
         <nav
+          ref={morePanelRef}
           id="area-mobile-more"
           className={moreExpanded ? "area-mobile-more is-expanded" : "area-mobile-more"}
           aria-label="More AREA sections"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {moreExpanded && <div className="area-mobile-more-head" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-            <span className="mini-label">CHOOSE YOUR NEXT STOP · SWIPE DOWN TO DOCK</span>
-            <button type="button" onClick={() => setMoreExpanded(false)} aria-expanded="true">Collapse ↑</button>
-          </div>}
+          <div className="area-mobile-more-head" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+            <span className="mini-label">{moreExpanded ? "CHOOSE YOUR NEXT STOP · SWIPE DOWN TO DOCK" : "AREA / QUICK ACCESS · SWIPE UP TO EXPAND"}</span>
+            {moreExpanded ? <button type="button" onClick={() => setMoreExpanded(false)} aria-expanded="true">Dock ↓</button> : <span className="area-mobile-more-grip" aria-hidden="true" />}
+          </div>
           <div className="area-mobile-more-options">
             {mobileOptions.map((item, index) => (
               <Link key={item.href} href={item.href} style={{ animationDelay: `${index * 28}ms` }} className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }} aria-current={active(pathname, item.href) ? "page" : undefined}>

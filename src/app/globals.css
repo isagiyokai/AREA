@@ -768,7 +768,7 @@ button,a{touch-action:manipulation}
  .area-mobile-nav>a,.area-mobile-nav>button{min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:#625d55;font-size:10px;font-weight:700;text-align:center;white-space:nowrap;padding:5px 2px}
  .area-mobile-nav>a[aria-current="page"]{color:var(--accent);box-shadow:inset 0 2px var(--accent)}
  .area-mobile-nav>button{cursor:pointer}
- .area-mobile-more{position:fixed;z-index:79;left:10px;right:10px;bottom:calc(67px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:7px;background:var(--paper);border:1px solid var(--line);box-shadow:0 -8px 28px #211f1b20}
+ .area-mobile-more{position:fixed;z-index:82;left:10px;right:10px;bottom:calc(67px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:7px;background:var(--paper);border:1px solid var(--line);box-shadow:0 -8px 28px #211f1b20}
  .area-mobile-more a{min-height:44px;display:flex;align-items:center;padding:9px 11px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700}
  .shell>header.top{display:none}
  .shell{padding-left:15px;padding-right:15px}
@@ -872,8 +872,9 @@ button,a{touch-action:manipulation}
 @media(max-width:680px){
  .area-mobile-more-options{display:contents}
  .area-mobile-more.is-expanded{display:block;max-height:min(68vh,590px);overflow-y:auto;padding:12px 12px 14px;overscroll-behavior:contain;box-shadow:0 -12px 34px #211f1b30}
- .area-mobile-more-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 4px 8px;border-bottom:1px solid var(--line)}
- .area-mobile-more-head>span{font:9px 'Courier New',monospace;letter-spacing:1px;color:var(--muted)}
+ .area-mobile-more-head{grid-column:1/-1;min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+ .area-mobile-more-head>span:first-child{font:9px 'Courier New',monospace;letter-spacing:.8px;color:var(--muted)}
+ .area-mobile-more-grip{width:28px;height:3px;flex:0 0 28px;border-radius:3px;background:var(--muted);opacity:.65}
  .area-mobile-more-head>button{min-height:36px;padding:6px 10px;border:1px solid var(--line);background:var(--paper-deep);color:var(--ink);font:700 10px 'Courier New',monospace;cursor:pointer}
  .area-mobile-more.is-expanded .area-mobile-more-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:13px 2px 4px}
  .area-mobile-more-option.is-bubble{min-height:104px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:10px 5px;border:1px solid var(--line);background:var(--paper);text-align:center;box-shadow:2px 3px 0 #211f1b12;animation:area-bubble-arrive .2s ease-out both}
@@ -922,12 +923,27 @@ button,a{touch-action:manipulation}
 
 
 /* AREA citizen status system — a compact, data-first HUD. */
-.area-status-controls{position:fixed;z-index:45;right:24px;bottom:24px;display:flex;align-items:center}
-.area-status-drone{position:relative;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer;filter:drop-shadow(0 2px 3px #211f1b24);transition:transform .18s ease,filter .18s ease}
-.area-status-drone:hover{transform:translateY(-3px);filter:drop-shadow(0 5px 5px #211f1b35)}
-.area-status-drone:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:50%}
-.area-status-drone-logo{font:42px/.9 Georgia,serif;color:transparent;-webkit-text-stroke:1.45px var(--ink);text-stroke:1.45px var(--ink);transform:rotate(-90deg);transition:-webkit-text-stroke-color .18s ease,transform .18s ease}
-.area-status-drone:hover .area-status-drone-logo{transform:rotate(-90deg) scale(1.08);-webkit-text-stroke-color:var(--accent)}
+.area-status-controls{position:fixed;z-index:45;right:24px;bottom:24px;display:flex;align-items:center;isolation:isolate}
+.area-status-controls.is-open{z-index:87}
+.area-status-drone{position:relative;width:54px;height:54px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;filter:drop-shadow(0 4px 8px #0005);transition:transform .34s cubic-bezier(.2,.8,.2,1),filter .34s ease}
+.area-status-drone:hover{transform:translateY(-2px) scale(1.035)}
+.area-status-drone:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.area-status-drone-mark{position:relative;width:40px;height:40px;display:block;border:1px solid color-mix(in srgb,var(--ink) 72%,transparent);border-radius:50%;background:color-mix(in srgb,var(--paper) 84%,transparent);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--paper) 80%,transparent),0 3px 12px #0002;transition:transform .48s cubic-bezier(.2,.8,.2,1),border-radius .48s ease,background .3s ease}
+.area-status-drone-mark:before,.area-status-drone-mark:after{content:"";position:absolute;left:50%;top:50%;width:31px;height:1px;background:var(--ink);transform:translate(-50%,-50%);transition:transform .48s cubic-bezier(.2,.8,.2,1),width .48s ease}
+.area-status-drone-mark:after{transform:translate(-50%,-50%) rotate(90deg)}
+.area-status-drone-mark i,.area-status-drone-mark b,.area-status-drone-mark em,.area-status-drone-mark span{position:absolute;z-index:1;left:50%;top:50%;width:8px;height:8px;border:1.4px solid var(--ink);border-radius:50%;background:var(--paper);transform:translate(-50%,-50%) translateY(-15px);transition:transform .48s cubic-bezier(.2,.8,.2,1),background .25s ease,border-color .25s ease}
+.area-status-drone-mark b{transform:translate(-50%,-50%) translateX(15px)}
+.area-status-drone-mark em{transform:translate(-50%,-50%) translateY(15px)}
+.area-status-drone-mark span{transform:translate(-50%,-50%) translateX(-15px)}
+.area-status-drone-mark i:after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark{transform:rotate(0) scale(1.04);border-radius:14px;background:radial-gradient(circle,var(--accent) 0 3px,transparent 3.5px),var(--paper);border-color:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark:before,.area-status-drone.is-open .area-status-drone-mark:after{width:14px;background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark i{transform:translate(-50%,-50%) translate(-8px,-8px) scale(1.15);background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark b{transform:translate(-50%,-50%) translate(8px,-8px) scale(1.15);background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark em{transform:translate(-50%,-50%) translate(8px,8px) scale(1.15);background:var(--accent)}
+.area-status-drone.is-open .area-status-drone-mark span{transform:translate(-50%,-50%) translate(-8px,8px) scale(1.15);background:var(--accent)}
+.area-status-drone.is-listening .area-status-drone-mark{box-shadow:0 0 0 5px color-mix(in srgb,var(--green) 15%,transparent),0 3px 12px #0002}
+.area-status-drone.is-open{filter:drop-shadow(0 6px 12px #0006)}
 .area-status-drone-signal{position:absolute;right:5px;top:5px;width:6px;height:6px;border:1px solid var(--bg);border-radius:50%;background:var(--line)}
 .area-status-drone.is-listening .area-status-drone-signal{background:var(--green);box-shadow:0 0 0 3px #246b5022}
 .area-status-voice-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -940,8 +956,14 @@ button,a{touch-action:manipulation}
 .area-status-voice-indicator{width:7px;height:7px;border:1px solid currentColor;border-radius:50%;background:transparent}
 .area-status-voice-toggle.is-listening .area-status-voice-indicator{background:var(--green)}
 .area-status-voice-message{margin:8px 0 0;color:var(--muted);font:10px/1.4 'Courier New',monospace}
-.area-status-backdrop{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:18px;background:#151411b8;overscroll-behavior:contain}
-.area-status-window{width:min(560px,100%);max-height:min(760px,calc(100dvh - 36px));overflow:auto;padding:19px;background:var(--paper);border:1px solid var(--ink);box-shadow:9px 9px 0 #0006;color:var(--ink)}
+.area-status-error{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--paper-deep);font:10px/1.5 'Courier New',monospace;color:var(--ink)}
+.area-status-error button{min-height:36px;padding:0 12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:700 10px 'Courier New',monospace;cursor:pointer}
+.area-status-error button:disabled{opacity:.55;cursor:wait}
+.area-status-backdrop{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:18px;background:#151411b8;overscroll-behavior:contain;animation:area-status-backdrop-arrive .2s ease both}
+.area-status-window{width:min(560px,100%);max-height:min(760px,calc(100dvh - 36px));overflow:auto;padding:19px;background:var(--paper);border:1px solid var(--ink);box-shadow:9px 9px 0 #0006;color:var(--ink);transform-origin:bottom right;animation:area-status-window-arrive .48s cubic-bezier(.16,1,.3,1) both}
+@keyframes area-status-backdrop-arrive{from{opacity:0}to{opacity:1}}
+@keyframes area-status-window-arrive{from{opacity:0;transform:translate(calc(50vw - 51px - 50%),calc(50vh - 51px - 50%)) scale(.08);border-radius:50%}to{opacity:1;transform:translate(0,0) scale(1);border-radius:0}}
+@keyframes area-status-window-arrive-mobile{from{opacity:0;transform:translate(calc(50vw - 34px - 50%),calc(50vh - 106px - 50%)) scale(.08);border-radius:50%}to{opacity:1;transform:translate(0,0) scale(1);border-radius:0}}
 .area-status-topline,.area-status-heading,.area-status-identity,.area-status-bottom,.area-status-links{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .area-status-topline{padding-bottom:10px;border-bottom:1px solid var(--line);font:9px 'Courier New',monospace;letter-spacing:1px;color:var(--muted)}
 .area-status-topline button{width:32px;height:32px;border:1px solid var(--line);background:transparent;color:var(--ink);font:22px/1 Arial;cursor:pointer}
@@ -967,8 +989,9 @@ button,a{touch-action:manipulation}
 .area-status-links a{min-height:36px;display:inline-flex;align-items:center;padding:0 10px;border:1px solid var(--line);font:10px 'Courier New',monospace}
 .area-status-links a:hover{border-color:var(--accent);color:var(--accent)}
 .area-status-footnote,.area-status-loading{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font:10px/1.5 'Courier New',monospace;color:var(--muted)}
-@media(max-width:680px){.area-status-controls{right:12px;bottom:82px}.area-status-drone{width:44px;height:44px}.area-status-drone-logo{font-size:39px}.area-status-backdrop{padding:10px}.area-status-window{padding:14px;max-height:calc(100dvh - 20px)}.area-status-grid article{min-height:84px;padding:9px}.area-status-identity strong{font-size:14px}.area-status-voice-row{align-items:flex-start;flex-direction:column}.area-status-voice-toggle{align-self:flex-start}}
-@media(prefers-reduced-motion:reduce){.area-status-drone,.area-status-drone-logo{transition:none}}
+@media(max-width:680px){.area-status-controls{right:10px;bottom:82px}.area-status-drone{width:48px;height:48px}.area-status-backdrop{padding:10px}.area-status-window{padding:14px;max-height:calc(100dvh - 20px);animation-name:area-status-window-arrive-mobile;animation-duration:.42s}.area-status-grid article{min-height:84px;padding:9px}.area-status-identity strong{font-size:14px}.area-status-voice-row{align-items:flex-start;flex-direction:column}.area-status-voice-toggle{align-self:flex-start}}
+@media(max-width:420px){.area-status-error{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.area-status-drone,.area-status-drone-mark,.area-status-drone-mark:before,.area-status-drone-mark:after,.area-status-drone-mark i,.area-status-drone-mark b,.area-status-drone-mark em,.area-status-drone-mark span{transition:none}}
 
  
 /* Street + private-line layout pass: one global navigation, clearer reading rhythm. */
@@ -1314,7 +1337,7 @@ button,a{touch-action:manipulation}
 @media(max-width:680px){
  .area-mobile-more-backdrop{position:fixed;inset:0;z-index:81;border:0;padding:0;background:rgba(24,22,19,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:area-more-backdrop-in .16s ease-out both;cursor:pointer}
  .area-mobile-more.is-expanded{position:fixed;z-index:82;top:50%;bottom:auto;left:50%;right:auto;width:min(640px,calc(100vw - 28px));max-height:min(72vh,620px);transform:translate(-50%,-50%);overflow-y:auto;overscroll-behavior:contain;padding:12px;background:transparent;border:0;box-shadow:none}
- .area-mobile-more.is-expanded .area-mobile-more-head{padding:3px 5px 10px;border-color:rgba(255,255,255,.28);color:#fff}
+ .area-mobile-more.is-expanded .area-mobile-more-head{margin-bottom:0;padding:3px 5px 10px;border-color:rgba(255,255,255,.28);color:#fff}
  .area-mobile-more.is-expanded .area-mobile-more-head>span{color:#fff;text-shadow:0 1px 3px #0008}
  .area-mobile-more.is-expanded .area-mobile-more-head>button{background:var(--paper);border-color:var(--line)}
  .area-mobile-more.is-expanded .area-mobile-more-options{padding-top:14px}
@@ -1463,12 +1486,19 @@ button,a{touch-action:manipulation}
 
 
 /* Drone action hub + focused composer */
-.area-drone-launcher{position:fixed;z-index:75;right:22px;bottom:calc(94px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:10px;animation:area-orb-in .18s ease-out}
-.area-drone-orb{display:flex;align-items:center;gap:12px;min-width:190px;padding:10px 16px 10px 10px;border:1px solid var(--line,#3b3b3b);border-radius:999px;background:var(--panel,#111);color:inherit;text-align:left;box-shadow:0 12px 34px #0007;cursor:pointer;transition:transform .16s ease,border-color .16s ease}
-.area-drone-orb:hover,.area-drone-orb:focus-visible{transform:translateX(-4px);border-color:var(--accent,#b7d46a);outline:none}
-.area-drone-orb-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line,#444);border-radius:50%;font-size:21px}
-.area-drone-orb strong,.area-drone-orb small{display:block}.area-drone-orb strong{font-size:13px;letter-spacing:.04em}.area-drone-orb small{margin-top:2px;color:var(--muted,#999);font-size:11px}
-.area-drone-launcher-close{width:30px;height:30px;border:1px solid var(--line,#444);border-radius:50%;background:var(--panel,#111);color:inherit;font-size:19px;cursor:pointer}
+.area-drone-dismiss{position:fixed;z-index:84;inset:0;width:100%;height:100%;padding:0;border:0;background:#090a080c;cursor:default;animation:area-orbit-dim .22s ease both}
+.area-drone-launcher{position:fixed;z-index:86;right:22px;bottom:calc(88px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:none;animation:area-orbit-rise .34s cubic-bezier(.16,1,.3,1) both}
+.area-drone-orb{position:relative;display:flex;align-items:center;gap:12px;pointer-events:auto;min-width:202px;min-height:58px;padding:8px 15px 8px 9px;border:1px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);text-align:left;box-shadow:5px 5px 0 #0004;cursor:pointer;transform-origin:bottom right;animation:area-orbit-item .42s cubic-bezier(.16,1,.3,1) both;transition:transform .16s ease,border-color .16s ease}
+.area-drone-orb:nth-child(2){animation-delay:45ms}
+.area-drone-orb:nth-child(3){animation-delay:90ms}
+.area-drone-orb:hover,.area-drone-orb:focus-visible{transform:translateX(-5px) translateY(-2px);border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px}
+.area-drone-orb-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid var(--line);border-radius:12px;background:var(--paper-deep);font:23px/1 Georgia,serif}
+.area-drone-orb strong,.area-drone-orb small{display:block}
+.area-drone-orb strong{font:700 13px Georgia,serif;letter-spacing:0}
+.area-drone-orb small{margin-top:2px;color:var(--muted);font:10px 'Courier New',monospace}
+@keyframes area-orbit-dim{from{opacity:0}to{opacity:1}}
+@keyframes area-orbit-rise{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes area-orbit-item{from{opacity:0;transform:translate(12px,14px) scale(.82)}to{opacity:1;transform:translate(0,0) scale(1)}}
 .area-create-backdrop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:#050505b8;backdrop-filter:blur(5px)}
 .area-create-dialog{width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;padding:22px;border:1px solid var(--line,#444);border-radius:18px;background:var(--panel,#111);color:inherit;box-shadow:0 24px 80px #0009}
 .area-create-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.area-create-head h2{margin:6px 0 16px;font-size:clamp(20px,4vw,27px);letter-spacing:-.03em}.area-create-head>button{width:34px;height:34px;border:1px solid var(--line,#444);border-radius:50%;background:transparent;color:inherit;font-size:22px;cursor:pointer}
@@ -1480,9 +1510,9 @@ button,a{touch-action:manipulation}
 .area-create-add-option{margin:5px 0 12px;border:0;background:transparent;color:var(--accent,#b7d46a);font:inherit;font-size:12px;cursor:pointer}
 .area-create-duration{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--line,#333);font-size:12px}.area-create-duration select{padding:8px;border:1px solid var(--line,#444);border-radius:8px;background:var(--panel,#111);color:inherit}
 .area-create-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}.area-create-foot>span{color:var(--muted,#999);font-size:11px}.area-create-error{padding:10px;border-left:3px solid #c66;background:#c66110;color:inherit;font-size:12px}
-@keyframes area-orb-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:600px){.area-drone-launcher{right:12px;bottom:calc(82px + env(safe-area-inset-bottom))}.area-create-backdrop{align-items:end;padding:8px}.area-create-dialog{max-height:92dvh;padding:18px;border-radius:18px 18px 12px 12px}.area-create-foot{align-items:flex-end}.area-create-foot>span{max-width:45%}}
-@media(prefers-reduced-motion:reduce){.area-drone-launcher,.area-drone-orb{animation:none;transition:none}}
+@media(max-width:680px){.area-drone-launcher{right:12px;bottom:calc(140px + env(safe-area-inset-bottom))}.area-drone-orb{min-width:194px;min-height:56px}}
+@media(max-width:600px){.area-create-backdrop{align-items:end;padding:8px}.area-create-dialog{max-height:92dvh;padding:18px;border-radius:18px 18px 12px 12px}.area-create-foot{align-items:flex-end}.area-create-foot>span{max-width:45%}}
+@media(prefers-reduced-motion:reduce){.area-status-backdrop,.area-status-window,.area-drone-dismiss,.area-drone-launcher,.area-drone-orb{animation:none}.area-drone-orb{transition:none}.area-status-drone,.area-status-drone-mark,.area-status-drone-mark:before,.area-status-drone-mark:after,.area-status-drone-mark i,.area-status-drone-mark b,.area-status-drone-mark em,.area-status-drone-mark span{transition:none}}
 
 .area-new-posts-notice{position:sticky;top:10px;z-index:12;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;padding:11px 14px;border:1px solid var(--line,#444);border-radius:10px;background:var(--panel,#111);box-shadow:0 8px 24px #0004;font-size:12px}
 .area-new-posts-notice span{font-weight:700}.area-new-posts-notice button{border:0;background:transparent;color:var(--accent,#b7d46a);font:inherit;font-weight:700;cursor:pointer}
@@ -1586,3 +1616,4 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .event-recap-panel textarea{width:100%;min-height:80px;padding:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical}
 .event-recap-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font:10px 'Courier New',monospace}
 .event-chronicle-link{margin:10px 0 0;font:10px 'Courier New',monospace;color:var(--accent)}
+

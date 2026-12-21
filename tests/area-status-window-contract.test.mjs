@@ -31,3 +31,21 @@ test("Status keeps a compact AC summary and navigates directly to full pages", (
 test("Status refreshes its live wallet and progression summary whenever reopened", () => {
   assert.match(source, /useEffect\(\(\) => \{ if \(open\) void loadStatus\(\); \}, \[open, loadStatus\]\)/);
 });
+
+test("Status reports failed refreshes and offers an explicit retry", () => {
+  assert.match(source, /const \[statusError, setStatusError\] = useState\(""/);
+  assert.match(source, /catch \(reason\)/);
+  assert.match(source, /finally \{\s*setLoading\(false\);\s*\}/);
+  assert.match(source, /Some citizen details could not be refreshed/);
+  assert.match(source, /onClick=\{\(\) => void loadStatus\(\)\}/);
+  assert.match(css, /\.area-status-error/);
+});
+
+test("Status window expands out of the drone position and respects reduced motion", () => {
+  assert.match(css, /area-status-window-arrive/);
+  assert.match(css, /transform-origin:bottom right/);
+  assert.match(css, /translate\(calc\(50vw - 51px - 50%\),calc\(50vh - 51px - 50%\)\) scale\(\.08\)/);
+  assert.match(css, /translate\(calc\(50vw - 34px - 50%\),calc\(50vh - 106px - 50%\)\) scale\(\.08\)/);
+  assert.match(css, /area-status-backdrop-arrive/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.area-status-backdrop,\.area-status-window/);
+});
