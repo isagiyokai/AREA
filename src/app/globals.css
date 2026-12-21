@@ -1627,3 +1627,11 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .area-status-error button{min-height:36px;padding:0 12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:700 10px 'Courier New',monospace;cursor:pointer}
 .area-status-error button:disabled{opacity:.55;cursor:wait}
 @media(max-width:420px){.area-status-error{align-items:flex-start;flex-direction:column}}
+
+@media(max-width:680px){
+ .area-mobile-more-head{grid-column:1/-1;min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+ .area-mobile-more-head>span:first-child{font:9px 'Courier New',monospace;letter-spacing:.8px;color:var(--muted)}
+ .area-mobile-more-grip{width:28px;height:3px;flex:0 0 28px;border-radius:3px;background:var(--muted);opacity:.65}
+ .area-mobile-more.is-expanded .area-mobile-more-head{margin-bottom:0;padding:3px 5px 10px;border-color:rgba(255,255,255,.28)}
+ .area-mobile-more.is-expanded .area-mobile-more-head>span:first-child{color:#fff;text-shadow:0 1px 3px #0008}
+}

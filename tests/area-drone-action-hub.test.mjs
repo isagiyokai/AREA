@@ -62,6 +62,8 @@ test("More menu is dismissible from outside and restores keyboard focus", () => 
   assert.match(navigation, /aria-label="Close More menu"/);
   assert.match(navigation, /moreTriggerRef\.current\?\.focus\(\)/);
   assert.match(navigation, />Dock ↓<\/button>/);
+  assert.match(navigation, /AREA \/ QUICK ACCESS · SWIPE UP TO EXPAND/);
+  assert.match(css, /\.area-mobile-more-grip/);
   assert.match(css, /\.area-mobile-more\{position:fixed;z-index:82;/);
   assert.match(css, /\.area-mobile-more-backdrop\{position:fixed;inset:0;z-index:81/);
 });

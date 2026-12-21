@@ -247,10 +247,10 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {moreExpanded && <div className="area-mobile-more-head" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-            <span className="mini-label">CHOOSE YOUR NEXT STOP · SWIPE DOWN TO DOCK</span>
-            <button type="button" onClick={() => setMoreExpanded(false)} aria-expanded="true">Dock ↓</button>
-          </div>}
+          <div className="area-mobile-more-head" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+            <span className="mini-label">{moreExpanded ? "CHOOSE YOUR NEXT STOP · SWIPE DOWN TO DOCK" : "AREA / QUICK ACCESS · SWIPE UP TO EXPAND"}</span>
+            {moreExpanded ? <button type="button" onClick={() => setMoreExpanded(false)} aria-expanded="true">Dock ↓</button> : <span className="area-mobile-more-grip" aria-hidden="true" />}
+          </div>
           <div className="area-mobile-more-options">
             {mobileOptions.map((item, index) => (
               <Link key={item.href} href={item.href} style={{ animationDelay: `${index * 28}ms` }} className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }} aria-current={active(pathname, item.href) ? "page" : undefined}>
