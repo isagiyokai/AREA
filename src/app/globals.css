@@ -1590,7 +1590,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 
 /* Morphing status orbit: one control becomes the quick-action hub. */
 .area-status-controls{z-index:45;isolation:isolate}
-.area-status-controls.is-open{z-index:82}
+.area-status-controls.is-open{z-index:87}
 .area-status-drone{width:54px;height:54px;border-radius:50%;filter:drop-shadow(0 4px 8px #0005);transition:transform .34s cubic-bezier(.2,.8,.2,1),filter .34s ease}
 .area-status-drone:hover{transform:translateY(-2px) scale(1.035)}
 .area-status-drone-mark{position:relative;width:40px;height:40px;display:block;border:1px solid color-mix(in srgb,var(--ink) 72%,transparent);border-radius:50%;background:color-mix(in srgb,var(--paper) 84%,transparent);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--paper) 80%,transparent),0 3px 12px #0002;transition:transform .48s cubic-bezier(.2,.8,.2,1),border-radius .48s ease,background .3s ease}
@@ -1608,8 +1608,8 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .area-status-drone.is-open .area-status-drone-mark em{transform:translate(-50%,-50%) translate(8px,8px) scale(1.15);background:var(--accent)}
 .area-status-drone.is-open .area-status-drone-mark span{transform:translate(-50%,-50%) translate(-8px,8px) scale(1.15);background:var(--accent)}
 .area-status-drone.is-listening .area-status-drone-mark{box-shadow:0 0 0 5px color-mix(in srgb,var(--green) 15%,transparent),0 3px 12px #0002}
-.area-drone-dismiss{position:fixed;z-index:70;inset:0;width:100%;height:100%;padding:0;border:0;background:#090a080c;cursor:default;animation:area-orbit-dim .22s ease both}
-.area-drone-launcher{z-index:76;right:22px;bottom:calc(88px + env(safe-area-inset-bottom));gap:9px;pointer-events:none;animation:area-orbit-rise .34s cubic-bezier(.16,1,.3,1) both}
+.area-drone-dismiss{position:fixed;z-index:84;inset:0;width:100%;height:100%;padding:0;border:0;background:#090a080c;cursor:default;animation:area-orbit-dim .22s ease both}
+.area-drone-launcher{z-index:86;right:22px;bottom:calc(88px + env(safe-area-inset-bottom));gap:9px;pointer-events:none;animation:area-orbit-rise .34s cubic-bezier(.16,1,.3,1) both}
 .area-drone-orb{position:relative;pointer-events:auto;min-width:202px;min-height:58px;padding:8px 15px 8px 9px;border-radius:18px;background:var(--paper);color:var(--ink);border-color:var(--ink);box-shadow:5px 5px 0 #0004;transform-origin:bottom right;animation:area-orbit-item .42s cubic-bezier(.16,1,.3,1) both}
 .area-drone-orb:nth-child(2){animation-delay:45ms}
 .area-drone-orb:hover,.area-drone-orb:focus-visible{transform:translateX(-5px) translateY(-2px);border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:2px}
