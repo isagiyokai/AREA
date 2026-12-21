@@ -40,3 +40,11 @@ test("Status reports failed refreshes and offers an explicit retry", () => {
   assert.match(source, /onClick=\{\(\) => void loadStatus\(\)\}/);
   assert.match(css, /\.area-status-error/);
 });
+
+test("Status window expands out of the drone position and respects reduced motion", () => {
+  assert.match(css, /area-status-window-arrive/);
+  assert.match(css, /transform-origin:bottom right/);
+  assert.match(css, /translate\(38vw,32vh\) scale\(\.08\)/);
+  assert.match(css, /area-status-backdrop-arrive/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\.area-status-backdrop,\.area-status-window/);
+});
