@@ -64,6 +64,13 @@ export default function StatusWindow({ signedIn }: { signedIn: boolean }) {
   }, []);
 
   useEffect(() => { if (open) void loadStatus(); }, [open, loadStatus]);
+
+  const launcherWasOpen = useRef(false);
+  useEffect(() => {
+    if (launcherWasOpen.current && !launcherOpen && !open) triggerRef.current?.focus();
+    launcherWasOpen.current = launcherOpen;
+  }, [launcherOpen, open]);
+
   useEffect(() => {
     if (!open) {
       if (wasOpen.current) triggerRef.current?.focus();

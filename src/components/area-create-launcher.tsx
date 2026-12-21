@@ -116,7 +116,7 @@ export default function AreaCreateLauncher({ open, onClose, onStatus }: { open: 
         <span className="area-drone-orb-icon" aria-hidden="true">◉</span>
         <span><strong>Status</strong><small>Your citizen record</small></span>
       </button>
-      <button type="button" className="area-drone-orb" onClick={() => { setComposerOpen(true); setError(""); }}>
+      <button type="button" className="area-drone-orb" onClick={() => { setComposerOpen(true); setError(""); onClose(); }}>
         <span className="area-drone-orb-icon" aria-hidden="true">＋</span>
         <span><strong>Create</strong><small>Post or poll</small></span>
       </button>

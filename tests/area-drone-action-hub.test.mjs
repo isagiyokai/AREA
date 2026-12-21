@@ -19,6 +19,18 @@ test("drone opens two distinct quick actions and preserves the status window", (
   assert.match(launcher, /<strong>Create<\/strong>/);
 });
 
+test("the drone morphs into the action hub instead of exposing a separate close control", () => {
+  assert.match(status, /className=\{"area-status-drone" \+ \(launcherOpen \? " is-open" : ""\)/);
+  assert.match(status, /aria-label=\{launcherOpen \? "Close quick actions" : "Open AREA quick actions"\}/);
+  assert.match(status, /area-status-drone-mark/);
+  assert.match(status, /launcherWasOpen\.current && !launcherOpen && !open/);
+  assert.match(launcher, /className="area-drone-dismiss"/);
+  assert.doesNotMatch(launcher, /area-drone-launcher-close/);
+  assert.match(css, /\.area-status-drone\.is-open \.area-status-drone-mark/);
+  assert.match(css, /area-orbit-rise/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
 test("quick composer reuses the atomic poll publisher and existing post table", () => {
   assert.match(launcher, /sb\.rpc\("publish_area_poll"/);
   assert.match(launcher, /sb\.from\("posts"\)\.insert/);
