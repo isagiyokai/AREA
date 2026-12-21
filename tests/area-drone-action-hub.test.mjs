@@ -32,6 +32,7 @@ test("the drone morphs into the action hub instead of exposing a separate close 
   assert.doesNotMatch(css, /area-status-drone\.is-open \.area-status-drone-mark\{transform:rotate\(135deg\)/);
   assert.match(css, /\.area-status-controls\.is-open\{z-index:87\}/);
   assert.match(css, /area-orbit-rise/);
+  assert.match(css, /\.area-drone-orb:nth-child\(3\)\{animation-delay:90ms\}/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
 
