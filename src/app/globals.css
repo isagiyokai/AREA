@@ -1632,3 +1632,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent}
 .spar-card-context{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:#77695e;font:9px 'Courier New',monospace}
 .spar-card-context span{font-weight:700;letter-spacing:.7px;color:var(--accent)}
 .spar-card-context time{font:9px 'Courier New',monospace;color:var(--muted);text-align:right}
+
+/* Personal return path: commitments and unread signals, not artificial streaks. */
+.return-path-block{display:grid;gap:9px;margin-bottom:18px}
+.return-path-block .open-invite-list{margin-top:2px}
