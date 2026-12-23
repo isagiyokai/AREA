@@ -24,6 +24,7 @@ export default async function Home() {
  let citizenGrade:string|null=null;
  let citizenClass:string|null=null;
  let promotionProgress:PromotionProgress|null=null;
+ let hasActiveTerritories:boolean|null=null;
  let streetPulse:StreetPulse[]=[];
  let openHangouts:OpenHangout[]=[];
  let liveArguments:LiveArgument[]=[];
@@ -43,6 +44,7 @@ export default async function Home() {
      supabase.from("agbero_memberships").select("id").eq("citizen_id",user.id).eq("status","inside").maybeSingle(),
      supabase.from("agbero_territories").select("id",{count:"exact",head:true}).eq("active",true)
     ]);
+    hasActiveTerritories=activeTerritoryCount===null?null:activeTerritoryCount>0;
     if(!activeTerritory&&(activeTerritoryCount??0)>0)redirect("/territories");
     const {data:progress}=await supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle();
     promotionProgress=(progress??null) as PromotionProgress|null;
@@ -146,7 +148,13 @@ export default async function Home() {
      <Link className="rail-next-link" href="/fsocietyelliot">Open owner console ↗</Link>
     </div> : <div className="rail-block start-block rail-next-move">
      <span className="mini-label">YOUR NEXT MOVE</span>
-     {promotionProgress ? <>
+     {hasActiveTerritories===false ? <>
+      <span className="mini-label">THE FIRST CORNER</span>
+      <h2>There is no territory yet.</h2>
+      <p>Every society needs somewhere to gather. Establish the first corner, give it a name and start with open, free passage. You can still post and meet people before you found it.</p>
+      <Link className="rail-next-link" href="/territories">Found the first territory ↗</Link>
+      <Link className="rail-next-secondary" href="#feed">Make your first mark ↗</Link>
+     </> : promotionProgress ? <>
       <span className="rail-current-grade">CURRENT GRADE / {promotionProgress.current_grade.toUpperCase()}</span>
       <h2>{promotionProgress.next_grade}</h2>
       <div className="rail-progress-head"><span>GRADE PROGRESS</span><strong>{promotionProgress.progress_percent}%</strong></div>
