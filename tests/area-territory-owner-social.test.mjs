@@ -17,8 +17,7 @@ test("territory owners count as present for social participation without enterin
     "public.redeem_area_community_invite",
     "public.request_area_community_join",
   ]) {
-    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const start = migration.search(new RegExp("create or replace function " + escaped, "i"));
+    const start = migration.toLowerCase().indexOf("create or replace function " + name.toLowerCase());
     assert.notEqual(start, -1, name + " must be replaced in the migration");
     const next = migration.indexOf("create or replace function ", start + 1);
     const body = migration.slice(start, next === -1 ? migration.length : next);
