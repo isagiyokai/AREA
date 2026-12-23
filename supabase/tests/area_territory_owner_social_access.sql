@@ -117,7 +117,7 @@ begin
   where sender_id=auth.uid();
   if v_owner_messages<>1 then raise exception 'Owner Commons message was not persisted.'; end if;
 end;
-$;
+$$;
 
 reset role;
 insert into public.agbero_memberships(citizen_id,status)
@@ -125,13 +125,13 @@ values ('50000000-0000-4000-8000-000000000002','inside');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','50000000-0000-4000-8000-000000000002',true);
 
-do $
+do $$
 begin
   insert into public.area_society_chat_messages(sender_id,body)
   values (auth.uid(),'A citizen inside a territory can still use the Commons.');
   perform public.create_area_community('Member corner','member-corner','A community created by a citizen inside a territory.');
 end;
-$;
+$$;
 
 reset role;
 insert into public.citizen_penances(user_id,ends_at)
