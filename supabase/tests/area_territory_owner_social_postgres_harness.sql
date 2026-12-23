@@ -41,7 +41,8 @@ create table public.area_communities (
   slug text not null unique,
   description text not null default '',
   created_by uuid not null references public.profiles(id),
-  access_mode text not null check (access_mode in ('open','approval','invite_only'))
+  rules text not null default '',
+  access_mode text not null default 'open' check (access_mode in ('open','approval','invite_only'))
 );
 create table public.area_community_members (
   community_id uuid not null references public.area_communities(id) on delete cascade,
