@@ -307,3 +307,8 @@ exception when unique_violation then
   raise exception 'You already have a pending request for this community.';
 end;
 $function$;
+
+drop trigger if exists area_guard_society_chat_message on public.area_society_chat_messages;
+create trigger area_guard_society_chat_message
+before insert on public.area_society_chat_messages
+for each row execute function private.area_guard_society_chat_message();
