@@ -10,6 +10,7 @@ const profileOne=(v:RepostRow["profiles"])=>Array.isArray(v)?v[0]??null:v;
 type PromotionProgress={current_grade:string;next_grade:string;qualified_posts:number;qualified_replies:number;distinct_responders:number;active_days:number;achievements:number;educated_endorsements:number;progress_percent:number;is_paused:boolean;pause_reason:string|null};
 type StreetPulse={post_id:string;reply_count:number;reaction_count:number;last_activity_at:string};
 type OpenHangout={id:string;title:string;starts_at:string;location_label:string;creator:{username:string;display_name:string}|null;going_count:number};
+type ReturnEvent={id:string;title:string;starts_at:string;location_label:string};
 type LiveArgument={challenge_id:string;post_id:string;content:string;challenge_status:string;intensity:number;created_at:string;author_username:string;author_display_name:string};
 
 export default async function Home() {
@@ -27,6 +28,7 @@ export default async function Home() {
  let hasActiveTerritories:boolean|null=null;
  let streetPulse:StreetPulse[]=[];
  let openHangouts:OpenHangout[]=[];
+ let returnEvents:ReturnEvent[]=[];
  let liveArguments:LiveArgument[]=[];
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();
@@ -103,6 +105,16 @@ export default async function Home() {
    .map(event=>({...event,creator:Array.isArray(event.creator)?event.creator[0]??null:event.creator,going_count:counts.get(event.id)??0}));
   if(argumentRows.error) console.error("AREA live argument query failed:",argumentRows.error.message);
   liveArguments = (argumentRows.data??[]) as LiveArgument[];
+  if(user){
+   const {data:myRsvps,error:rsvpError}=await supabase.from("area_event_rsvps").select("event_id").eq("user_id",user.id).eq("status","going");
+   if(rsvpError)console.error("AREA return-path RSVP query failed:",rsvpError.message);
+   const eventIds=(myRsvps??[]).map(row=>row.event_id);
+   if(eventIds.length){
+    const {data:myEvents,error:myEventsError}=await supabase.from("area_events").select("id,title,starts_at,location_label").in("id",eventIds).gte("starts_at",now).is("cancelled_at",null).order("starts_at",{ascending:true}).limit(3);
+    if(myEventsError)console.error("AREA return-path event query failed:",myEventsError.message);
+    returnEvents=(myEvents??[]) as ReturnEvent[];
+   }
+  }
   const quoteIds=Array.from(new Set([...posts,...followingPosts].flatMap(p=>p.quoted_post_id?[p.quoted_post_id]:[])));
   if(quoteIds.length){
    const {data:quoteRows}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",quoteIds);
@@ -205,6 +217,15 @@ export default async function Home() {
      </div> : <p className="street-pulse-empty">No open hangouts on the calendar yet. Be the person who starts the first one.</p>}
      <Link className="rail-next-link" href="/events">Start a picnic, food run or hangout ↗</Link>
     </div>
+    {signedIn&&<div className="rail-block return-path-block">
+     <div className="street-pulse-heading"><span className="mini-label">YOUR OPEN THREADS</span><Link className="talk-count" href="/notifications">YOUR SIGNALS ↗</Link></div>
+     <h2>Keep your word. Keep your people.</h2>
+     {returnEvents.length>0?<div className="open-invite-list">{returnEvents.map(event=><Link className="open-invite-item" href={"/events#event-"+event.id} key={event.id}>
+      <span className="open-invite-time">YOU SAID YOU'RE GOING</span><strong>{event.title}</strong>
+      <small>{new Date(event.starts_at).toLocaleString("en-NG",{timeZone:"Africa/Lagos",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})} · {event.location_label||"Meeting point to be agreed"}</small>
+     </Link>)}</div>:<p className="street-pulse-empty">No upcoming gathering you have committed to yet. Find one worth showing up for—or start it yourself.</p>}
+     {unreadCount>0?<Link className="rail-next-link" href="/notifications">{unreadCount} unread {unreadCount===1?"signal":"signals"} need your attention ↗</Link>:<Link className="rail-next-link" href="/events">Find your next gathering ↗</Link>}
+    </div>}
     <div className="talk-panel" id="talking-points">
      <div className="talk-heading"><span className="mini-label">GBAS GBOS / LIVE</span><Link className="talk-count" href="/gbas-gbos">ENTER THE RING ↗</Link></div>
      <h2>Arguments in motion.</h2>
