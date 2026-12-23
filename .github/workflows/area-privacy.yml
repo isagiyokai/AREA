@@ -79,12 +79,19 @@ jobs:
             supabase migration new area_street_pulse
             PULSE_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_street_pulse.sql' -print -quit)"
           fi
+          OWNER_SOCIAL_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_territory_owner_social_access.sql' -print -quit)"
+          if [ -z "$OWNER_SOCIAL_MIGRATION" ]; then
+            sleep 1
+            supabase migration new area_territory_owner_social_access
+            OWNER_SOCIAL_MIGRATION="$(find supabase/migrations -maxdepth 1 -name '*_area_territory_owner_social_access.sql' -print -quit)"
+          fi
           test -n "$SOCIAL_MIGRATION"
           test -n "$EVENT_MIGRATION"
           test -n "$ENTRY_MIGRATION"
           test -n "$PROMOTION_MIGRATION"
           test -n "$MARKET_MIGRATION"
           test -n "$PULSE_MIGRATION"
+          test -n "$OWNER_SOCIAL_MIGRATION"
           if [ -f supabase/patches/area_optional_entry_awakening.sql ]; then
             cp supabase/patches/area_optional_entry_awakening.sql "$ENTRY_MIGRATION"
           fi
@@ -103,9 +110,12 @@ jobs:
           if [ -f supabase/patches/area_private_event_reads.sql ]; then
             cp supabase/patches/area_private_event_reads.sql "$EVENT_MIGRATION"
           fi
+          if [ -f supabase/patches/area_territory_owner_social_access.sql ]; then
+            cp supabase/patches/area_territory_owner_social_access.sql "$OWNER_SOCIAL_MIGRATION"
+          fi
           rm -f supabase/patches/area_private_social_reads.sql supabase/patches/area_private_event_reads.sql
           rmdir supabase/patches 2>/dev/null || true
-          printf 'SOCIAL_MIGRATION=%s\nEVENT_MIGRATION=%s\nENTRY_MIGRATION=%s\nPROMOTION_MIGRATION=%s\nMARKET_MIGRATION=%s\nPULSE_MIGRATION=%s\n' "$SOCIAL_MIGRATION" "$EVENT_MIGRATION" "$ENTRY_MIGRATION" "$PROMOTION_MIGRATION" "$MARKET_MIGRATION" "$PULSE_MIGRATION" >> "$GITHUB_ENV"
+          printf 'SOCIAL_MIGRATION=%s\\nEVENT_MIGRATION=%s\\nENTRY_MIGRATION=%s\\nPROMOTION_MIGRATION=%s\\nMARKET_MIGRATION=%s\\nPULSE_MIGRATION=%s\\nOWNER_SOCIAL_MIGRATION=%s\\n' "$SOCIAL_MIGRATION" "$EVENT_MIGRATION" "$ENTRY_MIGRATION" "$PROMOTION_MIGRATION" "$MARKET_MIGRATION" "$PULSE_MIGRATION" "$OWNER_SOCIAL_MIGRATION" >> "$GITHUB_ENV"
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -151,6 +161,14 @@ jobs:
           psql -h localhost -U postgres -d area_pulse_test -v ON_ERROR_STOP=1 -f supabase/tests/area_street_pulse_postgres_harness.sql
           psql -h localhost -U postgres -d area_pulse_test -v ON_ERROR_STOP=1 -f "$PULSE_MIGRATION"
           psql -h localhost -U postgres -d area_pulse_test -v ON_ERROR_STOP=1 -f supabase/tests/area_street_pulse.sql
+      - name: Test territory-owner social access in isolated PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: |
+          createdb -h localhost -U postgres area_owner_social_test
+          psql -h localhost -U postgres -d area_owner_social_test -v ON_ERROR_STOP=1 -f supabase/tests/area_territory_owner_social_postgres_harness.sql
+          psql -h localhost -U postgres -d area_owner_social_test -v ON_ERROR_STOP=1 -f "$OWNER_SOCIAL_MIGRATION"
+          psql -h localhost -U postgres -d area_owner_social_test -v ON_ERROR_STOP=1 -f supabase/tests/area_territory_owner_social_access.sql
       - name: Commit canonical migrations
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
