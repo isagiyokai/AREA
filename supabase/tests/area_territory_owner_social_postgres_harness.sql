@@ -82,4 +82,9 @@ alter table public.area_society_chat_messages enable row level security;
 create policy "Citizens send society chat messages"
 on public.area_society_chat_messages for insert to authenticated
 with check (sender_id = (select auth.uid()));
+create policy "Citizens read their own society chat messages"
+on public.area_society_chat_messages for select to authenticated
+using (sender_id = (select auth.uid()));
+grant select on public.area_community_members, public.area_community_join_requests,
+  public.area_community_invites, public.area_society_chat_messages to authenticated;
 grant insert on public.area_society_chat_messages to authenticated;
