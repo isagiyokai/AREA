@@ -11,5 +11,5 @@ export async function POST(request: Request) {
  if(typeof id==="string"&&id.length>0){
   await supabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",user.id);
  }
- return NextResponse.redirect(new URL("/account",request.url),303);
+ return NextResponse.redirect(new URL("/account#notifications",request.url),303);
 }
