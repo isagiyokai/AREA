@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migration = await readFile(new URL("../supabase/migrations/20261224141000_area_event_social_notifications.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/migrations/20261224131005_area_event_social_notifications.sql", import.meta.url), "utf8");
 const account = await readFile(new URL("../src/app/account/page.tsx", import.meta.url), "utf8");
 const events = await readFile(new URL("../src/components/events-board.tsx", import.meta.url), "utf8");
 const hostControls = await readFile(new URL("../src/components/event-host-controls.tsx", import.meta.url), "utf8");
