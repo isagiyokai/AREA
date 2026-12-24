@@ -21,10 +21,13 @@ test("poll publishing uses one server transaction and no compensating delete", (
   assert.doesNotMatch(streetMigration, /Post reactions follow post visibility|Post reposts follow post visibility/i);
 });
 
-test("poll voting is a single upsert, safe for concurrent first votes", () => {
-  assert.match(feed, /from\("poll_votes"\)\.upsert\([\s\S]*?onConflict:"poll_id,user_id"/);
+test("poll voting is a single RLS-aware RPC with authoritative counts", () => {
+  assert.match(feed, /rpc\("cast_area_poll_vote"/);
+  assert.doesNotMatch(feed, /from\("poll_votes"\)\.upsert/);
   assert.doesNotMatch(feed, /from\("poll_votes"\)\.update\(\{option_id/);
   assert.doesNotMatch(feed, /from\("poll_votes"\)\.insert\(\{poll_id:poll\.id/);
+  assert.match(feed, /Number\(row\.vote_count\)/);
+  assert.match(feed, /Number\(first\.total_votes\)/);
 });
 
 test("interaction hydration is keyed by post IDs, not object identity", () => {
