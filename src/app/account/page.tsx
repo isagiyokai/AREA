@@ -74,7 +74,7 @@ export default async function Account(){
   </div>
   <NotificationPreferences userId={user.id} initial={{social_enabled:notificationPreferences?.social_enabled??true,arguments_enabled:notificationPreferences?.arguments_enabled??true,community_enabled:notificationPreferences?.community_enabled??true,chronicle_enabled:notificationPreferences?.chronicle_enabled??true,connections_enabled:notificationPreferences?.connections_enabled??true}} />
   <DeleteAccountPanel email={user.email||""} />
-  <section className="panel account-panel notifications-panel">
+  <section className="panel account-panel notifications-panel" id="notifications">
    <div className="notifications-heading"><h2 className="heading">The postman</h2><div className="notifications-heading-actions"><span>{unread} unread</span>{unread>0&&<form action="/notifications/read-all" method="post"><button className="text-action" type="submit">Mark all read</button></form>}</div></div>
    {!items.length?<p className="notice">Nothing in the post yet. Replies, quotes, mentions and Gbas Gbos callouts will show up here.</p>:
     <div className="notification-list">{items.map(n=><article className={n.read_at?"notification-item":"notification-item unread"} key={n.id}>
