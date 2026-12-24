@@ -78,8 +78,10 @@ begin
     return new;
   end if;
 
-  if tg_op = 'UPDATE' and old.status = 'going' then
-    return new;
+  if tg_op = 'UPDATE' then
+    if old.status = 'going' then
+      return new;
+    end if;
   end if;
 
   select e.id, e.title, e.created_by, e.starts_at
