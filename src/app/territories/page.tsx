@@ -5,6 +5,7 @@ import TerritoriesBoard from "@/components/territories-board";
 export const dynamic="force-dynamic";
 export default async function TerritoriesPage(){
  const supabase=await createClient();if(!supabase)redirect("/login");const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const {data:citizenProfile,error:citizenProfileError}=await supabase.from("profiles").select("area_class,area_grade,area_entry_tier").eq("id",user.id).maybeSingle();
  const {data:territoryRows,error:territoryError}=await supabase.from("agbero_territories").select("id,name,description,stamp_duty_ac,access_mode,owner_id,owner:profiles!agbero_territories_owner_id_fkey(username,display_name)").eq("active",true).order("created_at",{ascending:true});
  const {data:charterApplication,error:charterError}=await supabase.from("area_territory_charter_applications").select("id,proposed_name,status,created_at").eq("applicant_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
  const {data:membershipRow,error:membershipError}=await supabase.from("agbero_memberships").select("id,territory_id,citizen_id,duty_due_ac,duty_paid_ac,recharge_due_ac,recharge_paid_ac,recharge_obligation,recharge_obligation_completed,entered_at,noncash_obligation,noncash_completed").eq("citizen_id",user.id).eq("status","inside").maybeSingle();
@@ -17,12 +18,19 @@ export default async function TerritoriesPage(){
  const territories=(territoryRows??[]).map(t=>({...t,owner:Array.isArray(t.owner)?t.owner[0]??null:t.owner}));
  const challengePairs=await Promise.all(territories.map(async t=>{const {data,error}=await supabase.rpc("get_area_territory_challenge_status",{p_territory_id:t.id});return [t.id,data??null,error] as const;}));
  const challenges=Object.fromEntries(challengePairs.map(([id,data])=>[id,data]));
- const loadError=[territoryError,charterError,membershipError,ownedError,membersError,profilesError,...challengePairs.map(([, ,error])=>error)].some(Boolean)?"Some territory information could not be loaded. Refresh the page before entering, founding, or managing territory. Your data has not been changed.":null;
+ const loadError=[citizenProfileError,territoryError,charterError,membershipError,ownedError,membersError,profilesError,...challengePairs.map(([, ,error])=>error)].some(Boolean)?"Some territory information could not be loaded. Refresh the page before entering, founding, or managing territory. Your data has not been changed.":null;
+ const gradeLadders:Record<string,string[]>={slums:["Street Rookie","Survivor","Street Material","Landlord","Made Man"],lapo:["Hustler","Plug","Chairman","Big Boy","Senior Man"],nepo:["Baby","Big Man","Oga","Odogwu","Billionaire"]};
+ const charterThresholds:Record<string,string>={slums:"Landlord",lapo:"Chairman",nepo:"Big Man"};
+ const ladder=gradeLadders[citizenProfile?.area_class??""]??[];
+ const requiredGrade=charterThresholds[citizenProfile?.area_class??""]??null;
+ const currentGrade=citizenProfile?.area_grade??"Unassigned";
+ const charterEligible=!!citizenProfile?.area_entry_tier&&!!requiredGrade&&ladder.indexOf(currentGrade)>=ladder.indexOf(requiredGrade);
+ const charterEligibility=!citizenProfile?.area_entry_tier?"Complete your AREA entry before applying for a territory charter.":!requiredGrade?"Your current class is not eligible for a territory charter.":charterEligible?`Your current grade, ${currentGrade}, meets the ${requiredGrade} charter threshold.`:`Your current grade is ${currentGrade}. Reach ${requiredGrade} to apply.`;
  const membership=membershipRow?{...membershipRow,territory_name:territories.find(t=>t.id===membershipRow.territory_id)?.name??"this territory",access_mode:territories.find(t=>t.id===membershipRow.territory_id)?.access_mode??"open"}:null;
  const ownedMembers=(memberRows??[]).map(m=>({...m,territory_name:ownedRows?.find(t=>t.id===m.territory_id)?.name??"Territory",username:profileMap.get(m.citizen_id)?.username??"unknown",display_name:profileMap.get(m.citizen_id)?.display_name??"Citizen"}));
  return <main className="shell territory-shell"><section className="territory-masthead"><span className="eyebrow">AREA / TERRITORIES</span><h1>Every ground<br/>has its <em>Agbero.</em></h1><p>Territory rules, public influence and leadership that can change hands. One shared society; many corners of influence.</p></section>
  <div className="section-rule"><span>AGBERO TERRITORIES</span><span>POWER IS NEVER PERMANENT</span></div>
  {(territoryRows??[]).length>0&&<section className="territory-entry-guide" aria-label="Territory entry costs and rules"><span className="mini-label">BEFORE YOU CONFIRM ENTRY</span><p>Open passage is free to enter and leave. Tollbound passage applies the territory’s stamp duty and the shared entry recharge; settle them or complete an agreed non-cash obligation before leaving.</p></section>}
- <TerritoriesBoard loadError={loadError} territories={territories} membership={membership} charterApplication={charterApplication} ownedTerritories={(ownedRows??[]).map(t=>({...t,owner:null}))} ownedMembers={ownedMembers} challenges={challenges}/>
+ <TerritoriesBoard loadError={loadError} charterEligible={charterEligible} charterEligibility={charterEligibility} territories={territories} membership={membership} charterApplication={charterApplication} ownedTerritories={(ownedRows??[]).map(t=>({...t,owner:null}))} ownedMembers={ownedMembers} challenges={challenges}/>
  <footer className="site-footer"><span>AREA / TERRITORIES</span><span>Citizen challenge · public succession</span><Link href="/">Back to the street ↗</Link></footer></main>;
 }
