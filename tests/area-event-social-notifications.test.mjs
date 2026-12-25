@@ -39,3 +39,15 @@ test("RSVP remains a genuine citizen action, not a fabricated attendance signal"
   assert.ok(events.includes('upsert({event_id:eventId,user_id:currentUserId,status}'));
   assert.ok(!migration.includes("insert into public.area_event_rsvps"));
 });
+
+test("event push notifications deep-link to the gathering and respect its notification category", async () => {
+  const push = await readFile(new URL("../supabase/functions/area-web-push/index.ts", import.meta.url), "utf8");
+  assert.ok(push.includes("event_id: string | null"));
+  assert.ok(push.includes('event_id,challenge_id'));
+  assert.ok(push.includes('type === "event_rsvp"'));
+  assert.ok(push.includes('type === "event_update"'));
+  assert.ok(push.includes('type === "event_cancelled"'));
+  assert.ok(push.includes('`/events#event-${event.id}`'));
+  assert.ok(push.includes('event?.community_id ? "community_enabled" : "social_enabled"'));
+  assert.ok(push.includes('notificationCopy(row.notification_type, event'));
+});
