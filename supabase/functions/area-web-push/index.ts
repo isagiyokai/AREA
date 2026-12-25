@@ -60,6 +60,9 @@ function preferenceColumn(type: string): PreferenceKey {
 }
 
 function notificationCopy(type: string, event: { id: string; title: string } | null): { title: string; body: string; url: string } {
+  if (type === "event_reminder" && event) {
+    return { title: "Your gathering is coming up", body: `${event.title} starts within 24 hours.`, url: `/events#event-${event.id}` };
+  }
   if (type === "event_rsvp" && event) {
     return { title: "Someone is coming", body: `A citizen is going to ${event.title}.`, url: `/events#event-${event.id}` };
   }
