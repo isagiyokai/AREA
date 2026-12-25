@@ -25,7 +25,7 @@ type Config = { webhook_secret: string; vapid_keys: JsonWebKeyPair | null };
 type JsonWebKeyPair = { privateKey: JsonWebKey; publicKey: JsonWebKey };
 type PushSubscriptionRow = { endpoint: string; subscription: { endpoint: string; keys: { auth: string; p256dh: string } } };
 type NotificationRow = {
-  id: string; recipient_id: string; actor_id: string | null; notification_type: string; post_id: string | null;
+  id: string; recipient_id: string; actor_id: string | null; notification_type: string; post_id: string | null; event_id: string | null;
   challenge_id: string | null; community_case_id: string | null; chronicle_entry_id: string | null;
   read_at: string | null;
 };
@@ -59,7 +59,16 @@ function preferenceColumn(type: string): PreferenceKey {
   return "social_enabled";
 }
 
-function notificationCopy(type: string): { title: string; body: string; url: string } {
+function notificationCopy(type: string, event: { id: string; title: string } | null): { title: string; body: string; url: string } {
+  if (type === "event_rsvp" && event) {
+    return { title: "Someone is coming", body: `A citizen is going to ${event.title}.`, url: `/events#event-${event.id}` };
+  }
+  if (type === "event_update" && event) {
+    return { title: "Gathering updated", body: `${event.title} has new details. Check before you go.`, url: `/events#event-${event.id}` };
+  }
+  if (type === "event_cancelled" && event) {
+    return { title: "Gathering cancelled", body: `${event.title} has been cancelled by its host.`, url: `/events#event-${event.id}` };
+  }
   if (type.startsWith("argument_") || type.includes("challenge") || type.includes("escalation")) {
     return { title: "Gbas Gbos moved", body: "An exchange you're part of has new activity.", url: "/gbas-gbos" };
   }
@@ -92,13 +101,19 @@ function notificationCopy(type: string): { title: string; body: string; url: str
 
 async function handleNotification(notificationId: string): Promise<Response> {
   const { data: notification, error } = await admin.from("notifications")
-    .select("id,recipient_id,actor_id,notification_type,post_id,challenge_id,community_case_id,chronicle_entry_id,read_at")
+    .select("id,recipient_id,actor_id,notification_type,post_id,event_id,challenge_id,community_case_id,chronicle_entry_id,read_at")
     .eq("id", notificationId).maybeSingle();
   if (error) throw error;
   if (!notification || notification.read_at) return Response.json({ ok: true, skipped: "missing_or_read" });
 
   const row = notification as NotificationRow;
-  const category = preferenceColumn(row.notification_type);
+  const { data: event, error: eventError } = row.event_id
+    ? await admin.from("area_events").select("id,title,community_id").eq("id", row.event_id).maybeSingle()
+    : { data: null, error: null };
+  if (eventError) throw eventError;
+  const category = row.notification_type.startsWith("event_")
+    ? (event?.community_id ? "community_enabled" : "social_enabled")
+    : preferenceColumn(row.notification_type);
   const { data: preferences, error: preferenceError } = await admin.from("area_notification_preferences")
     .select("social_enabled,arguments_enabled,community_enabled,chronicle_enabled,connections_enabled")
     .eq("user_id", row.recipient_id).maybeSingle();
@@ -113,7 +128,7 @@ async function handleNotification(notificationId: string): Promise<Response> {
   if (!config.vapid_keys) return Response.json({ ok: true, skipped: "push_not_initialised" });
   const vapidKeys = await importVapidKeys(config.vapid_keys, { extractable: true });
   const appServer = await ApplicationServer.new({ contactInformation: "https://area-woad.vercel.app", vapidKeys });
-  const copy = notificationCopy(row.notification_type);
+  const copy = notificationCopy(row.notification_type, event ? { id: event.id, title: event.title } : null);
   const payload = JSON.stringify({
     title: copy.title,
     body: copy.body,
