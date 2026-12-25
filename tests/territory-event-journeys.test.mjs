@@ -10,7 +10,7 @@ test("territory query failures are surfaced instead of becoming a false founding
  assert.match(territoryBoard, /!loadError&&territories\\.length===0/); assert.match(territoryBoard, /role="alert"/);
 });
 test("event calendar and supporting query failures are surfaced", () => {
- assert.match(eventsPage, /upcomingRows\\.error\\|\\|pastRows\\.error/); assert.match(eventsPage, /countResult\\.error/); assert.match(eventsPage, /loadError/);
+ assert.match(eventsPage, /upcomingRows\\.error\\|\\|pastRows\\.error/); assert.ok(eventsPage.includes("countResult.error")); assert.match(eventsPage, /loadError/);
  assert.match(eventsBoard, /No event or RSVP action was submitted/);
 });
 test("event hosting eligibility mirrors the database RPC entry, penance and territory rules", () => {
