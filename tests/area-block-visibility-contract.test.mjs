@@ -34,7 +34,7 @@ test("Gbas Gbos does not show a false empty yard or allow publishing when block 
 test("community and post detail surfaces fail closed when block preferences cannot be read", () => {
   assert.match(community, /feedUnavailable=\{blockReadFailed\}/);
   assert.match(community, /loadFallback=\{!blockReadFailed\}/);
-  assert.match(post, /if\(blockList\.error\)throw new Error/);
+  assert.match(post, /getAreaBlockedUserIds\(supabase,user\.id\);throwAreaLoadError\(blockList\.error/);
 });
 
 test("Explore filters blocked citizens and posts, and hides results on block-list failure", () => {
@@ -46,7 +46,7 @@ test("Explore filters blocked citizens and posts, and hides results on block-lis
   assert.match(explore, /if\(authError&&!isExpectedNoSessionError\(authError\)\)blockReadFailed=true/);
   assert.match(gbas, /if\(authError&&!isExpectedNoSessionError\(authError\)\)blockReadFailed=true/);
   assert.match(community, /if\(authError&&!isExpectedNoSessionError\(authError\)\)userReadFailed=true/);
-  assert.match(post, /if\(authError&&!isExpectedNoSessionError\(authError\)\)throw new Error/);
+  assert.match(post, /if\(authError&&!isExpectedNoSessionError\(authError\)\)throwAreaLoadError/);
 });
 
 test("a feed with unverified block settings cannot publish", () => {
