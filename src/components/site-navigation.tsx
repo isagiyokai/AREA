@@ -31,7 +31,7 @@ function active(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
 
-export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: boolean; unreadCount: number }) {
+export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: boolean; unreadCount: number|null }) {
   async function handleSignOut(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (signingOut) return;
@@ -63,8 +63,9 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
   }
 
   const pathname = usePathname();
-  const [liveUnread, setLiveUnread] = useState(unreadCount);
-  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [liveUnread, setLiveUnread] = useState<number|null>(unreadCount);
+  const [unreadMessages, setUnreadMessages] = useState<number|null>(null);
+  const totalUnread=liveUnread===null||unreadMessages===null?null:liveUnread+unreadMessages;
   const [liveNotice, setLiveNotice] = useState<{ message: string; href: string } | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -82,10 +83,10 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
       setAppBadge?: (count?: number) => Promise<void>;
       clearAppBadge?: () => Promise<void>;
     };
-    const total = liveUnread + unreadMessages;
-    if (total > 0 && badge.setAppBadge) void badge.setAppBadge(total).catch(() => undefined);
-    else if (total === 0 && badge.clearAppBadge) void badge.clearAppBadge().catch(() => undefined);
-  }, [liveUnread, unreadMessages]);
+    if(totalUnread===null)return;
+    if (totalUnread > 0 && badge.setAppBadge) void badge.setAppBadge(totalUnread).catch(() => undefined);
+    else if (totalUnread === 0 && badge.clearAppBadge) void badge.clearAppBadge().catch(() => undefined);
+  }, [totalUnread]);
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
@@ -107,15 +108,17 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
     let alive = true;
     let channel: ReturnType<typeof sb.channel> | null = null;
     async function refreshCounts() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!alive || !user) return;
+      const { data: { user },error:sessionError } = await sb.auth.getUser();
+      if (!alive) return;
+      if(sessionError){setLiveUnread(null);setUnreadMessages(null);return;}
+      if(!user){setLiveUnread(0);setUnreadMessages(0);return;}
       const [notifications, messages] = await Promise.all([
         sb.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null),
         sb.from("direct_messages").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null),
       ]);
       if (!alive) return;
-      if (!notifications.error) setLiveUnread(notifications.count ?? 0);
-      if (!messages.error) setUnreadMessages(messages.count ?? 0);
+      setLiveUnread(notifications.error?null:notifications.count??0);
+      setUnreadMessages(messages.error?null:messages.count??0);
       if (!channel) {
         channel = sb.channel("area-navigation-awareness")
           .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + user.id }, payload => {
@@ -207,15 +210,15 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
             <details className="area-more-menu" onClick={event => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.open = false; }}>
               <summary aria-label="More sections" aria-haspopup="true">More <span aria-hidden="true">⌄</span></summary>
               <div className="area-more-list">
-                {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}{item.href === "/messages" && unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${unreadMessages} unread messages`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}{item.href === "/account" && liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}</Link>)}
+                {more.map(item => <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined}>{item.label}{item.href === "/messages" && unreadMessages !== null && unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${unreadMessages} unread messages`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}{item.href === "/account" && liveUnread !== null && liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}</Link>)}
               </div>
             </details>
           </nav>
           <div className="area-header-actions">
             {signedIn ? (
               <>
-                <Link href="/messages" className={active(pathname, "/messages") ? "is-active" : undefined}>Messages{unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${unreadMessages} unread messages`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</Link>
-                <Link href="/account" className={`area-account-nav ${active(pathname, "/account") ? "is-active" : ""}`}>My account{liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}</Link>
+                <Link href="/messages" className={active(pathname, "/messages") ? "is-active" : undefined}>Messages{unreadMessages !== null && unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${unreadMessages} unread messages`}>{unreadMessages > 9 ? "9+" : unreadMessages}</span>}</Link>
+                <Link href="/account" className={`area-account-nav ${active(pathname, "/account") ? "is-active" : ""}`}>My account{liveUnread !== null && liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}</Link>
                 <form action="/auth/signout" method="post" onSubmit={handleSignOut}><button type="submit" className="area-signout" disabled={signingOut}>{signingOut ? "Signing out…" : "Sign out"}</button></form>
               </>
             ) : <Link href="/login" className="area-signin">Sign in</Link>}
@@ -228,7 +231,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
         {primary.slice(0, 4).map(item => (
           <Link key={item.href} href={item.href} aria-current={active(pathname, item.href) ? "page" : undefined} className={active(pathname, item.href) ? "is-active" : undefined}>{item.label}</Link>
         ))}
-        <button ref={moreTriggerRef} type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => { setMoreOpen(value => !value); setMoreExpanded(false); }}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span>{liveUnread + unreadMessages > 0 && <span className="area-nav-notice" aria-label={`${liveUnread + unreadMessages} unread items`}>{liveUnread + unreadMessages > 9 ? "9+" : liveUnread + unreadMessages}</span>}</button>
+        <button ref={moreTriggerRef} type="button" aria-expanded={moreOpen} aria-controls="area-mobile-more" className={more.some(item => active(pathname, item.href)) || active(pathname, "/wolves") ? "is-active" : undefined} onClick={() => { setMoreOpen(value => !value); setMoreExpanded(false); }}>More <span aria-hidden="true">{moreOpen ? "−" : "+"}</span>{totalUnread !== null && totalUnread > 0 && <span className="area-nav-notice" aria-label={`${totalUnread} unread items`}>{totalUnread > 9 ? "9+" : totalUnread}</span>}</button>
       </nav>
       {moreOpen && (
         <button
