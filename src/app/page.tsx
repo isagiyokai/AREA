@@ -42,12 +42,12 @@ export default async function Home() {
    const {data:adminStatus,error:adminStatusError}=await supabase.rpc("is_area_admin");
    noteLoadIssue(adminStatusError,"owner status");
    isAreaAdmin=!!adminStatus;
-   if(!isAreaAdmin){
+   if(!adminStatusError&&!isAreaAdmin){
     const {data:entryProfile,error:entryProfileError}=await supabase.from("profiles").select("area_entry_tier,area_class,area_grade").eq("id",user.id).maybeSingle();
     noteLoadIssue(entryProfileError,"citizen entry");
     if(!entryProfileError&&!entryProfile?.area_entry_tier)redirect("/entry");
-    citizenGrade=entryProfile.area_grade??null;
-    citizenClass=entryProfile.area_class??null;
+    citizenGrade=entryProfile?.area_grade??null;
+    citizenClass=entryProfile?.area_class??null;
     const [{data:activeTerritory,error:activeTerritoryError},{count:activeTerritoryCount,error:activeTerritoryCountError}]=await Promise.all([
      supabase.from("agbero_memberships").select("id").eq("citizen_id",user.id).eq("status","inside").maybeSingle(),
      supabase.from("agbero_territories").select("id",{count:"exact",head:true}).eq("active",true)
@@ -55,7 +55,7 @@ export default async function Home() {
     noteLoadIssue(activeTerritoryError,"territory membership");
     noteLoadIssue(activeTerritoryCountError,"territory availability");
     hasActiveTerritories=activeTerritoryCount===null?null:activeTerritoryCount>0;
-    if(!activeTerritory&&(activeTerritoryCount??0)>0)redirect("/territories");
+    if(!activeTerritoryError&&!activeTerritoryCountError&&!activeTerritory&&(activeTerritoryCount??0)>0)redirect("/territories");
     const {data:progress,error:progressError}=await supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle();
     noteLoadIssue(progressError,"grade progress");
     promotionProgress=(progress??null) as PromotionProgress|null;
