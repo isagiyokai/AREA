@@ -6,12 +6,6 @@ import NotificationPreferences from "@/components/notification-preferences";
 import DeleteAccountPanel from "@/components/delete-account-panel";
 import { throwAreaLoadError } from "@/lib/area-load-error";
 
-const gradePaths:Record<string,string[]> = {
- slums:["Street Rookie","Survivor","Street Material","Landlord","Made Man"],
- lapo:["Hustler","Plug","Chairman","Big Boy","Senior Man"],
- nepo:["Baby","Big Man","Oga","Odogwu","Billionaire"]
-};
-
 type Notification = {
  id:string;
  notification_type:string;
@@ -56,7 +50,9 @@ export default async function Account(){
  throwAreaLoadError(preferencesError,"your notification preferences");
  const {data:entryTier,error:entryTierError}=profile?.area_entry_tier?await supabase.from("area_entry_tiers").select("grade_title,privileges").eq("tier_key",profile.area_entry_tier).maybeSingle():{data:null,error:null};
  throwAreaLoadError(entryTierError,"your class privileges");
- const gradePath=profile?.area_class?gradePaths[profile.area_class]??[]:[];
+ const {data:gradeLadderRows,error:gradeLadderError}=profile?.area_class?await supabase.rpc("get_area_grade_ladder",{p_class:profile.area_class}):{data:[],error:null};
+ throwAreaLoadError(gradeLadderError,"your class grade path");
+ const gradePath=(gradeLadderRows??[]).map(row=>row.grade_title);
  const currentGrade=profile?.area_grade??entryTier?.grade_title??"";
  const perks=entryTier?.privileges as {daily_callout_limit?:number;daily_escalation_limit?:number}|null;
  const gradeIndex=gradePath.indexOf(currentGrade);

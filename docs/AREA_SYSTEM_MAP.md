@@ -2,7 +2,7 @@
 
 **Snapshot:** 28 December 2026  
 **Repository:** `isagiyokai/AREA`  
-**Baseline commit:** `c3d17ff85cdfa0da6ba5645127296cc4b8374081`  
+**Audit baseline:** 28 December 2026; updated after PRs #44–#47 and the grade-ladder migration.  
 **Production:** `https://area-woad.vercel.app`
 
 This document is a working architecture map, not a claim that every runtime journey has passed end-to-end testing. Update it when the architecture or audit evidence changes.
@@ -34,8 +34,8 @@ Verified repository inventory at the baseline commit:
 | Next.js App Router page files | 27 |
 | React component files | 43 |
 | Node contract test files | 29 |
-| Supabase SQL migrations | 200 |
-| Supabase database migration records | 200 |
+| Supabase SQL migrations | 201 |
+| Supabase database migration records | 201 |
 | Supabase SQL harness/test files | 11 |
 | Edge Functions | 2 |
 
@@ -80,7 +80,7 @@ No feature should be reviewed in isolation where it changes another domain's sta
 
 ### Database and migrations
 
-- Repository and production each report 200 migrations. This supersedes the old 164-remote / 172-local snapshot still written in older audit documentation.
+- Repository and production each report 201 migrations. The exact version sets now match; the older 164-remote / 172-local section in the reconciliation document is retained as historical evidence, not current state.
 - Application tables in `public` and `private` were inspected. `private.ac_ledger` is the one application table found with RLS disabled.
 - `private.ac_ledger` currently has no table privileges for `anon` or `authenticated`; `service_role` has SELECT, INSERT, and UPDATE. `anon` has no USAGE on the `private` schema. Therefore the advisor's generic "fully exposed" wording is not supported by the current direct privilege checks. The missing RLS remains a defence-in-depth gap and requires a migration with deliberate access design; do not enable RLS blindly.
 - The original wallet hardening migrations enable RLS and revoke client access on `private.wallet_accounts`. The later explicit-deny policy is on `wallet_accounts`, not `ac_ledger`.
@@ -91,7 +91,7 @@ No feature should be reviewed in isolation where it changes another domain's sta
 ### Application and testing
 
 - Territory and event pages now surface several load failures instead of treating them as empty results. The home feed still logs its primary post-query failure server-side and can render without an explicit citizen-facing failure state; review this as part of a shared page-state standard.
-- Charter grade thresholds are represented in the territory page and database eligibility logic. This is a drift risk: the database must remain authoritative, and the interface should consume the same rule/result rather than maintain a second independent ladder.
+- Class grade ladders and charter thresholds now have one database source: `private.area_grade_config(text)`. Promotion and charter RPCs call it, and authenticated UI reads it through `public.get_area_grade_ladder(text)`. The account and territory pages no longer carry separate grade arrays.
 - The release-gates document still contains the old 164/172 migration counts and old 20-test baseline. It needs a verified refresh.
 - The current GitHub Actions workflow runs contract tests and typecheck on pull requests. Vercel's build lifecycle also runs the package `prebuild` script, which runs those checks before the Next.js build. Keep release protection, but avoid accidental duplicate expensive builds.
 - The current production deployment is READY at `area-woad.vercel.app`. The latest main commit has no GitHub push-triggered workflow run; the repository workflow is pull-request scoped plus manual dispatch.
@@ -113,7 +113,7 @@ For every material change, and periodically across the whole repository:
 
 1. **P0 — Wallet ledger defence in depth:** design and test RLS for `private.ac_ledger` while preserving service-role settlement and legitimate server access. No production policy change is included in this baseline.
 2. **P0 — SECURITY DEFINER review:** classify all 123 public functions by intended caller, data returned, authorization check, search path, and grants. Verify every mutation is identity- or admin-authorized.
-3. **P1 — Shared rule authority:** remove duplicated eligibility/grade logic where the same rule is independently implemented in UI and SQL.
+3. **P1 — Shared rule authority:** grade ladder/charter threshold duplication has been removed; continue tracing other duplicated eligibility and progression rules.
 4. **P1 — Consistent load/action states:** establish a reusable pattern for loading, empty, partial, error, retry, and action-in-flight states across pages.
 5. **P1 — Citizen journey integration:** exercise signup → entry → Street → territory → event → invite → RSVP/reminder → Chronicle with isolated test identities and cleanup; do not seed fake production activity.
 6. **P2 — Migration/documentation reconciliation:** refresh release gates and migration notes against the current 200/200 baseline; identify duplicate, superseded, or one-off migrations before considering consolidation.

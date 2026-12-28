@@ -3,9 +3,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const page = await readFile(new URL("../src/app/territories/page.tsx", import.meta.url), "utf8");
 const board = await readFile(new URL("../src/components/territories-board.tsx", import.meta.url), "utf8");
-test("charter eligibility uses the same class grade ladders and thresholds as the database RPC", () => {
- for (const value of ["Street Rookie","Street Material","Landlord","Hustler","Chairman","Baby","Big Man"]) assert.ok(page.includes(value));
- assert.ok(page.includes("charterEligible")); assert.ok(page.includes("charterEligibility"));
+test("charter eligibility and displayed thresholds come from the authoritative database ladder", () => {
+ assert.match(page,/get_area_grade_ladder/);
+ assert.match(page,/grade_step===row\.charter_minimum_step/);
+ assert.match(page,/currentGradeRow\.grade_step>=thresholdRow\.grade_step/);
+ assert.doesNotMatch(page,/gradeLadders:Record|charterThresholds:Record/);
+ assert.match(board,/charterThresholds\.slums/);
+ assert.match(board,/charterThresholds\.lapo/);
+ assert.match(board,/charterThresholds\.nepo/);
 });
 test("citizens already holding an active territory are not offered a duplicate charter application", () => {
  assert.ok(board.includes("ownedTerritories.length>0?")); assert.ok(board.includes("You already hold an active territory."));
