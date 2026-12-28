@@ -2,12 +2,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import CommunityCourt from "@/components/community-court";
+import { isExpectedNoSessionError, throwAreaLoadError } from "@/lib/area-load-error";
 export const dynamic="force-dynamic";
 export default async function WolvesPage(){
- const supabase=await createClient();if(!supabase)redirect("/login");
- const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
- const {data:rows}=await supabase.from("community_cases").select("id,target_user_id,reporter_id,reason,summary,severity,status,phase,vote_closes_at,penance_until,ac_penalty_requested,created_at,discussion_post_id,offended_user_id,apology_text,apology_submitted_at,apology_accepted_at,reinstated_at,target:profiles!community_cases_target_user_id_fkey(username,display_name,area_class,area_grade)").order("created_at",{ascending:false}).limit(30);
- const [{data:feeRow},{data:rateRow}]=await Promise.all([supabase.from("area_economy_settings").select("setting_value").eq("setting_key","community_forgiveness_return_fee_ac").maybeSingle(),supabase.from("area_economy_settings").select("setting_value").eq("setting_key","ac_per_ngn").maybeSingle()]);
+ const supabase=await createClient();if(!supabase)throwAreaLoadError(new Error("Supabase client unavailable"),"the Wolves court");
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError&&!isExpectedNoSessionError(authError))throwAreaLoadError(authError,"your account session");
+ if(!user)redirect("/login");
+ const {data:rows,error:casesError}=await supabase.from("community_cases").select("id,target_user_id,reporter_id,reason,summary,severity,status,phase,vote_closes_at,penance_until,ac_penalty_requested,created_at,discussion_post_id,offended_user_id,apology_text,apology_submitted_at,apology_accepted_at,reinstated_at,target:profiles!community_cases_target_user_id_fkey(username,display_name,area_class,area_grade)").order("created_at",{ascending:false}).limit(30);
+ throwAreaLoadError(casesError,"Wolves cases");
+ const [{data:feeRow,error:feeError},{data:rateRow,error:rateError}]=await Promise.all([supabase.from("area_economy_settings").select("setting_value").eq("setting_key","community_forgiveness_return_fee_ac").maybeSingle(),supabase.from("area_economy_settings").select("setting_value").eq("setting_key","ac_per_ngn").maybeSingle()]);
+ throwAreaLoadError(feeError,"the Wolves forgiveness fee");
+ throwAreaLoadError(rateError,"the AC conversion rate");
  const returnFeeAc=Number(feeRow?.setting_value??25000),acPerNgn=Number(rateRow?.setting_value??50);
  const ids=(rows??[]).map(row=>row.id);
  const [tallyResult,voteResult,witnessTallyResult,witnessVoteResult]=ids.length?await Promise.all([
@@ -15,7 +21,8 @@ export default async function WolvesPage(){
   supabase.from("community_case_votes").select("case_id,uphold").eq("voter_id",user.id).in("case_id",ids),
   supabase.rpc("get_community_witness_tallies",{p_case_ids:ids}),
   supabase.from("community_case_witness_votes").select("case_id,supports_hearing").eq("voter_id",user.id).in("case_id",ids)
- ]):[{data:[] as {case_id:string;total_votes:number;uphold_votes:number;dismiss_votes:number}[]},{data:[] as {case_id:string;uphold:boolean}[]},{data:[] as {case_id:string;total_votes:number;support_votes:number;oppose_votes:number;report_weight:number;report_count:number}[]},{data:[] as {case_id:string;supports_hearing:boolean}[]}];
+ ]):[{data:[] as {case_id:string;total_votes:number;uphold_votes:number;dismiss_votes:number}[],error:null},{data:[] as {case_id:string;uphold:boolean}[],error:null},{data:[] as {case_id:string;total_votes:number;support_votes:number;oppose_votes:number;report_weight:number;report_count:number}[],error:null},{data:[] as {case_id:string;supports_hearing:boolean}[],error:null}];
+ if(ids.length){throwAreaLoadError(tallyResult.error,"Wolves vote tallies");throwAreaLoadError(voteResult.error,"your Wolves votes");throwAreaLoadError(witnessTallyResult.error,"Wolves witness tallies");throwAreaLoadError(witnessVoteResult.error,"your witness votes");}
  const tallies=(tallyResult.data??[]) as {case_id:string;total_votes:number;uphold_votes:number;dismiss_votes:number}[];
  const myVotes=(voteResult.data??[]) as {case_id:string;uphold:boolean}[];
  const witnessTallies=(witnessTallyResult.data??[]) as {case_id:string;total_votes:number;support_votes:number;oppose_votes:number;report_weight:number;report_count:number}[];

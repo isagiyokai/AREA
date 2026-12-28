@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ChronicleEntryActions from "@/components/chronicle-entry-actions";
 import { createClient } from "@/lib/supabase/server";
+import { throwAreaLoadError } from "@/lib/area-load-error";
 export const dynamic = "force-dynamic";
 
 type PulseRow = {
@@ -43,6 +44,7 @@ const number = (value: number) => new Intl.NumberFormat("en-NG").format(Number(v
 
 export default async function ChroniclePage() {
   const supabase = await createClient();
+  if(!supabase)throwAreaLoadError(new Error("Supabase client unavailable"),"the Chronicle");
   let pulse: PulseRow[] = [];
   let entries: ChronicleRow[] = [];
   let resolvedClueIds = new Set<string>();
@@ -55,15 +57,19 @@ export default async function ChroniclePage() {
         .order("published_at", { ascending: false })
         .limit(40),
     ]);
+    throwAreaLoadError(pulseResult.error,"the territory pulse");
+    throwAreaLoadError(entryResult.error,"Chronicle entries");
     pulse = (pulseResult.data ?? []) as PulseRow[];
     entries = (entryResult.data ?? []) as unknown as ChronicleRow[];
-    const { data: resolvedRows } = await supabase.from("area_chronicle_entries").select("follows_entry_id").eq("status", "published").eq("entry_type", "chapter").not("follows_entry_id", "is", null);
+    const { data: resolvedRows,error:resolvedError } = await supabase.from("area_chronicle_entries").select("follows_entry_id").eq("status", "published").eq("entry_type", "chapter").not("follows_entry_id", "is", null);
+    throwAreaLoadError(resolvedError,"resolved Chronicle clues");
     resolvedClueIds = new Set((resolvedRows ?? []).map(row => row.follows_entry_id as string));
     const outcomeEntryIds = entries.filter(entry => entry.entry_type === "outcome").map(entry => entry.id);
     if (outcomeEntryIds.length) {
-      const { data: outcomeRows } = await supabase.from("area_chronicle_decision_outcomes")
+      const { data: outcomeRows,error:outcomeError } = await supabase.from("area_chronicle_decision_outcomes")
         .select("outcome_entry_id,selected_option_index,vote_counts,total_votes,decision:area_chronicle_decisions(options)")
         .in("outcome_entry_id", outcomeEntryIds);
+      throwAreaLoadError(outcomeError,"Chronicle decision outcomes");
       const outcomes = new Map((outcomeRows ?? []).map(row => [row.outcome_entry_id, {
         selected_option_index: row.selected_option_index,
         vote_counts: row.vote_counts,

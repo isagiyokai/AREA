@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { throwAreaLoadError } from "@/lib/area-load-error";
 
 export const dynamic="force-dynamic";
 
@@ -9,16 +10,21 @@ type Influence={user_id:string;username:string;display_name:string;area_class:st
 
 export default async function LeaderboardPage(){
  const supabase=await createClient();
- const [{data},{data:promotionRows},{data:influenceRows}]=supabase?await Promise.all([
+ if(!supabase)throwAreaLoadError(new Error("Supabase client unavailable"),"the leaderboard");
+ const [{data,error:standingError},{data:promotionRows,error:promotionError},{data:influenceRows,error:influenceError}]=await Promise.all([
   supabase.from("citizen_standing").select("user_id,username,display_name,area_class,standing_points,standing_title,standing_rank,posts,replies,replies_received,followers,yard_points,yard_title,yard_rank,callouts_started,callouts_received,yard_replies").order("standing_points",{ascending:false}).order("created_at",{ascending:true}).limit(100),
   supabase.from("area_recent_promotions").select("id,user_id,username,display_name,area_class,previous_grade,new_grade,promoted_at").order("promoted_at",{ascending:false}).limit(8),
   supabase.from("area_citizen_influence").select("user_id,username,display_name,area_class,area_grade,influence_points,influence_rank,influence_title,followers,distinct_responders,educated_endorsements,achievements").order("influence_points",{ascending:false}).limit(8)
- ]):[{data:[]},{data:[]},{data:[]}];
+ ]);
+ throwAreaLoadError(standingError,"citizen standings");
+ throwAreaLoadError(promotionError,"recent promotions");
+ throwAreaLoadError(influenceError,"citizen influence");
  const rows=(data??[]) as Standing[];
  const promotions=(promotionRows??[]) as Promotion[];
  const influence=(influenceRows??[]) as Influence[];
  const citizenIds=rows.map(r=>r.user_id);
- const {data:gradeRows}=supabase&&citizenIds.length?await supabase.from("profiles").select("id,area_grade").in("id",citizenIds):{data:[] as {id:string;area_grade:string|null}[]};
+ const {data:gradeRows,error:gradeRowsError}=citizenIds.length?await supabase.from("profiles").select("id,area_grade").in("id",citizenIds):{data:[] as {id:string;area_grade:string|null}[],error:null};
+ throwAreaLoadError(gradeRowsError,"citizen grades");
  const grades=new Map((gradeRows??[]).map(row=>[row.id,row.area_grade]));
  return <main className="shell">
   <header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><nav className="nav"><Link href="/">The street</Link><Link href="/gbas-gbos">Gbas Gbos</Link><Link href="/explore">Explore</Link><Link className="nav-current" href="/leaderboard">Leaderboard</Link></nav><div className="top-actions"><Link className="account-link" href="/account">My account</Link></div></header>
