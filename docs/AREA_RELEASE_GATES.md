@@ -13,6 +13,8 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 - [x] Block-list and session-verification failures fail closed across social surfaces; normal signed-out guest access remains available.
 - [x] Core account, wallet, bookmarks, and private inbox read failures reach the retry boundary instead of rendering false empty states.
 - [x] Class grade ladder and charter thresholds are read from one database source.
+- [x] Public Chronicle reads can evaluate the hardened `is_area_admin()` RLS helper for anonymous visitors without exposing the admin table.
+- [x] Gbas Gbos author embeds use the explicit posts-author foreign key.
 - [ ] Reserved owner signup succeeds only with valid proof; invalid proof never creates an auth user/profile/wallet/admin.
 - [ ] Email confirmation works from a different browser/device.
 - [ ] Refresh after awakening resumes at the ability reveal.

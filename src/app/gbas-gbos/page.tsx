@@ -15,7 +15,7 @@ export default async function GbasGbosPage(){
   const blockedSet=new Set(blockedUserIds);
   const now=new Date().toISOString();
   const [{data:posts,error:postsError},{data:challenges,error:challengesError},{data:outcomes,error:outcomesError}]=await Promise.all([
-   supabase.from("posts").select("id,content,created_at,author_id,profiles(username,display_name,area_class)").is("community_id",null).is("community_hidden_at",null).order("created_at",{ascending:false}).limit(30),
+   supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").is("community_id",null).is("community_hidden_at",null).order("created_at",{ascending:false}).limit(30),
    supabase.from("argument_challenges").select("id,post_id,challenger_id,challenged_id,intensity,status,created_at,expires_at,posts!inner(id,content,community_id,community_hidden_at),challenger:profiles!argument_challenges_challenger_id_fkey(username,display_name),challenged:profiles!argument_challenges_challenged_id_fkey(username,display_name)").is("posts.community_id",null).is("posts.community_hidden_at",null).in("status",["pending","active"]).or(`status.eq.active,and(status.eq.pending,expires_at.gt.${now})`).order("created_at",{ascending:false}).limit(30),
    supabase.from("area_chronicle_entries").select("id,title,body,published_at,challenge_id,challenge:argument_challenges!area_chronicle_entries_challenge_id_fkey(post_id,challenger_id,challenged_id)").eq("status","published").eq("entry_type","outcome").not("challenge_id","is",null).order("published_at",{ascending:false}).limit(6)
   ]);
