@@ -2,7 +2,7 @@
 
 **Snapshot:** 28 December 2026  
 **Repository:** `isagiyokai/AREA`  
-**Audit baseline:** 28 December 2026; updated after PRs #44–#47 and the grade-ladder migration.  
+**Audit baseline:** 28 December 2026; updated after PR #58 and the repository-wide CI/security review.  
 **Production:** `https://area-woad.vercel.app`
 
 This document is a working architecture map, not a claim that every runtime journey has passed end-to-end testing. Update it when the architecture or audit evidence changes.
@@ -30,12 +30,12 @@ Verified repository inventory at the baseline commit:
 
 | Area | Count / implementation |
 |---|---:|
-| Tracked files | 373 |
+| Tracked files | 375 |
 | Next.js App Router page files | 27 |
 | React component files | 43 |
-| Node contract test files | 40 |
-| Supabase SQL migrations | 202 |
-| Supabase database migration records | 202 |
+| Node contract test files | 41 |
+| Supabase SQL migrations | 203 |
+| Supabase database migration records | 203 |
 | Supabase SQL harness/test files | 16 |
 | Edge Functions | 2 |
 
@@ -80,21 +80,21 @@ No feature should be reviewed in isolation where it changes another domain's sta
 
 ### Database and migrations
 
-- Repository and production each report 202 migrations. The exact version sets now match; the older 164-remote / 172-local section in the reconciliation document is retained as historical evidence, not current state.
-- Application tables in `public` and `private` were inspected. `private.ac_ledger` is the one application table found with RLS disabled.
-- `private.ac_ledger` currently has no table privileges for `anon` or `authenticated`; `service_role` has SELECT, INSERT, and UPDATE. `anon` has no USAGE on the `private` schema. Therefore the advisor's generic "fully exposed" wording is not supported by the current direct privilege checks. The missing RLS remains a defence-in-depth gap and requires a migration with deliberate access design; do not enable RLS blindly.
-- The original wallet hardening migrations enable RLS and revoke client access on `private.wallet_accounts`. The later explicit-deny policy is on `wallet_accounts`, not `ac_ledger`.
-- Supabase reports 9 anonymous-executable and 105 authenticated-executable public SECURITY DEFINER functions (124 total), plus a leaked-password-protection warning. The newly granted anonymous helper is `is_area_admin()`: a hardened SECURITY DEFINER boolean check that returns false without an authenticated user; the grade-ladder RPC remains authenticated-only and its private helper is not executable by client roles. Public profiles do not call `is_area_admin_profile(uuid)`, which remains ungranted to client roles; owner status is available only via current-user `is_area_admin()`. These counts are review queues, not proof of vulnerabilities.
-- The admin-prefixed SECURITY DEFINER functions inspected explicitly check `is_area_admin()`. Public aggregate functions, invitation preview, waitlist submission, and other user-facing RPCs need function-by-function review.
-- Supabase performance lint reported 21 foreign keys without covering indexes and 16 unused-index candidates. Do not add/drop indexes solely from the linter: compare query plans, workload, constraints, and write costs first.
+- Repository and production each report 203 migrations, and their exact version sets match. The older 164-remote / 172-local sections in the reconciliation and release-gates documents are retained as historical evidence, not current state.
+- All inspected application tables in `public` and `private` have RLS enabled. All 11 private application tables report RLS enabled.
+- `private.ac_ledger` now has RLS enabled and an explicit deny-all policy for client roles. Direct grants to `anon` and `authenticated` remain absent; `service_role` retains SELECT, INSERT, and UPDATE and bypasses RLS as intended. RLS is not forced. Five existing ledger rows remain present; no balances or ledger records were changed.
+- `private.wallet_accounts` and `private.ac_ledger` both have RLS and explicit server-managed-only policies. Trusted server/database-owner operations remain the supported access paths.
+- Supabase reports 124 public SECURITY DEFINER functions: 9 are callable by `anon` (all 9 are also callable by `authenticated`), 105 are callable by `authenticated`, and 19 are callable by neither client role. These are review counts, not proof of vulnerabilities. All 105 client-callable functions have an empty search path; the one remaining public-search-path function is a database trigger and is corrected by the current hardening migration. The leaked-password-protection warning remains open.
+- The admin-prefixed SECURITY DEFINER functions inspected explicitly check `is_area_admin()`. Eight authenticated-callable functions lack a direct `auth.uid()` or admin check: five are read-only, one delegates to the participant-guarded argument resolver, one resolves a territory challenge only after its deadline using deterministic vote rules, and one is the intentionally public waitlist submission. The waitlist currently has no per-IP abuse limit and remains a follow-up.
+- The warning-level performance advisor query returned no findings in this pass. Re-run the informational index review before adding or removing indexes; do not act on stale counts.
 
 ### Application and testing
 
-- Territory and event pages now surface several load failures instead of treating them as empty results. The home feed still logs its primary post-query failure server-side and can render without an explicit citizen-facing failure state; review this as part of a shared page-state standard.
-- Class grade ladders and charter thresholds now have one database source: `private.area_grade_config(text)`. Promotion and charter RPCs call it, and authenticated UI reads it through `public.get_area_grade_ladder(text)`. The account and territory pages no longer carry separate grade arrays.
-- The release-gates document still contains the old 164/172 migration counts and old 20-test baseline. It needs a verified refresh.
-- The current GitHub Actions workflow runs contract tests and typecheck on pull requests. Vercel's build lifecycle also runs the package `prebuild` script, which runs those checks before the Next.js build. Keep release protection, but avoid accidental duplicate expensive builds.
-- The current production deployment is READY at `area-woad.vercel.app`. The latest main commit has no GitHub push-triggered workflow run; the repository workflow is pull-request scoped plus manual dispatch.
+- Territory and event pages surface failed supporting reads. The home feed also captures its primary post-query failure in `initialLoadError` and displays a citizen-facing retry message; `tests/area-home-load-errors.test.mjs` covers this. The earlier system-map note about a silent home-feed failure was stale and has been corrected against the current source.
+- Class grade ladders and charter thresholds have one database source: `private.area_grade_config(text)`. Promotion and charter RPCs call it, and authenticated UI reads it through `public.get_area_grade_ladder(text)`.
+- PR #58 passed 181/181 contract tests, TypeScript, and the Next.js production build. The release-gates document is refreshed in the current audit batch; historical 164/172 migration counts remain labelled as historical.
+- The privacy integration workflow previously combined write-capable repository permissions, persisted checkout credentials, and execution of PR-controlled SQL through `psql`. The current PR removes write permission and auto-push, disables persisted checkout credentials in both workflows, and adds a regression test.
+- Vercel production is READY on merge commit `69f8f7e`. Homepage and events returned 200; signed-out wallet and territory requests reached the login gate; the latest production error scan was clean.
 
 ## 6. Coordinate Engine: repository-wide review protocol
 
@@ -111,14 +111,16 @@ For every material change, and periodically across the whole repository:
 
 ## 7. Priority audit queue
 
-1. **P0 — Wallet ledger defence in depth:** design and test RLS for `private.ac_ledger` while preserving service-role settlement and legitimate server access. No production policy change is included in this baseline.
-2. **P0 — SECURITY DEFINER review:** classify all 123 public functions by intended caller, data returned, authorization check, search path, and grants. Verify every mutation is identity- or admin-authorized.
-3. **P1 — Shared rule authority:** grade ladder/charter threshold duplication has been removed; continue tracing other duplicated eligibility and progression rules.
-4. **P1 — Consistent load/action states:** establish a reusable pattern for loading, empty, partial, error, retry, and action-in-flight states across pages.
+1. **P0 — CI trust boundary:** keep PR workflows read-only, disable persisted checkout credentials, and never auto-push generated files from jobs that execute PR-controlled SQL. PR #59 implements these protections and adds regression coverage.
+2. **P1 — SECURITY DEFINER review:** keep the 124-function inventory current. Client-callable functions must have an empty search path and explicit operation-appropriate authorization; preserve intentional public aggregate, invite-preview, waitlist, and post-deadline resolution behavior.
+3. **P1 — Shared rule authority:** grade ladder/charter threshold duplication has been removed; continue tracing other duplicated eligibility, progression, and permission rules.
+4. **P1 — Consistent load/action states:** continue standardizing loading, empty, partial, error, retry, and action-in-flight states across pages.
 5. **P1 — Citizen journey integration:** exercise signup → entry → Street → territory → event → invite → RSVP/reminder → Chronicle with isolated test identities and cleanup; do not seed fake production activity.
-6. **P2 — Migration/documentation reconciliation:** refresh release gates and migration notes against the current 200/200 baseline; identify duplicate, superseded, or one-off migrations before considering consolidation.
-7. **P2 — Query/index review:** inspect the 21 unindexed foreign keys and 16 unused-index candidates against actual query patterns and explain plans.
-8. **P2 — Build efficiency:** retain the free regression gates while measuring whether GitHub Actions and Vercel repeat the same checks unnecessarily.
+6. **P2 — Waitlist abuse resilience:** design a privacy-conscious per-IP or equivalent rate limit before the waitlist is used at scale; avoid retaining raw IP data without a clear retention policy.
+7. **P2 — Auth configuration:** review leaked-password protection and enable it if supported by the current plan and signup policy.
+8. **P2 — Migration/documentation reconciliation:** repository and production are now 203/203; preserve old migration reconstruction notes as history and identify duplicate/superseded migrations before considering consolidation.
+9. **P2 — Query/index review:** re-run the informational index advisor and inspect query plans before changing indexes.
+10. **P2 — Build efficiency:** retain free regression gates while measuring whether GitHub Actions and Vercel repeat the same checks unnecessarily.
 
 ## 8. Explicit non-goals
 

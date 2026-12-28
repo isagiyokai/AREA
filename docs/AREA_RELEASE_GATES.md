@@ -2,11 +2,11 @@
 
 Run `npm run test:contracts` before every deployment. These dependency-free contract tests protect the most important database invariants while full browser and live-database integration coverage is being added.
 
-**Latest verified release snapshot (28 December 2026):** PR #57 passed 179/179 contract tests, TypeScript, and the Next.js production build (17 static pages generated). Production was READY; public-route smoke checks returned 200. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
+**Latest verified release snapshot (28 December 2026):** PR #58 passed 181/181 contract tests, TypeScript, and the Next.js production build (17 static pages generated). PR #58 is merged; its database migration is applied and repository/production migration histories match at 203/203. `private.ac_ledger` RLS and its explicit deny policy are verified, with trusted service-role access preserved. Production deployment `dpl_De4WpTfiJiKxAxpfYRnccJP2FbXh` is READY; homepage and events returned 200, signed-out wallet and territory routes reached the login gate, and the latest runtime error scan was clean. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
 
 ## Required release gates
 
-- [x] Contract tests pass (179/179 on the latest production preview, PR #57).
+- [x] Contract tests pass (181/181 on PR #58).
 - [x] Navigation unread indicators preserve an unknown state on failed count queries instead of displaying false zeroes or clearing the app badge.
 - [x] Typecheck passes.
 - [x] Next.js production build passes (17 static pages generated).
@@ -15,6 +15,9 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 - [x] Core account, wallet, bookmarks, and private inbox read failures reach the retry boundary instead of rendering false empty states.
 - [x] Class grade ladder and charter thresholds are read from one database source.
 - [x] Public Chronicle reads can evaluate the hardened `is_area_admin()` RLS helper for anonymous visitors without exposing the admin table.
+- [x] `private.ac_ledger` has RLS enabled and an explicit deny policy; anon/authenticated direct grants remain absent and trusted service-role access is preserved.
+- [x] CI workflows do not retain write-capable Git credentials while executing PR-controlled SQL; automatic branch pushes from the privacy workflow are removed.
+- [x] Grade-promotion notification trigger uses an empty SECURITY DEFINER search path.
 - [x] Gbas Gbos author embeds use the explicit posts-author foreign key.
 - [ ] Reserved owner signup succeeds only with valid proof; invalid proof never creates an auth user/profile/wallet/admin.
 - [ ] Email confirmation works from a different browser/device.
@@ -49,7 +52,17 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - Do not invent new mental models for commodity interactions. Adopt familiar patterns and reserve differentiation for AREA's society, identity, class, governance, economy, reputation, and consequence mechanics.
 
 
-## Current audit state — 13 December 2026
+## Current holistic audit notes — 28 December 2026
+
+- Current repository and production each report 203 migration versions with matching version sets.
+- `private.ac_ledger` is now RLS-enabled with an explicit deny-all policy for client roles. Service-role SELECT/INSERT/UPDATE and RLS bypass were verified; five existing ledger rows remain, with no financial data modified.
+- The production security advisor still reports 9 anonymous-callable and 105 authenticated-callable public SECURITY DEFINER functions. All 9 anonymous-callable functions are also authenticated-callable; 19 of 124 total are not client-callable. All 105 client-callable functions use an empty search path. The remaining trigger function with a public search path is corrected in the current migration.
+- The privacy CI workflow's former write-capable token and auto-push design is removed in PR #59. Both workflows now use read-only permissions and checkout without persisted Git credentials.
+- Waitlist submission remains intentionally public but has no per-IP abuse limit. This is a follow-up, not a reason to expose or revoke unrelated RPCs.
+- Leaked-password protection remains disabled and requires an auth-configuration review.
+- Public-route smoke checks and the production runtime error scan passed. No signed-in citizen creation journey or real activity loop is claimed as end-to-end verified.
+
+## Historical audit notes — 13 December 2026 (retained for provenance)
 
 ### Free-first validation
 - Vercel's existing build runs `npm run test:contracts`, `npm run typecheck`, and the Next.js production build through the repository's `prebuild` hook. Avoid a duplicate paid CI provider or duplicate full builds.
@@ -57,8 +70,8 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - This harness validates PostgreSQL RLS behaviour and policy composition. It is not a complete Supabase Auth/Storage/Realtime emulator and does not replace a later Supabase-specific smoke test.
 - No Supabase development branch, paid add-on, or production database test fixture is required.
 
-### Current migration accounting
-- 164 remote migration records; 172 local SQL migration files.
+### Historical migration accounting (13 December baseline)
+- At that historical checkpoint there were 164 remote migration records and 172 local SQL migration files.
 - 164 remote records have exact same-version local source files; 0 remote-only records remain.
 - 164 local files have a same-version remote record; 8 local-only files remain.
 - Both fair-entry versions (`20261212140821` and `20261212180021`) now have separate local files containing their exact recorded SQL.
@@ -79,14 +92,14 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - Public-executable SECURITY DEFINER functions were reviewed individually. Do not blanket-revoke them. The event-count RPC has an independent privacy migration tested on PostgreSQL 17; production remains unchanged.
 - The performance advisor reports 17 unindexed foreign keys and 21 unused indexes as informational findings. Do not drop unused indexes from low-traffic production statistics; review foreign keys against actual query paths before adding indexes.
 
-### Release gates still open
+### Release gates recorded at the historical 13 December checkpoint
 - **Passed:** GitHub Actions PostgreSQL 17 RLS integration run #16 (`49120195250`) applied both canonical privacy migrations and passed the anon/member/non-member/event-creator assertions.
 - **Passed on current source:** Vercel prebuild contract tests and typecheck; Next.js production build compiled and generated all 15 static pages. Deployment finalization is being checked.
 - Decide how to handle the three manually-applied legacy migrations in remote history before any `db push`; keep the five new feature/privacy migrations unapplied until production release is explicitly approved.
 - **Passed on isolated PostgreSQL 17:** the three pending entry/Street migrations plus atomic poll, invalid-poll rollback, reply idempotency/key-reuse rejection, anon execute denial, SECURITY INVOKER posture, and Lapo Senior Man/AC/awakening/encounter restoration. Full Supabase-specific Auth/RLS smoke tests and the history-only repair for three manually-applied legacy versions remain open before production application.
 - Review and explicitly approve any production DDL or deployment separately.
 
-## Follow-up migration and privacy work — 13 December 2026
+## Historical follow-up migration and privacy work — 13 December 2026
 
 - 87 timestamp-only migration filename mismatches have been aligned on `audit/migration-reconstruction-20261213`; SQL contents were not changed.
 - Three historical local-only files have live schema effects but no remote history rows. Three feature migrations and two privacy migrations are confirmed absent from production. Ten historical source files have now been restored to their recorded remote versions, including both fair-entry versions.
