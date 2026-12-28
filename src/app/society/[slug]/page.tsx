@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Feed from "@/components/feed";
 import { getAreaBlockedUserIds } from "@/lib/area-blocks";
+import { isExpectedNoSessionError } from "@/lib/area-load-error";
 import CommunityMembershipButton from "@/components/community-membership-button";
 import CommunityMembersPanel from "@/components/community-members-panel";
 import CommunityOwnerPanel from "@/components/community-owner-panel";
@@ -13,7 +14,7 @@ type Community={id:string;name:string;slug:string;description:string;rules:strin
 type Post={id:string;content:string;created_at:string;author_id:string;quoted_post_id:string|null;profiles:{username:string;display_name:string;area_class:string|null}[];quoted_post?:{id:string;content:string;created_at:string;author_id:string;profiles:{username:string;display_name:string;area_class:string|null}[]}|null};
 export default async function CommunityPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const supabase=await createClient();let userId:string|null=null;let userReadFailed=false;
- if(supabase){const {data:{user},error:authError}=await supabase.auth.getUser();if(authError)userReadFailed=true;userId=user?.id??null;}
+ if(supabase){const {data:{user},error:authError}=await supabase.auth.getUser();if(authError&&!isExpectedNoSessionError(authError))userReadFailed=true;userId=user?.id??null;}
  if(!supabase)notFound();
  const {data:raw}=await supabase.from("area_communities").select("id,name,slug,description,rules,access_mode,created_by,created_at,creator:profiles!area_communities_created_by_fkey(username,display_name)").eq("slug",slug).maybeSingle();
  if(!raw)notFound();const community=raw as unknown as Community;

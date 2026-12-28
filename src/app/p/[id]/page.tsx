@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Feed from "@/components/feed";
 import { getAreaBlockedUserIds } from "@/lib/area-blocks";
+import { isExpectedNoSessionError } from "@/lib/area-load-error";
 
 export const dynamic="force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function PostPage({params}:{params:Promise<{id:string}>}){
   supabase.auth.getUser()
  ]);
  if(!post)notFound();
- if(authError)throw new Error("We couldn't verify your session or block settings. Refresh to try again.");
+ if(authError&&!isExpectedNoSessionError(authError))throw new Error("We couldn't verify your session or block settings. Refresh to try again.");
  let blockedUserIds:string[]=[];
  if(user){const blockList=await getAreaBlockedUserIds(supabase,user.id);if(blockList.error)throw new Error("We couldn't verify your block settings. Refresh to try again.");blockedUserIds=blockList.blockedUserIds;}
  if(blockedUserIds.includes(post.author_id))notFound();

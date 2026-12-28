@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Feed from "@/components/feed";
 import { getAreaBlockedUserIds } from "@/lib/area-blocks";
+import { isExpectedNoSessionError } from "@/lib/area-load-error";
 
 export const dynamic = "force-dynamic";
 type FeedPost={id:string;content:string;created_at:string;author_id:string;quoted_post_id:string|null;profiles:{username:string;display_name:string;area_class:string|null}[];quoted_post?:{id:string;content:string;created_at:string;author_id:string;profiles:{username:string;display_name:string;area_class:string|null}[]}|null;reposted_by:{username:string;display_name:string;area_class:string|null}[]|null;reposted_at:string|null};
@@ -36,8 +37,7 @@ export default async function Home() {
  let blockReadFailed=false;
  if(supabase){
   const {data:{user},error:authError}=await supabase.auth.getUser();
-  noteLoadIssue(authError,"session");
-  if(authError)blockReadFailed=true;
+  if(authError&&!isExpectedNoSessionError(authError)){blockReadFailed=true;noteLoadIssue(authError,"session");}
   signedIn=!!user;
   currentUserId=user?.id??null;
   if(user){

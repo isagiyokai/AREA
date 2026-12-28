@@ -1,12 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import GbasGbosBoard from "@/components/gbas-gbos-board";
 import { getAreaBlockedUserIds } from "@/lib/area-blocks";
+import { isExpectedNoSessionError } from "@/lib/area-load-error";
 export const dynamic="force-dynamic";
 export default async function GbasGbosPage(){
  const supabase=await createClient();
  let signedIn=false;let currentUserId:string|null=null;let blockedUserIds:string[]=[];let blockReadFailed=false;let areaClass:string|null=null;let economySettings:Record<string,number>={};let initialPosts:Parameters<typeof GbasGbosBoard>[0]["initialPosts"]=[];let initialChallenges:Parameters<typeof GbasGbosBoard>[0]["initialChallenges"]=[];let recentOutcomes:Parameters<typeof GbasGbosBoard>[0]["recentOutcomes"]=[];
  if(supabase){
-  const {data:{user},error:authError}=await supabase.auth.getUser();if(authError)blockReadFailed=true;signedIn=!!user;currentUserId=user?.id??null;
+  const {data:{user},error:authError}=await supabase.auth.getUser();if(authError&&!isExpectedNoSessionError(authError))blockReadFailed=true;signedIn=!!user;currentUserId=user?.id??null;
   if(user){const [blockList,{data:profile}]=await Promise.all([getAreaBlockedUserIds(supabase,user.id),supabase.from("profiles").select("area_class").eq("id",user.id).maybeSingle()]);if(blockList.error)blockReadFailed=true;else blockedUserIds=blockList.blockedUserIds;areaClass=profile?.area_class??null;}
   if(!blockReadFailed){
   const {data:settings}=await supabase.from("area_economy_settings").select("setting_key,setting_value").in("setting_key",["gbas_gbos_level_2_cost_ac","gbas_gbos_level_3_cost_ac"]);for(const row of settings??[])economySettings[row.setting_key]=Number(row.setting_value);
