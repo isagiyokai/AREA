@@ -259,7 +259,7 @@ export default function SiteNavigation({ signedIn, unreadCount }: { signedIn: bo
               <Link key={item.href} href={item.href} style={{ animationDelay: `${index * 28}ms` }} className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }} aria-current={active(pathname, item.href) ? "page" : undefined}>
                 {moreExpanded && <span className="area-mobile-app-mark" aria-hidden="true">{item.mark}</span>}
                 <span className="area-mobile-option-label">{item.label}</span>
-                {item.href === "/account" && liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}
+                {item.href === "/account" && liveUnread !== null && liveUnread > 0 && <span className="area-nav-notice" aria-label={`${liveUnread} unread notifications`}>{liveUnread > 9 ? "9+" : liveUnread}</span>}
               </Link>
             ))}
             {!signedIn && <Link href="/login" className={moreExpanded ? "area-mobile-more-option is-bubble" : "area-mobile-more-option"} onClick={() => { setMoreOpen(false); setMoreExpanded(false); }}>{moreExpanded && <span className="area-mobile-app-mark" aria-hidden="true">IN</span>}<span className="area-mobile-option-label">Sign in</span></Link>}
