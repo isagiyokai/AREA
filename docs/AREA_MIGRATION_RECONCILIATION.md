@@ -1,5 +1,15 @@
 # AREA migration reconciliation
 
+**Latest verified snapshot (28 December 2026):**
+- Remote migration records: **201**
+- Local SQL migration files: **201**
+- Remote versions missing locally: **0**
+- Local versions missing remotely: **0**
+- Exact version-set alignment: **201/201**
+- The latest `20261228073325_area_grade_ladder_source_of_truth` migration was applied and its stored SQL is the exact source used for the local migration file.
+
+The accounting below is retained as historical evidence from the earlier 164/172 reconciliation snapshot; it is not the current state.
+
 **Scope:** read-only production history inspection plus exact source recovery.  
 **Production project:** `bxztezwmxjsxxmxqiaxn`  
 **Reference branch:** `experience/first-session-handoff`  
