@@ -13,12 +13,14 @@ export default function CommunityOwnerPanel({communityId,initialName,initialDesc
  const [accessMode,setAccessMode]=useState<AccessMode>(initialAccessMode),[savedMode,setSavedMode]=useState<AccessMode>(initialAccessMode);
  const [requests,setRequests]=useState<RequestRow[]>([]),[invites,setInvites]=useState<InviteRow[]>([]);
  const [inviteUrl,setInviteUrl]=useState(""),[expiry,setExpiry]=useState("168"),[maxUses,setMaxUses]=useState("1");
- const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[accessDataLoaded,setAccessDataLoaded]=useState(false);
  const loadAccessData=useCallback(async()=>{
+  setAccessDataLoaded(false);setError("");
   const sb=createClient();
   const [r,i]=await Promise.all([sb.rpc("get_area_community_join_requests",{p_community_id:communityId}),sb.rpc("get_area_community_invites",{p_community_id:communityId})]);
-  if(!r.error)setRequests((r.data??[]) as RequestRow[]);
-  if(!i.error)setInvites((i.data??[]) as InviteRow[]);
+  const loadFailure=r.error??i.error;
+  if(loadFailure){setError(loadFailure.message||"Could not load community access requests and invitations.");return;}
+  setRequests((r.data??[]) as RequestRow[]);setInvites((i.data??[]) as InviteRow[]);setAccessDataLoaded(true);
  },[communityId]);
  useEffect(()=>{void loadAccessData();},[loadAccessData]);
  async function save(e:FormEvent<HTMLFormElement>){
@@ -77,7 +79,7 @@ export default function CommunityOwnerPanel({communityId,initialName,initialDesc
   </form>}
   <div id="join-requests" style={{borderTop:"1px solid var(--line)",marginTop:16,paddingTop:14}}>
    <span className="mini-label">JOIN REQUESTS</span><h3 style={{font:"700 17px Georgia,serif",margin:"6px 0 8px"}}>People asking to enter</h3>
-   {!requests.length?<p style={{fontSize:11,color:"var(--muted)"}}>No pending requests.</p>:requests.map(row=><div key={row.request_id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap",padding:"10px 0",borderTop:"1px solid var(--line)"}}>
+   {!accessDataLoaded?<p style={{fontSize:11,color:"var(--muted)"}}>{error?"Join requests unavailable until they can be verified.":"Loading join requests…"}</p>:!requests.length?<p style={{fontSize:11,color:"var(--muted)"}}>No pending requests.</p>:requests.map(row=><div key={row.request_id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap",padding:"10px 0",borderTop:"1px solid var(--line)"}}>
     <div style={{minWidth:0,flex:"1 1 180px"}}><strong style={{fontSize:12}}>{row.display_name||row.username}</strong><div style={{font:"10px 'Courier New',monospace",color:"var(--muted)"}}>@{row.username} · {date(row.created_at)}</div>{row.message&&<p style={{fontSize:11,margin:"5px 0 0",color:"var(--muted)"}}>{row.message}</p>}</div>
     <div style={{display:"flex",gap:6}}><button type="button" style={action} disabled={busy} onClick={()=>void review(row,"approve")}>Approve</button><button type="button" style={{...action,color:"var(--accent)"}} disabled={busy} onClick={()=>void review(row,"reject")}>Decline</button></div>
    </div>)}
@@ -88,9 +90,9 @@ export default function CommunityOwnerPanel({communityId,initialName,initialDesc
     <label style={{fontSize:10,color:"var(--muted)"}}>EXPIRES IN<select value={expiry} onChange={e=>setExpiry(e.target.value)} style={{...field,marginTop:5}}><option value="24">24 hours</option><option value="168">7 days</option><option value="336">14 days</option><option value="720">30 days</option></select></label>
     <label style={{fontSize:10,color:"var(--muted)"}}>MAX USES<select value={maxUses} onChange={e=>setMaxUses(e.target.value)} style={{...field,marginTop:5}}><option value="1">One person</option><option value="5">5 people</option><option value="10">10 people</option><option value="50">50 people</option><option value="100">100 people</option></select></label>
    </div>
-   <button type="button" className="btn primary" disabled={busy} onClick={()=>void createInvite()} style={{marginTop:10}}>Create invitation link</button>
+   <button type="button" className="btn primary" disabled={busy||!accessDataLoaded} onClick={()=>void createInvite()} style={{marginTop:10}}>Create invitation link</button>
    {inviteUrl&&<div style={{marginTop:10,padding:10,border:"1px solid var(--line)",overflowWrap:"anywhere"}}><p style={{fontSize:10,color:"var(--muted)",margin:"0 0 7px"}}>This token is shown only once. Copy it before closing this panel.</p><code style={{fontSize:10}}>{inviteUrl}</code><div><button type="button" style={{...action,marginTop:8}} onClick={()=>void copyInvite()}>Copy invitation link</button></div></div>}
-   {invites.map(invite=><div key={invite.invite_id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,padding:"9px 0",borderTop:"1px solid var(--line)"}}>
+   {!accessDataLoaded?<p style={{fontSize:11,color:"var(--muted)"}}>{error?"Invitation links unavailable until they can be verified.":"Loading invitation links…"}</p>:invites.map(invite=><div key={invite.invite_id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,padding:"9px 0",borderTop:"1px solid var(--line)"}}>
     <span style={{fontSize:10,color:"var(--muted)"}}>{invite.uses_count}/{invite.max_uses} used · expires {date(invite.expires_at)}{invite.revoked_at?" · revoked":""}</span>
     {!invite.revoked_at&&<button type="button" style={action} disabled={busy} onClick={()=>void revoke(invite)}>Revoke</button>}
    </div>)}
