@@ -56,7 +56,7 @@ export default function AdminSignupWaitlist() {
 
   const number = (value: number) => new Intl.NumberFormat("en-NG").format(value || 0);
   return <section className="admin-signup-capacity">
-    <div className="admin-panel-head"><div><span className="mini-label">ACCESS / CAPACITY CONTROL</span><h2>Registration and waitlist</h2></div><span>{!loaded?"Loading…":status?.signup_open ? "Registration open" : "At capacity"}</span></div>
+    <div className="admin-panel-head"><div><span className="mini-label">ACCESS / CAPACITY CONTROL</span><h2>Registration and waitlist</h2></div><span>{!loaded?(error?"Unavailable":"Loading…"):status?.signup_open ? "Registration open" : "At capacity"}</span></div>
     <div className="admin-signup-stats">
       <article><span>REGISTERED CITIZENS</span><strong>{loaded?number(status?.registered_users ?? 0):"—"}</strong></article>
       <article><span>MAXIMUM CITIZENS</span><strong>{!loaded?"—":Number(status?.max_users ?? 0) === 0 ? "Unlimited" : number(status?.max_users ?? 0)}</strong></article>
@@ -70,7 +70,7 @@ export default function AdminSignupWaitlist() {
     {saved && <p className="admin-save-status" role="status">Capacity setting saved.</p>}
     {error && <p className="error" role="alert">{error}</p>}
     <div className="admin-waitlist-head"><strong>WAITING LIST</strong><span>Oldest request first</span></div>
-    {!loaded ? <p className="notice">Loading the waitlist…</p> : !rows.length ? <p className="notice">No one is waiting. Registration attempts are recorded here when the capacity limit is reached.</p> : rows.map(row => <article className="admin-waitlist-row" key={row.id}>
+    {!loaded ? <p className="notice">{error?"Waitlist unavailable until capacity can be verified.":"Loading the waitlist…"}</p> : !rows.length ? <p className="notice">No one is waiting. Registration attempts are recorded here when the capacity limit is reached.</p> : rows.map(row => <article className="admin-waitlist-row" key={row.id}>
       <span className="admin-waitlist-position">#{row.queue_position}</span>
       <div><strong>{row.display_name}</strong><small>@{row.requested_username} · {row.email}</small><time>{new Date(row.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}</time></div>
     </article>)}
