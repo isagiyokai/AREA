@@ -48,7 +48,8 @@ export default function Signup() {
     try {
       const supabase = createClient();
       const { data: availability, error: availabilityError } = await supabase.rpc("get_area_signup_status");
-      if (!availabilityError && (availability as SignupStatus | null)?.signup_open === false) {
+      if (availabilityError) throw new Error("AREA couldn't verify whether admissions are open. Please retry; your account has not been created.");
+      if ((availability as SignupStatus | null)?.signup_open === false) {
         if (await joinWaitlist(supabase)) return;
       }
       const { data, error: signupError } = await supabase.auth.signUp({
@@ -66,8 +67,9 @@ export default function Signup() {
       if (signupError) {
         const reason = signupError.message || "";
         if (!/already registered|already exists/i.test(reason)) {
-          const { data: latestAvailability } = await supabase.rpc("get_area_signup_status");
-          if ((latestAvailability as SignupStatus | null)?.signup_open === false) {
+          const { data: latestAvailability,error:latestAvailabilityError } = await supabase.rpc("get_area_signup_status");
+          if (latestAvailabilityError) console.error("AREA admission status retry failed:",latestAvailabilityError.message);
+          if (!latestAvailabilityError&&(latestAvailability as SignupStatus | null)?.signup_open === false) {
             if (await joinWaitlist(supabase)) return;
           }
         }
