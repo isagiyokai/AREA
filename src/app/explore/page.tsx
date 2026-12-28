@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getAreaBlockedUserIds } from "@/lib/area-blocks";
+import { isExpectedNoSessionError } from "@/lib/area-load-error";
 
 export const dynamic="force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<{
  let signedIn=false;let blockedUserIds:string[]=[];let blockReadFailed=false;
  if(supabase){
   const {data:{user},error:authError}=await supabase.auth.getUser();
-  if(authError)blockReadFailed=true;
+  if(authError&&!isExpectedNoSessionError(authError))blockReadFailed=true;
   signedIn=!!user;
   if(user){const blockList=await getAreaBlockedUserIds(supabase,user.id);if(blockList.error)blockReadFailed=true;else blockedUserIds=blockList.blockedUserIds;}
   const [trendResult,recommendationResult]=await Promise.all([

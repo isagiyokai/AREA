@@ -42,11 +42,11 @@ test("Explore filters blocked citizens and posts, and hides results on block-lis
   assert.match(explore, /filter\(citizen=>!blockedUserIds\.includes\(citizen\.id\)\)/);
   assert.match(explore, /if\(!blockReadFailed\)\{/);
   assert.match(explore, /people and posts are hidden for now/);
-  assert.match(home, /if\(authError\)blockReadFailed=true/);
-  assert.match(explore, /if\(authError\)blockReadFailed=true/);
-  assert.match(gbas, /if\(authError\)blockReadFailed=true/);
-  assert.match(community, /if\(authError\)userReadFailed=true/);
-  assert.match(post, /if\(authError\)throw new Error/);
+  assert.match(home, /if\(authError&&!isExpectedNoSessionError\(authError\)\)\{blockReadFailed=true/);
+  assert.match(explore, /if\(authError&&!isExpectedNoSessionError\(authError\)\)blockReadFailed=true/);
+  assert.match(gbas, /if\(authError&&!isExpectedNoSessionError\(authError\)\)blockReadFailed=true/);
+  assert.match(community, /if\(authError&&!isExpectedNoSessionError\(authError\)\)userReadFailed=true/);
+  assert.match(post, /if\(authError&&!isExpectedNoSessionError\(authError\)\)throw new Error/);
 });
 
 test("a feed with unverified block settings cannot publish", () => {

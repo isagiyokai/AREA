@@ -12,7 +12,8 @@ const [helper, account, wallet, bookmarks, messages] = await Promise.all([
 ]);
 
 test("the shared load-error helper never converts a failed query into an empty state", () => {
-  assert.match(helper, /if \(!error\) return/);
+  assert.match(helper, /isExpectedNoSessionError/);
+  assert.match(helper, /if \(!error \|\| isExpectedNoSessionError\(error\)\) return/);
   assert.match(helper, /throw new Error/);
   assert.match(helper, /Refresh to try again/);
 });
