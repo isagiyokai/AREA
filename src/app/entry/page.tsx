@@ -2,19 +2,22 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AreaEntryFlow from "@/components/area-entry-flow";
+import { isExpectedNoSessionError, throwAreaLoadError } from "@/lib/area-load-error";
 export const dynamic = "force-dynamic";
 
 export default async function EntryPage() {
   const supabase = await createClient();
-  if (!supabase) redirect("/login");
-  const { data: { user } } = await supabase.auth.getUser();
+  if (!supabase) throw new Error("We couldn't connect to AREA entry. Refresh to try again.");
+  const { data: { user },error:authError } = await supabase.auth.getUser();
+  if(authError&&!isExpectedNoSessionError(authError))throwAreaLoadError(authError,"your account session");
   if (!user) redirect("/login");
 
-  const { data: isAdmin } = await supabase.rpc("is_area_admin_profile", { p_user_id: user.id });
+  const { data: isAdmin,error:adminError } = await supabase.rpc("is_area_admin");
+  throwAreaLoadError(adminError,"your entry permissions");
   if (isAdmin) redirect("/");
 
   const { data: entryState, error: entryStateError } = await supabase.rpc("get_area_entry_state");
-  if (entryStateError) console.error("AREA entry resume state failed:", entryStateError.message);
+  throwAreaLoadError(entryStateError,"your entry progress");
 
   return (
     <main className="shell entry-shell">
