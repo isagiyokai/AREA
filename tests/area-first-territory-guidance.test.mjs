@@ -7,7 +7,7 @@ const page = await readFile(new URL("../src/app/page.tsx", import.meta.url), "ut
 test("the first citizen gets a contextual path to establish the first territory", () => {
   assert.match(page, /hasActiveTerritories:boolean\|null=null/);
   assert.match(page, /hasActiveTerritories=activeTerritoryCount===null\?null:activeTerritoryCount>0/);
-  assert.match(page, /if\(!activeTerritory&&\(activeTerritoryCount\?\?0\)>0\)redirect\("\/territories"\)/);
+  assert.match(page, /if\(!activeTerritoryError&&!activeTerritoryCountError&&!activeTerritory&&\(activeTerritoryCount\?\?0\)>0\)redirect\("\/territories"\)/);
   assert.match(page, /hasActiveTerritories===false\s*\?\s*<>[\s\S]*?There is no territory yet\./);
   assert.match(page, /href="\/territories">Found the first territory/);
   assert.match(page, /href="#feed">Make your first mark/);
