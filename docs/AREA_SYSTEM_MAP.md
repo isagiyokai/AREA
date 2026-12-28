@@ -30,13 +30,13 @@ Verified repository inventory at the baseline commit:
 
 | Area | Count / implementation |
 |---|---:|
-| Tracked files | 355 |
+| Tracked files | 364 |
 | Next.js App Router page files | 27 |
 | React component files | 43 |
-| Node contract test files | 29 |
+| Node contract test files | 33 |
 | Supabase SQL migrations | 201 |
 | Supabase database migration records | 201 |
-| Supabase SQL harness/test files | 11 |
+| Supabase SQL harness/test files | 15 |
 | Edge Functions | 2 |
 
 Runtime stack:
@@ -84,7 +84,7 @@ No feature should be reviewed in isolation where it changes another domain's sta
 - Application tables in `public` and `private` were inspected. `private.ac_ledger` is the one application table found with RLS disabled.
 - `private.ac_ledger` currently has no table privileges for `anon` or `authenticated`; `service_role` has SELECT, INSERT, and UPDATE. `anon` has no USAGE on the `private` schema. Therefore the advisor's generic "fully exposed" wording is not supported by the current direct privilege checks. The missing RLS remains a defence-in-depth gap and requires a migration with deliberate access design; do not enable RLS blindly.
 - The original wallet hardening migrations enable RLS and revoke client access on `private.wallet_accounts`. The later explicit-deny policy is on `wallet_accounts`, not `ac_ledger`.
-- Supabase reports 8 anonymous-executable and 104 authenticated-executable public SECURITY DEFINER functions, plus a leaked-password-protection warning. These counts are review queues, not proof of vulnerabilities.
+- Supabase reports 8 anonymous-executable and 105 authenticated-executable public SECURITY DEFINER functions (124 total), plus a leaked-password-protection warning. The new `get_area_grade_ladder` RPC is authenticated-only and returns static grade configuration; its private helper is not executable by client roles. These counts are review queues, not proof of vulnerabilities.
 - The admin-prefixed SECURITY DEFINER functions inspected explicitly check `is_area_admin()`. Public aggregate functions, invitation preview, waitlist submission, and other user-facing RPCs need function-by-function review.
 - Supabase performance lint reported 21 foreign keys without covering indexes and 16 unused-index candidates. Do not add/drop indexes solely from the linter: compare query plans, workload, constraints, and write costs first.
 
