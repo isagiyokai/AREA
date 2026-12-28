@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Feed from "@/components/feed";
+import { getAreaBlockedUserIds } from "@/lib/area-blocks";
 
 export const dynamic="force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function PostPage({params}:{params:Promise<{id:string}>}){
  ]);
  if(!post)notFound();
  let blockedUserIds:string[]=[];
- if(user){const {data:blocks}=await supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id);blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);}
+ if(user){const blockList=await getAreaBlockedUserIds(supabase,user.id);if(blockList.error)throw new Error("We couldn't verify your block settings. Refresh to try again.");blockedUserIds=blockList.blockedUserIds;}
  if(blockedUserIds.includes(post.author_id))notFound();
  let quotedPost=null;
  if(post.quoted_post_id){const {data}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("id",post.quoted_post_id).maybeSingle();quotedPost=data&&!blockedUserIds.includes(data.author_id)?data:null;}

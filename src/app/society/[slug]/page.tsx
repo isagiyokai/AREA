@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Feed from "@/components/feed";
+import { getAreaBlockedUserIds } from "@/lib/area-blocks";
 import CommunityMembershipButton from "@/components/community-membership-button";
 import CommunityMembersPanel from "@/components/community-members-panel";
 import CommunityOwnerPanel from "@/components/community-owner-panel";
@@ -18,8 +19,8 @@ export default async function CommunityPage({params}:{params:Promise<{slug:strin
  if(!raw)notFound();const community=raw as unknown as Community;
  const {data:communityCounts}=await supabase.rpc("get_area_community_counts");type CommunityCountRow={community_id:string;member_count:number};const communityCountRows=(communityCounts??[]) as CommunityCountRow[];const memberCount=Number(communityCountRows.find((row:CommunityCountRow)=>row.community_id===community.id)?.member_count??0);let isMember=false;let role:string|null=null;
  if(userId){const {data:membership}=await supabase.from("area_community_members").select("role").eq("community_id",community.id).eq("user_id",userId).maybeSingle();isMember=!!membership;role=membership?.role??null;}
- let blockedUserIds:string[]=[];if(userId){const {data:blocks}=await supabase.from("user_blocks").select("blocked_user_id").eq("user_id",userId);blockedUserIds=(blocks??[]).map(x=>x.blocked_user_id);}
- const {data:postRows}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("community_id",community.id).order("created_at",{ascending:false}).limit(40);
+ let blockedUserIds:string[]=[];let blockReadFailed=false;if(userId){const blockList=await getAreaBlockedUserIds(supabase,userId);if(blockList.error)blockReadFailed=true;else blockedUserIds=blockList.blockedUserIds;}
+ const {data:postRows}=blockReadFailed?{data:[]}:await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("community_id",community.id).order("created_at",{ascending:false}).limit(40);
  let posts=(postRows??[]).filter(p=>!blockedUserIds.includes(p.author_id)) as unknown as Post[];
  const quoteIds=Array.from(new Set(posts.flatMap(p=>p.quoted_post_id?[p.quoted_post_id]:[])));
  if(quoteIds.length){const {data:quotes}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",quoteIds);const map=new Map((quotes??[]).map(q=>[q.id,q]));posts=posts.map(p=>({...p,quoted_post:p.quoted_post_id?map.get(p.quoted_post_id)??null:null}));}
@@ -32,6 +33,6 @@ export default async function CommunityPage({params}:{params:Promise<{slug:strin
  {community.rules&&<section style={{margin:"18px 0",padding:"15px 17px",borderLeft:"2px solid var(--accent)",background:"var(--paper)"}}><span className="mini-label">COMMUNITY CHARTER</span><h2 style={{font:"700 19px Georgia,serif",margin:"7px 0 9px"}}>The rules of this corner</h2><p style={{whiteSpace:"pre-wrap",font:"12px/1.7 Arial,sans-serif",color:"var(--muted)",margin:0}}>{community.rules}</p></section>}
  <div className="section-rule"><span>COMMUNITY CONVERSATION</span><span>{isMember?"MEMBER ACCESS":"PUBLIC PREVIEW"}</span></div>
  {!isMember&&<div className="society-join-note"><strong>{community.access_mode==="invite_only"?"This corner is private.":"You are looking at the public side of this corner."}</strong><p>{community.access_mode==="invite_only"?"Only members can read its conversations. Use a valid invitation link to enter.":"Join the community to publish, reply and take part in its conversations."}</p></div>}
- <section className="society-community-feed"><Feed initialPosts={posts} initialFollowingPosts={[]} signedIn={!!userId&&isMember} currentUserId={!!userId&&isMember?userId:null} blockedUserIds={blockedUserIds} loadFallback={false} communityId={community.id} streamTitle={community.name} emptyMessage="The conversation hasn't started yet. Be the first to bring something to the table."/></section>
+ <section className="society-community-feed"><Feed initialPosts={posts} initialFollowingPosts={[]} signedIn={!!userId&&isMember} currentUserId={!!userId&&isMember?userId:null} blockedUserIds={blockedUserIds} loadFallback={!blockReadFailed} initialLoadError={blockReadFailed?"We couldn't verify your block settings, so this community feed is paused. Refresh to try again.":null} feedUnavailable={blockReadFailed} communityId={community.id} streamTitle={community.name} emptyMessage="The conversation hasn't started yet. Be the first to bring something to the table."/></section>
  <footer className="site-footer"><span>AREA / SOCIETY</span><span>Different corners. One society.</span><Link href="/society">All communities ↗</Link></footer></main>;
 }

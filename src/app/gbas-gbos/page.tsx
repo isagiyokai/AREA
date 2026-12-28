@@ -1,12 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import GbasGbosBoard from "@/components/gbas-gbos-board";
+import { getAreaBlockedUserIds } from "@/lib/area-blocks";
 export const dynamic="force-dynamic";
 export default async function GbasGbosPage(){
  const supabase=await createClient();
- let signedIn=false;let currentUserId:string|null=null;let blockedUserIds:string[]=[];let areaClass:string|null=null;let economySettings:Record<string,number>={};let initialPosts:Parameters<typeof GbasGbosBoard>[0]["initialPosts"]=[];let initialChallenges:Parameters<typeof GbasGbosBoard>[0]["initialChallenges"]=[];let recentOutcomes:Parameters<typeof GbasGbosBoard>[0]["recentOutcomes"]=[];
+ let signedIn=false;let currentUserId:string|null=null;let blockedUserIds:string[]=[];let blockReadFailed=false;let areaClass:string|null=null;let economySettings:Record<string,number>={};let initialPosts:Parameters<typeof GbasGbosBoard>[0]["initialPosts"]=[];let initialChallenges:Parameters<typeof GbasGbosBoard>[0]["initialChallenges"]=[];let recentOutcomes:Parameters<typeof GbasGbosBoard>[0]["recentOutcomes"]=[];
  if(supabase){
   const {data:{user}}=await supabase.auth.getUser();signedIn=!!user;currentUserId=user?.id??null;
-  if(user){const [{data:blocks},{data:profile}]=await Promise.all([supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id),supabase.from("profiles").select("area_class").eq("id",user.id).maybeSingle()]);blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);areaClass=profile?.area_class??null;}
+  if(user){const [blockList,{data:profile}]=await Promise.all([getAreaBlockedUserIds(supabase,user.id),supabase.from("profiles").select("area_class").eq("id",user.id).maybeSingle()]);if(blockList.error)blockReadFailed=true;else blockedUserIds=blockList.blockedUserIds;areaClass=profile?.area_class??null;}
+  if(!blockReadFailed){
   const {data:settings}=await supabase.from("area_economy_settings").select("setting_key,setting_value").in("setting_key",["gbas_gbos_level_2_cost_ac","gbas_gbos_level_3_cost_ac"]);for(const row of settings??[])economySettings[row.setting_key]=Number(row.setting_value);
   const blockedSet=new Set(blockedUserIds);
   const now=new Date().toISOString();
@@ -23,6 +25,7 @@ export default async function GbasGbosPage(){
   initialPosts=visiblePosts.map(p=>({...p,replyCount:counts.get(p.id)??0})) as typeof initialPosts;
   initialChallenges=visibleChallenges as typeof initialChallenges;
   recentOutcomes=(outcomes??[]).filter(entry=>{const source=Array.isArray(entry.challenge)?entry.challenge[0]:entry.challenge;return !!source&&!blockedSet.has(source.challenger_id)&&!blockedSet.has(source.challenged_id);}) as typeof recentOutcomes;
+  }
  }
- return <GbasGbosBoard initialPosts={initialPosts} initialChallenges={initialChallenges} recentOutcomes={recentOutcomes} signedIn={signedIn} currentUserId={currentUserId} areaClass={areaClass} economySettings={economySettings}/>;
+ return <GbasGbosBoard initialPosts={initialPosts} initialChallenges={initialChallenges} recentOutcomes={recentOutcomes} signedIn={signedIn} currentUserId={currentUserId} areaClass={areaClass} economySettings={economySettings} initialLoadError={blockReadFailed?"We couldn't verify your block settings, so the argument yard is paused. Refresh to try again.":null}/>;
 }
