@@ -30,10 +30,10 @@ Verified repository inventory at the baseline commit:
 
 | Area | Count / implementation |
 |---|---:|
-| Tracked files | 371 |
+| Tracked files | 372 |
 | Next.js App Router page files | 27 |
 | React component files | 43 |
-| Node contract test files | 38 |
+| Node contract test files | 39 |
 | Supabase SQL migrations | 202 |
 | Supabase database migration records | 202 |
 | Supabase SQL harness/test files | 16 |
