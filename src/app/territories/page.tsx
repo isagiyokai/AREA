@@ -32,8 +32,8 @@ export default async function TerritoriesPage(){
  const challengePairs=await Promise.all(territories.map(async t=>{const {data,error}=await supabase.rpc("get_area_territory_challenge_status",{p_territory_id:t.id});return [t.id,data??null,error] as const;}));
  const challenges=Object.fromEntries(challengePairs.map(([id,data])=>[id,data]));
  const loadError=[citizenProfileError,territoryError,charterError,membershipError,ownedError,membersError,profilesError,...gradeLadderResults.map(result=>result.error),...challengePairs.map(([, ,error])=>error)].some(Boolean)?"Some territory information could not be loaded. Refresh the page before entering, founding, or managing territory. Your data has not been changed.":null;
- const classKey=citizenProfile?.area_class;
- const ladder=classKey==="slums"||classKey==="lapo"||classKey==="nepo"?gradeLadders[classKey]:[];
+ const classKey=String(citizenProfile?.area_class??"");
+ const ladder:AreaGradeLadderRow[]=classKey==="slums"?gradeLadders.slums:classKey==="lapo"?gradeLadders.lapo:classKey==="nepo"?gradeLadders.nepo:[];
  const thresholdRow=ladder.find(row=>row.grade_step===row.charter_minimum_step);
  const currentGrade=citizenProfile?.area_grade??"Unassigned";
  const currentGradeRow=ladder.find(row=>row.grade_title===currentGrade);
