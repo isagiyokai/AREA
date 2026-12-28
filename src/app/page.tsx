@@ -30,38 +30,49 @@ export default async function Home() {
  let openHangouts:OpenHangout[]=[];
  let returnEvents:ReturnEvent[]=[];
  let liveArguments:LiveArgument[]=[];
+ const loadIssues:string[]=[];
+ const noteLoadIssue=(error:{message?:string}|null|undefined,label:string)=>{if(!error)return;console.error("AREA "+label+" query failed:",error.message);loadIssues.push(label);};
+ let blockReadFailed=false;
  if(supabase){
-  const {data:{user}}=await supabase.auth.getUser();
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  noteLoadIssue(authError,"session");
   signedIn=!!user;
   currentUserId=user?.id??null;
   if(user){
-   const {data:adminStatus}=await supabase.rpc("is_area_admin");
+   const {data:adminStatus,error:adminStatusError}=await supabase.rpc("is_area_admin");
+   noteLoadIssue(adminStatusError,"owner status");
    isAreaAdmin=!!adminStatus;
    if(!isAreaAdmin){
-    const {data:entryProfile}=await supabase.from("profiles").select("area_entry_tier,area_class,area_grade").eq("id",user.id).maybeSingle();
-    if(!entryProfile?.area_entry_tier)redirect("/entry");
+    const {data:entryProfile,error:entryProfileError}=await supabase.from("profiles").select("area_entry_tier,area_class,area_grade").eq("id",user.id).maybeSingle();
+    noteLoadIssue(entryProfileError,"citizen entry");
+    if(!entryProfileError&&!entryProfile?.area_entry_tier)redirect("/entry");
     citizenGrade=entryProfile.area_grade??null;
     citizenClass=entryProfile.area_class??null;
-    const [{data:activeTerritory},{count:activeTerritoryCount}]=await Promise.all([
+    const [{data:activeTerritory,error:activeTerritoryError},{count:activeTerritoryCount,error:activeTerritoryCountError}]=await Promise.all([
      supabase.from("agbero_memberships").select("id").eq("citizen_id",user.id).eq("status","inside").maybeSingle(),
      supabase.from("agbero_territories").select("id",{count:"exact",head:true}).eq("active",true)
     ]);
+    noteLoadIssue(activeTerritoryError,"territory membership");
+    noteLoadIssue(activeTerritoryCountError,"territory availability");
     hasActiveTerritories=activeTerritoryCount===null?null:activeTerritoryCount>0;
     if(!activeTerritory&&(activeTerritoryCount??0)>0)redirect("/territories");
-    const {data:progress}=await supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle();
+    const {data:progress,error:progressError}=await supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle();
+    noteLoadIssue(progressError,"grade progress");
     promotionProgress=(progress??null) as PromotionProgress|null;
    }
   }
-  if(user){const {data:blocks}=await supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id);blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);}
+  if(user){const {data:blocks,error:blocksError}=await supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id);if(blocksError){blockReadFailed=true;noteLoadIssue(blocksError,"block preferences");}else blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);}
   const blockedSet=new Set(blockedUserIds);
   const {data:postData,error:postError}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").is("community_id",null).order("created_at",{ascending:false}).limit(40);
-  if(postError)console.error("AREA street feed query failed:",postError.message);
+  noteLoadIssue(postError,"Street feed");
   if(postData)posts=postData.filter(post=>!blockedSet.has(post.author_id)).map(post=>({...post,reposted_by:null,reposted_at:null})) as typeof posts;
-  const {data:streetRepostRows}=await supabase.from("post_reposts").select("post_id,user_id,created_at,profiles!post_reposts_user_id_fkey(username,display_name,area_class)").order("created_at",{ascending:false}).limit(30);
+  const {data:streetRepostRows,error:streetRepostError}=await supabase.from("post_reposts").select("post_id,user_id,created_at,profiles!post_reposts_user_id_fkey(username,display_name,area_class)").order("created_at",{ascending:false}).limit(30);
+  noteLoadIssue(streetRepostError,"Street reposts");
   const visibleStreetReposts=((streetRepostRows??[]) as unknown as RepostRow[]).filter(row=>!blockedSet.has(row.user_id));
   const streetRepostIds=Array.from(new Set(visibleStreetReposts.map(row=>row.post_id)));
   if(streetRepostIds.length){
-   const {data:repostedPosts}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",streetRepostIds).is("community_id",null);
+   const {data:repostedPosts,error:repostedPostsError}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",streetRepostIds).is("community_id",null);
+   noteLoadIssue(repostedPostsError,"reposted conversations");
    const byId=new Map(posts.map(post=>[post.id,post]));for(const post of (repostedPosts??[]) as unknown as FeedPost[]){if(!blockedSet.has(post.author_id)&&!byId.has(post.id))byId.set(post.id,{...post,reposted_by:null,reposted_at:null});}
    const latest=new Map<string,RepostRow>();for(const row of visibleStreetReposts){if(!latest.has(row.post_id))latest.set(row.post_id,row);}
    posts=[...byId.values()].map(post=>{const row=latest.get(post.id);return row?{...post,reposted_by:profileOne(row.profiles)?[profileOne(row.profiles)!]:null,reposted_at:row.created_at}:post;}).sort((a,b)=>Date.parse(b.reposted_at??b.created_at)-Date.parse(a.reposted_at??a.created_at)).slice(0,40);
@@ -73,16 +84,21 @@ export default async function Home() {
    ?supabase.from("follows").select("followed_id").eq("follower_id",user.id)
    :Promise.resolve({data:[],error:null});
   const [unread,followRows]=await Promise.all([unreadQuery,followsQuery]);
-  unreadCount=unread.count??0;
+  noteLoadIssue(unread.error,"unread notifications");
+  noteLoadIssue(followRows.error,"followed citizens");
+  unreadCount=unread.error?0:(unread.count??0);
   if(user){
    const circleAuthors=[user.id,...(followRows.data??[]).map(row=>row.followed_id)];
-   const {data:circleData}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("author_id",circleAuthors).is("community_id",null).order("created_at",{ascending:false}).limit(40);
+   const {data:circleData,error:circleDataError}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("author_id",circleAuthors).is("community_id",null).order("created_at",{ascending:false}).limit(40);
+   noteLoadIssue(circleDataError,"Following feed");
    if(circleData)followingPosts=circleData.filter(post=>!blockedSet.has(post.author_id)).map(post=>({...post,reposted_by:null,reposted_at:null})) as typeof posts;
-   const {data:circleRepostRows}=await supabase.from("post_reposts").select("post_id,user_id,created_at,profiles!post_reposts_user_id_fkey(username,display_name,area_class)").in("user_id",circleAuthors).order("created_at",{ascending:false}).limit(30);
+   const {data:circleRepostRows,error:circleRepostError}=await supabase.from("post_reposts").select("post_id,user_id,created_at,profiles!post_reposts_user_id_fkey(username,display_name,area_class)").in("user_id",circleAuthors).order("created_at",{ascending:false}).limit(30);
+   noteLoadIssue(circleRepostError,"Following reposts");
    const visibleCircleReposts=((circleRepostRows??[]) as unknown as RepostRow[]).filter(row=>!blockedSet.has(row.user_id));
    const circleRepostIds=Array.from(new Set(visibleCircleReposts.map(row=>row.post_id)));
    if(circleRepostIds.length){
-    const {data:repostedPosts}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",circleRepostIds).is("community_id",null);
+    const {data:repostedPosts,error:circleRepostedPostsError}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",circleRepostIds).is("community_id",null);
+    noteLoadIssue(circleRepostedPostsError,"Following reposted conversations");
     const byId=new Map(followingPosts.map(post=>[post.id,post]));for(const post of (repostedPosts??[]) as unknown as FeedPost[]){if(!blockedSet.has(post.author_id)&&!byId.has(post.id))byId.set(post.id,{...post,reposted_by:null,reposted_at:null});}
     const latest=new Map<string,RepostRow>();for(const row of visibleCircleReposts){if(!latest.has(row.post_id))latest.set(row.post_id,row);}
     followingPosts=[...byId.values()].map(post=>{const row=latest.get(post.id);return row?{...post,reposted_by:profileOne(row.profiles)?[profileOne(row.profiles)!]:null,reposted_at:row.created_at}:post;}).sort((a,b)=>Date.parse(b.reposted_at??b.created_at)-Date.parse(a.reposted_at??a.created_at)).slice(0,40);
@@ -90,7 +106,7 @@ export default async function Home() {
   }
   if(posts.length){
    const {data:pulseRows,error:pulseError}=await supabase.rpc("get_area_street_pulse",{p_post_ids:posts.map(post=>post.id),p_limit:3});
-   if(pulseError)console.error("AREA street pulse query failed:",pulseError.message);
+   noteLoadIssue(pulseError,"Street pulse");
    else streetPulse=((pulseRows??[]) as StreetPulse[]).filter(row=>posts.some(post=>post.id===row.post_id&&!blockedSet.has(post.author_id)));
   }
   const now = new Date().toISOString();
@@ -99,7 +115,9 @@ export default async function Home() {
    supabase.rpc("get_area_active_arguments"),
    supabase.rpc("get_area_event_counts")
   ]);
-  if(hangoutRows.error) console.error("AREA open invite query failed:",hangoutRows.error.message);
+  noteLoadIssue(hangoutRows.error,"open gatherings");
+  noteLoadIssue(argumentRows.error,"active arguments");
+  noteLoadIssue(eventCountRows.error,"gathering counts");
   const counts = new Map(((eventCountRows.data??[]) as {event_id:string;going_count:number}[]).map(row=>[row.event_id,Number(row.going_count)]));
   openHangouts = ((hangoutRows.data??[]) as unknown as Array<Omit<OpenHangout,"creator"|"going_count">&{creator:OpenHangout["creator"]|OpenHangout["creator"][]}>)
    .map(event=>({...event,creator:Array.isArray(event.creator)?event.creator[0]??null:event.creator,going_count:counts.get(event.id)??0}));
@@ -107,22 +125,25 @@ export default async function Home() {
   liveArguments = (argumentRows.data??[]) as LiveArgument[];
   if(user){
    const {data:myRsvps,error:rsvpError}=await supabase.from("area_event_rsvps").select("event_id").eq("user_id",user.id).eq("status","going");
-   if(rsvpError)console.error("AREA return-path RSVP query failed:",rsvpError.message);
+   noteLoadIssue(rsvpError,"your event commitments");
    const eventIds=(myRsvps??[]).map(row=>row.event_id);
    if(eventIds.length){
     const {data:myEvents,error:myEventsError}=await supabase.from("area_events").select("id,title,starts_at,location_label").in("id",eventIds).gte("starts_at",now).is("cancelled_at",null).order("starts_at",{ascending:true}).limit(3);
-    if(myEventsError)console.error("AREA return-path event query failed:",myEventsError.message);
+    noteLoadIssue(myEventsError,"your upcoming gatherings");
     returnEvents=(myEvents??[]) as ReturnEvent[];
    }
   }
   const quoteIds=Array.from(new Set([...posts,...followingPosts].flatMap(p=>p.quoted_post_id?[p.quoted_post_id]:[])));
   if(quoteIds.length){
-   const {data:quoteRows}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",quoteIds);
+   const {data:quoteRows,error:quoteError}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",quoteIds);
+   noteLoadIssue(quoteError,"quoted conversations");
    const quoteMap=new Map((quoteRows??[]).map(q=>[q.id,q]));
    posts=posts.map(p=>({...p,quoted_post:p.quoted_post_id?quoteMap.get(p.quoted_post_id)??null:null}));
    followingPosts=followingPosts.map(p=>({...p,quoted_post:p.quoted_post_id?quoteMap.get(p.quoted_post_id)??null:null}));
   }
  }
+ if(blockReadFailed){posts=[];followingPosts=[];}
+ const initialLoadError=loadIssues.length?blockReadFailed?"We couldn't verify your block list, so the Street is paused until you refresh. Your settings have not been changed.":"Some parts of the Street couldn't be loaded. Refresh to try again.":null;
  return <main className="shell">
   <section className="front-note">
    <div className="front-copy">
@@ -190,7 +211,7 @@ export default async function Home() {
      <Link className="entry-stamp" href="/signup">ROLL YOUR START ↗</Link>
     </div>}
    </aside>
-   <div className="feed-column"><Feed initialPosts={posts} initialFollowingPosts={followingPosts} signedIn={signedIn} currentUserId={currentUserId} blockedUserIds={blockedUserIds}/></div>
+   <div className="feed-column"><Feed initialPosts={posts} initialFollowingPosts={followingPosts} signedIn={signedIn} currentUserId={currentUserId} blockedUserIds={blockedUserIds} loadFallback={!blockReadFailed} initialLoadError={initialLoadError}/></div>
    <aside className="right">
     <div className="rail-block street-pulse-block">
      <div className="street-pulse-heading"><span className="mini-label">STREET PULSE</span><span className="street-pulse-window">LAST 48 HOURS</span></div>
