@@ -106,7 +106,7 @@ export default async function Home() {
   }
   if(posts.length){
    const {data:pulseRows,error:pulseError}=await supabase.rpc("get_area_street_pulse",{p_post_ids:posts.map(post=>post.id),p_limit:3});
-   noteLoadIssue(pulseError,"Street pulse");
+   if(pulseError)noteLoadIssue(pulseError,"Street pulse");
    else streetPulse=((pulseRows??[]) as StreetPulse[]).filter(row=>posts.some(post=>post.id===row.post_id&&!blockedSet.has(post.author_id)));
   }
   const now = new Date().toISOString();
