@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import ProfileEditor from "@/components/profile-editor";
 import NotificationPreferences from "@/components/notification-preferences";
 import DeleteAccountPanel from "@/components/delete-account-panel";
+import { throwAreaLoadError } from "@/lib/area-load-error";
 
 const gradePaths:Record<string,string[]> = {
  slums:["Street Rookie","Survivor","Street Material","Landlord","Made Man"],
@@ -32,9 +33,10 @@ type Notification = {
 export default async function Account(){
  const supabase=await createClient();
  if(!supabase)redirect("/login");
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ throwAreaLoadError(authError,"your account session");
  if(!user)redirect("/login");
- const [{data:profile},{data:notifications},{count:unreadCount},{data:isAdmin},{data:penance},{data:starterIntro},{data:promotion},{data:notificationPreferences}]=await Promise.all([
+ const [{data:profile,error:profileError},{data:notifications,error:notificationsError},{count:unreadCount,error:unreadError},{data:isAdmin,error:adminError},{data:penance,error:penanceError},{data:starterIntro,error:introError},{data:promotion,error:promotionError},{data:notificationPreferences,error:preferencesError}]=await Promise.all([
   supabase.from("profiles").select("username,display_name,bio,area_class,area_grade,area_entry_tier,created_at").eq("id",user.id).single(),
   supabase.from("notifications").select("id,notification_type,message,actor_id,post_id,community_case_id,chronicle_entry_id,introduction_id,community_id,event_id,join_request_id,challenge_id,escalation_request_id,created_at,read_at").eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(30),
   supabase.from("notifications").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null),
@@ -44,7 +46,16 @@ export default async function Account(){
   supabase.from("area_grade_promotion_progress").select("current_grade,next_grade,qualified_posts,qualified_replies,distinct_responders,active_days,achievements,educated_endorsements,reputation_score,progress_percent,is_paused,pause_reason").eq("user_id",user.id).maybeSingle(),
   supabase.from("area_notification_preferences").select("social_enabled,arguments_enabled,community_enabled,chronicle_enabled,connections_enabled").eq("user_id",user.id).maybeSingle()
  ]);
- const {data:entryTier}=profile?.area_entry_tier?await supabase.from("area_entry_tiers").select("grade_title,privileges").eq("tier_key",profile.area_entry_tier).maybeSingle():{data:null};
+ throwAreaLoadError(profileError,"your citizen profile");
+ throwAreaLoadError(notificationsError,"your notifications");
+ throwAreaLoadError(unreadError,"your unread notification count");
+ throwAreaLoadError(adminError,"your account permissions");
+ throwAreaLoadError(penanceError,"your community status");
+ throwAreaLoadError(introError,"your starter introduction");
+ throwAreaLoadError(promotionError,"your grade progress");
+ throwAreaLoadError(preferencesError,"your notification preferences");
+ const {data:entryTier,error:entryTierError}=profile?.area_entry_tier?await supabase.from("area_entry_tiers").select("grade_title,privileges").eq("tier_key",profile.area_entry_tier).maybeSingle():{data:null,error:null};
+ throwAreaLoadError(entryTierError,"your class privileges");
  const gradePath=profile?.area_class?gradePaths[profile.area_class]??[]:[];
  const currentGrade=profile?.area_grade??entryTier?.grade_title??"";
  const perks=entryTier?.privileges as {daily_callout_limit?:number;daily_escalation_limit?:number}|null;
@@ -57,14 +68,17 @@ export default async function Account(){
  const effectiveEscalationLimit=(perks?.daily_escalation_limit??2)+gradeEscalationBonus;
  const items=(notifications??[]) as Notification[];
  const actorIds=[...new Set(items.flatMap(n=>n.actor_id?[n.actor_id]:[]))];
- const {data:actors}=actorIds.length?await supabase.from("profiles").select("id,username").in("id",actorIds):{data:[] as {id:string;username:string}[]};
+ const {data:actors,error:actorsError}=actorIds.length?await supabase.from("profiles").select("id,username").in("id",actorIds):{data:[] as {id:string;username:string}[],error:null};
+ throwAreaLoadError(actorsError,"notification senders");
  const actorNames=new Map((actors??[]).map(a=>[a.id,a.username]));
  const communityIds=[...new Set(items.flatMap(n=>n.community_id?[n.community_id]:[]))];
- const {data:notificationCommunities}=communityIds.length?await supabase.from("area_communities").select("id,slug").in("id",communityIds):{data:[] as {id:string;slug:string}[]};
+ const {data:notificationCommunities,error:notificationCommunitiesError}=communityIds.length?await supabase.from("area_communities").select("id,slug").in("id",communityIds):{data:[] as {id:string;slug:string}[],error:null};
+ throwAreaLoadError(notificationCommunitiesError,"notification communities");
  const communitySlugs=new Map((notificationCommunities??[]).map(c=>[c.id,c.slug]));
  const unread=unreadCount??0;
  const introOtherId=starterIntro?(starterIntro.requester_id===user.id?starterIntro.introduced_id:starterIntro.requester_id):null;
- const {data:introOther}=introOtherId?await supabase.from("profiles").select("username,display_name").eq("id",introOtherId).maybeSingle():{data:null};
+ const {data:introOther,error:introOtherError}=introOtherId?await supabase.from("profiles").select("username,display_name").eq("id",introOtherId).maybeSingle():{data:null,error:null};
+ throwAreaLoadError(introOtherError,"your starter connection");
  return <main className="shell account-shell">
   <section className="account-intro"><div className="eyebrow">{isAdmin?"AREA ADMIN":profile?.area_class?"Citizen file / "+profile.area_class.toUpperCase()+(profile.area_grade?" · "+profile.area_grade:""):"Citizen file"}</div><h1>{profile?.display_name||"AREA Citizen"}</h1><p>@{profile?.username||"citizen"} <span>·</span> Joined {profile?.created_at?new Date(profile.created_at).toLocaleDateString():"recently"}</p></section>
   {starterIntro&&<section className="starter-intro-banner" id="starter-introduction"><span className="mini-label">STARTER CONNECTION / {starterIntro.target_class.toUpperCase()}</span>{starterIntro.status==="pending"?<><strong>Your introduction is in the queue.</strong><p>There is no {starterIntro.target_class.toUpperCase()} citizen available to pair with yet. AREA will assign the introduction when one joins.</p></>:<><strong>{starterIntro.requester_id===user.id?"Your starting connection":"You are a starting connection"}</strong><p>{introOther?<>You are connected with <Link href={"/u/"+introOther.username}>@{introOther.username}</Link> ({introOther.display_name||"AREA citizen"}).</>: "Your starter connection has been assigned."}</p>{introOther&&<Link className="text-action" href={"/messages/"+introOther.username}>Open conversation ↗</Link>}</>}</section>}
