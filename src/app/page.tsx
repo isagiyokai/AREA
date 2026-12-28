@@ -37,6 +37,7 @@ export default async function Home() {
  if(supabase){
   const {data:{user},error:authError}=await supabase.auth.getUser();
   noteLoadIssue(authError,"session");
+  if(authError)blockReadFailed=true;
   signedIn=!!user;
   currentUserId=user?.id??null;
   if(user){
@@ -144,7 +145,7 @@ export default async function Home() {
   }
  }
  if(blockReadFailed){posts=[];followingPosts=[];liveArguments=[];openHangouts=[];returnEvents=[];streetPulse=[];}
- const initialLoadError=loadIssues.length?blockReadFailed?"We couldn't verify your block list, so the Street is paused until you refresh. Your settings have not been changed.":"Some parts of the Street couldn't be loaded. Refresh to try again.":null;
+ const initialLoadError=loadIssues.length?blockReadFailed?"We couldn't verify your session or block settings, so the Street is paused until you refresh. Your settings have not been changed.":"Some parts of the Street couldn't be loaded. Refresh to try again.":null;
  return <main className="shell">
   <section className="front-note">
    <div className="front-copy">
