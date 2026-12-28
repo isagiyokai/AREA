@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import FollowButton from "@/components/follow-button";
 import ReportCitizen from "@/components/report-citizen";
 import BlockCitizen from "@/components/block-citizen";
+import { isExpectedNoSessionError, throwAreaLoadError } from "@/lib/area-load-error";
 
 type Profile={
  id:string;
@@ -19,15 +20,18 @@ export const dynamic="force-dynamic";
 export default async function CitizenPage({params}:{params:Promise<{username:string}>}){
  const {username}=await params;
  const supabase=await createClient();
- if(!supabase)notFound();
- const {data:profile}=await supabase.from("profiles")
+ if(!supabase)throw new Error("We couldn't connect to this citizen profile. Refresh to try again.");
+ const {data:profile,error:profileError}=await supabase.from("profiles")
   .select("id,username,display_name,bio,area_class,area_grade,created_at")
   .eq("username",username.toLowerCase())
   .maybeSingle();
+ throwAreaLoadError(profileError,"this citizen profile");
  if(!profile)notFound();
- const {data:{user}}=await supabase.auth.getUser();
- const {data:isAdmin}=await supabase.rpc("is_area_admin_profile",{p_user_id:profile.id});
- const [{data:posts,count},{count:followers},{count:following},{data:followRow},{data:standing},{data:reputation},{data:achievements},{data:cosmetics}]=await Promise.all([
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+ if(authError&&!isExpectedNoSessionError(authError))throwAreaLoadError(authError,"your account session");
+ const {data:isAdmin,error:adminError}=await supabase.rpc("is_area_admin_profile",{p_user_id:profile.id});
+ throwAreaLoadError(adminError,"citizen administration status");
+ const [{data:posts,count,error:postsError},{count:followers,error:followersError},{count:following,error:followingError},{data:followRow,error:followError},{data:standing,error:standingError},{data:reputation,error:reputationError},{data:achievements,error:achievementsError},{data:cosmetics,error:cosmeticsError}]=await Promise.all([
   supabase.from("posts")
   .select("id,content,created_at",{count:"exact"})
   .eq("author_id",profile.id)
@@ -41,12 +45,23 @@ export default async function CitizenPage({params}:{params:Promise<{username:str
   supabase.from("citizen_achievements").select("achievement_key,title,description,category,earned_at").eq("user_id",profile.id).order("earned_at",{ascending:true}),
   supabase.from("citizen_inventory").select("item_id").eq("user_id",profile.id).eq("equipped",true)
  ]);
- const {data:influence}=await supabase.from("area_citizen_influence").select("influence_points,influence_rank,influence_title,followers,distinct_responders,educated_endorsements,achievements").eq("user_id",profile.id).maybeSingle();
- const {data:relationshipRows}=user&&user.id!==profile.id?await supabase.rpc("get_area_profile_relationship_context",{p_profile_id:profile.id}):{data:[]};
+ throwAreaLoadError(postsError,"this citizen's public posts");
+ throwAreaLoadError(followersError,"this citizen's follower count");
+ throwAreaLoadError(followingError,"this citizen's following count");
+ throwAreaLoadError(followError,"your follow relationship");
+ throwAreaLoadError(standingError,"citizen standing");
+ throwAreaLoadError(reputationError,"citizen reputation");
+ throwAreaLoadError(achievementsError,"earned achievements");
+ throwAreaLoadError(cosmeticsError,"equipped cosmetics");
+ const {data:influence,error:influenceError}=await supabase.from("area_citizen_influence").select("influence_points,influence_rank,influence_title,followers,distinct_responders,educated_endorsements,achievements").eq("user_id",profile.id).maybeSingle();
+ throwAreaLoadError(influenceError,"citizen influence");
+ const {data:relationshipRows,error:relationshipError}=user&&user.id!==profile.id?await supabase.rpc("get_area_profile_relationship_context",{p_profile_id:profile.id}):{data:[],error:null};
+ throwAreaLoadError(relationshipError,"your shared social context");
  const relationship=relationshipRows?.[0]??null;
  const citizen=profile as Profile;
  const cosmeticIds=(cosmetics??[]).map(item=>item.item_id);
- const {data:cosmeticItems}=cosmeticIds.length?await supabase.from("area_market_items").select("name,slug,category").in("id",cosmeticIds):{data:[] as {name:string;slug:string;category:string}[]};
+ const {data:cosmeticItems,error:cosmeticItemsError}=cosmeticIds.length?await supabase.from("area_market_items").select("name,slug,category").in("id",cosmeticIds):{data:[] as {name:string;slug:string;category:string}[],error:null};
+ throwAreaLoadError(cosmeticItemsError,"cosmetic details");
  const equippedCosmetics=cosmeticItems??[];
  return <main className="shell citizen-shell">
   <header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><div className="account-top-links"><Link href="/">← The street</Link><Link href="/account">My account</Link><Link href="/market">Market</Link></div></header>

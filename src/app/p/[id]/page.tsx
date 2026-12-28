@@ -3,25 +3,26 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Feed from "@/components/feed";
 import { getAreaBlockedUserIds } from "@/lib/area-blocks";
-import { isExpectedNoSessionError } from "@/lib/area-load-error";
+import { isExpectedNoSessionError, throwAreaLoadError } from "@/lib/area-load-error";
 
 export const dynamic="force-dynamic";
 
 export default async function PostPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;
  const supabase=await createClient();
- if(!supabase)notFound();
- const [{data:post},{data:{user},error:authError}]=await Promise.all([
+ if(!supabase)throw new Error("We couldn't connect to this conversation. Refresh to try again.");
+ const [{data:post,error:postError},{data:{user},error:authError}]=await Promise.all([
   supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("id",id).maybeSingle(),
   supabase.auth.getUser()
  ]);
+ throwAreaLoadError(postError,"this public conversation");
  if(!post)notFound();
- if(authError&&!isExpectedNoSessionError(authError))throw new Error("We couldn't verify your session or block settings. Refresh to try again.");
+ if(authError&&!isExpectedNoSessionError(authError))throwAreaLoadError(authError,"your account session");
  let blockedUserIds:string[]=[];
- if(user){const blockList=await getAreaBlockedUserIds(supabase,user.id);if(blockList.error)throw new Error("We couldn't verify your block settings. Refresh to try again.");blockedUserIds=blockList.blockedUserIds;}
+ if(user){const blockList=await getAreaBlockedUserIds(supabase,user.id);throwAreaLoadError(blockList.error,"your block settings");blockedUserIds=blockList.blockedUserIds;}
  if(blockedUserIds.includes(post.author_id))notFound();
  let quotedPost=null;
- if(post.quoted_post_id){const {data}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("id",post.quoted_post_id).maybeSingle();quotedPost=data&&!blockedUserIds.includes(data.author_id)?data:null;}
+ if(post.quoted_post_id){const {data,error:quotedPostError}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("id",post.quoted_post_id).maybeSingle();throwAreaLoadError(quotedPostError,"the quoted conversation");quotedPost=data&&!blockedUserIds.includes(data.author_id)?data:null;}
  const feedPost={...post,quoted_post:quotedPost};
  return <main className="shell post-page-shell">
   <header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><nav className="nav"><Link href="/">The street</Link><Link href="/gbas-gbos">Gbas Gbos</Link><Link href="/explore">Explore</Link></nav><div className="top-actions"><Link className="account-link" href={user?"/account":"/login"}>{user?"My account":"Sign in"}</Link></div></header>

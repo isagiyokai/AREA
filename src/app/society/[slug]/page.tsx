@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Feed from "@/components/feed";
 import { getAreaBlockedUserIds } from "@/lib/area-blocks";
-import { isExpectedNoSessionError } from "@/lib/area-load-error";
+import { isExpectedNoSessionError, throwAreaLoadError } from "@/lib/area-load-error";
 import CommunityMembershipButton from "@/components/community-membership-button";
 import CommunityMembersPanel from "@/components/community-members-panel";
 import CommunityOwnerPanel from "@/components/community-owner-panel";
@@ -15,16 +15,18 @@ type Post={id:string;content:string;created_at:string;author_id:string;quoted_po
 export default async function CommunityPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const supabase=await createClient();let userId:string|null=null;let userReadFailed=false;
  if(supabase){const {data:{user},error:authError}=await supabase.auth.getUser();if(authError&&!isExpectedNoSessionError(authError))userReadFailed=true;userId=user?.id??null;}
- if(!supabase)notFound();
- const {data:raw}=await supabase.from("area_communities").select("id,name,slug,description,rules,access_mode,created_by,created_at,creator:profiles!area_communities_created_by_fkey(username,display_name)").eq("slug",slug).maybeSingle();
+ if(!supabase)throw new Error("We couldn't connect to this community. Refresh to try again.");
+ const {data:raw,error:communityError}=await supabase.from("area_communities").select("id,name,slug,description,rules,access_mode,created_by,created_at,creator:profiles!area_communities_created_by_fkey(username,display_name)").eq("slug",slug).maybeSingle();
+ throwAreaLoadError(communityError,"community details");
  if(!raw)notFound();const community=raw as unknown as Community;
- const {data:communityCounts}=await supabase.rpc("get_area_community_counts");type CommunityCountRow={community_id:string;member_count:number};const communityCountRows=(communityCounts??[]) as CommunityCountRow[];const memberCount=Number(communityCountRows.find((row:CommunityCountRow)=>row.community_id===community.id)?.member_count??0);let isMember=false;let role:string|null=null;
- if(userId){const {data:membership}=await supabase.from("area_community_members").select("role").eq("community_id",community.id).eq("user_id",userId).maybeSingle();isMember=!!membership;role=membership?.role??null;}
+ const {data:communityCounts,error:communityCountsError}=await supabase.rpc("get_area_community_counts");throwAreaLoadError(communityCountsError,"community membership counts");type CommunityCountRow={community_id:string;member_count:number};const communityCountRows=(communityCounts??[]) as CommunityCountRow[];const memberCount=Number(communityCountRows.find((row:CommunityCountRow)=>row.community_id===community.id)?.member_count??0);let isMember=false;let role:string|null=null;
+ if(userId){const {data:membership,error:membershipError}=await supabase.from("area_community_members").select("role").eq("community_id",community.id).eq("user_id",userId).maybeSingle();throwAreaLoadError(membershipError,"your community membership");isMember=!!membership;role=membership?.role??null;}
  let blockedUserIds:string[]=[];let blockReadFailed=userReadFailed;if(userId&&!blockReadFailed){const blockList=await getAreaBlockedUserIds(supabase,userId);if(blockList.error)blockReadFailed=true;else blockedUserIds=blockList.blockedUserIds;}
- const {data:postRows}=blockReadFailed?{data:[]}:await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("community_id",community.id).order("created_at",{ascending:false}).limit(40);
+ const {data:postRows,error:postRowsError}=blockReadFailed?{data:[],error:null}:await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("community_id",community.id).order("created_at",{ascending:false}).limit(40);
+ throwAreaLoadError(postRowsError,"community posts");
  let posts=(postRows??[]).filter(p=>!blockedUserIds.includes(p.author_id)) as unknown as Post[];
  const quoteIds=Array.from(new Set(posts.flatMap(p=>p.quoted_post_id?[p.quoted_post_id]:[])));
- if(quoteIds.length){const {data:quotes}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",quoteIds);const map=new Map((quotes??[]).map(q=>[q.id,q]));posts=posts.map(p=>({...p,quoted_post:p.quoted_post_id?map.get(p.quoted_post_id)??null:null}));}
+ if(quoteIds.length){const {data:quotes,error:quotesError}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").in("id",quoteIds);throwAreaLoadError(quotesError,"quoted community posts");const map=new Map((quotes??[]).map(q=>[q.id,q]));posts=posts.map(p=>({...p,quoted_post:p.quoted_post_id?map.get(p.quoted_post_id)??null:null}));}
  const creator=Array.isArray(community.creator)?community.creator[0]??null:community.creator;
  return <main className="shell society-shell"><section className="society-community-masthead"><Link className="society-back" href="/society">← All communities</Link><span className="eyebrow">AREA / SOCIETY / {community.slug.toUpperCase()}</span><h1>{community.name}</h1><p>{community.description||"A place for citizens who share this interest."}</p><div className="society-community-meta"><span>{memberCount.toLocaleString("en-NG")} MEMBERS</span><span>Founded by {creator?.display_name||creator?.username||"AREA citizen"}</span><span>/{community.slug}</span></div><CommunityMembershipButton communityId={community.id} isMember={isMember} isOwner={role==="owner"} signedIn={!!userId} accessMode={community.access_mode||"open"}/></section>
  {role==="owner"&&<CommunityOwnerPanel communityId={community.id} initialName={community.name} initialDescription={community.description} initialRules={community.rules||""} initialAccessMode={community.access_mode||"open"}/>}
