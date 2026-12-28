@@ -29,8 +29,6 @@ export default async function CitizenPage({params}:{params:Promise<{username:str
  if(!profile)notFound();
  const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError&&!isExpectedNoSessionError(authError))throwAreaLoadError(authError,"your account session");
- const {data:isAdmin,error:adminError}=await supabase.rpc("is_area_admin_profile",{p_user_id:profile.id});
- throwAreaLoadError(adminError,"citizen administration status");
  const [{data:posts,count,error:postsError},{count:followers,error:followersError},{count:following,error:followingError},{data:followRow,error:followError},{data:standing,error:standingError},{data:reputation,error:reputationError},{data:achievements,error:achievementsError},{data:cosmetics,error:cosmeticsError}]=await Promise.all([
   supabase.from("posts")
   .select("id,content,created_at",{count:"exact"})
@@ -66,10 +64,10 @@ export default async function CitizenPage({params}:{params:Promise<{username:str
  return <main className="shell citizen-shell">
   <header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><div className="account-top-links"><Link href="/">← The street</Link><Link href="/account">My account</Link><Link href="/market">Market</Link></div></header>
   <section className={"citizen-cover "+equippedCosmetics.map(item=>"cosmetic-"+item.slug).join(" ")}>
-   <span className="mini-label">{isAdmin?"AREA ADMIN":citizen.area_class?"CITIZEN / "+citizen.area_class.toUpperCase()+(citizen.area_grade?" · "+citizen.area_grade.toUpperCase():""):"CITIZEN"}</span>
+   <span className="mini-label">{citizen.area_class?"CITIZEN / "+citizen.area_class.toUpperCase()+(citizen.area_grade?" · "+citizen.area_grade.toUpperCase():""):"CITIZEN"}</span>
    <div className="citizen-identity">
     <div className="citizen-avatar">{citizen.display_name.slice(0,1).toUpperCase()}</div>
-    <div><h1>{citizen.display_name} {isAdmin&&<span className="admin-profile-tag">ADMIN</span>}</h1><p>@{citizen.username}</p></div>
+    <div><h1>{citizen.display_name}</h1><p>@{citizen.username}</p></div>
    </div>
    {equippedCosmetics.length>0&&<div className="citizen-cosmetics">{equippedCosmetics.map(item=><span className={"cosmetic-tag "+item.slug} key={item.slug}>{item.name}</span>)}</div>}
    <p className="citizen-bio">{citizen.bio||"No bio yet. Let the conversations do the talking."}</p>

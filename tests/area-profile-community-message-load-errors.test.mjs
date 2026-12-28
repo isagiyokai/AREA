@@ -10,8 +10,9 @@ const [profile, community, post, messages] = await Promise.all([
   read("../src/app/messages/[username]/page.tsx"),
 ]);
 
-test("citizen profiles distinguish a missing profile from failed profile, standing and activity reads", () => {
+test("citizen profiles distinguish a missing profile from failed profile, standing and activity reads without querying private admin status", () => {
   for (const marker of ["profileError","postsError","followersError","standingError","reputationError","achievementsError","influenceError","cosmeticItemsError"]) assert.ok(profile.includes(marker), marker);
+  assert.doesNotMatch(profile,/is_area_admin_profile|AREA ADMIN|admin-profile-tag/);
 });
 
 test("community pages surface failed community, membership, counts and feed reads", () => {
