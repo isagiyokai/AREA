@@ -2,17 +2,19 @@
 
 Run `npm run test:contracts` before every deployment. These dependency-free contract tests protect the most important database invariants while full browser and live-database integration coverage is being added.
 
-**Latest verified release snapshot (28 December 2026):** PR #48 passed 153/153 contract tests, TypeScript, and the Next.js production build (17 static pages generated). Production was READY; public-route smoke checks returned 200. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
+**Latest verified release snapshot (28 December 2026):** PR #49 passed 158/158 contract tests, TypeScript, and the Next.js production build (17 static pages generated). Production was READY; public-route smoke checks returned 200. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
 
 ## Required release gates
 
-- [x] Contract tests pass (153/153 on the latest production preview, PR #48).
+- [x] Contract tests pass (158/158 on the latest production preview, PR #49).
 - [x] Typecheck passes.
 - [x] Next.js production build passes (17 static pages generated).
 - [ ] Signup succeeds with a normal citizen username.
 - [x] Block-list and session-verification failures fail closed across social surfaces; normal signed-out guest access remains available.
 - [x] Core account, wallet, bookmarks, and private inbox read failures reach the retry boundary instead of rendering false empty states.
 - [x] Class grade ladder and charter thresholds are read from one database source.
+- [x] Public Chronicle reads can evaluate the hardened `is_area_admin()` RLS helper for anonymous visitors without exposing the admin table.
+- [x] Gbas Gbos author embeds use the explicit posts-author foreign key.
 - [ ] Reserved owner signup succeeds only with valid proof; invalid proof never creates an auth user/profile/wallet/admin.
 - [ ] Email confirmation works from a different browser/device.
 - [ ] Refresh after awakening resumes at the ability reveal.

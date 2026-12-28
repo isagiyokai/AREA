@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getAreaBlockedUserIds } from "@/lib/area-blocks";
-import { isExpectedNoSessionError } from "@/lib/area-load-error";
+import { isExpectedNoSessionError, throwAreaLoadError } from "@/lib/area-load-error";
 
 export const dynamic="force-dynamic";
 
@@ -18,6 +18,7 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<{
  const query=(params.q??"").trim().slice(0,80);
  const hasSearch=!!tag||!!query;
  const supabase=await createClient();
+ if(!supabase)throwAreaLoadError(new Error("Supabase client unavailable"),"Explore");
  let citizens:Citizen[]=[];let posts:SearchPost[]=[];let trends:Trend[]=[];let recommendations:Recommendation[]=[];
  let signedIn=false;let blockedUserIds:string[]=[];let blockReadFailed=false;
  if(supabase){
@@ -29,19 +30,24 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<{
    supabase.from("trending_tags").select("tag,usage_count").order("usage_count",{ascending:false}).limit(10),
    user&&!hasSearch&&!blockReadFailed?supabase.rpc("get_area_discovery_recommendations",{p_limit:12}):Promise.resolve({data:[],error:null})
   ]);
+  throwAreaLoadError(trendResult.error,"trending topics");
+  throwAreaLoadError(recommendationResult.error,"citizen recommendations");
   trends=(trendResult.data??[]) as Trend[];
   recommendations=(recommendationResult.data??[]) as Recommendation[];
   if(!blockReadFailed){
   if(tag){
-   const {data:tagRows}=await supabase.from("area_tags").select("post_id,reply_id").eq("tag",tag).order("created_at",{ascending:false}).limit(60);
+   const {data:tagRows,error:tagError}=await supabase.from("area_tags").select("post_id,reply_id").eq("tag",tag).order("created_at",{ascending:false}).limit(60);
+   throwAreaLoadError(tagError,"tagged conversations");
    const postIds=new Set<string>((tagRows??[]).flatMap(row=>row.post_id?[row.post_id]:[]));
    const replyIds=(tagRows??[]).flatMap(row=>row.reply_id?[row.reply_id]:[]);
    if(replyIds.length){
-    const {data:replyRows}=await supabase.from("replies").select("post_id").in("id",replyIds);
+    const {data:replyRows,error:replyError}=await supabase.from("replies").select("post_id").in("id",replyIds);
+    throwAreaLoadError(replyError,"tagged replies");
     for(const row of replyRows??[])postIds.add(row.post_id);
    }
    if(postIds.size){
-    const {data:taggedPosts}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(id,username,display_name,area_class,bio)").in("id",[...postIds]).order("created_at",{ascending:false}).limit(40);
+    const {data:taggedPosts,error:taggedPostsError}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(id,username,display_name,area_class,bio)").in("id",[...postIds]).order("created_at",{ascending:false}).limit(40);
+    throwAreaLoadError(taggedPostsError,"tagged posts");
     posts=((taggedPosts??[]) as SearchPost[]).filter(post=>!blockedUserIds.includes(post.author_id));
    }
   }else if(query){
@@ -51,12 +57,16 @@ export default async function ExplorePage({searchParams}:{searchParams:Promise<{
     supabase.from("profiles").select("id,username,display_name,area_class,bio").ilike("display_name",pattern).limit(12),
     supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(id,username,display_name,area_class,bio)").ilike("content",pattern).is("community_id",null).order("created_at",{ascending:false}).limit(30)
    ]);
+   throwAreaLoadError(byHandle.error,"citizen search");
+   throwAreaLoadError(byName.error,"citizen search");
+   throwAreaLoadError(postRows.error,"post search");
    const map=new Map<string,Citizen>();
    for(const citizen of [...(byHandle.data??[]),...(byName.data??[])])map.set(citizen.id,citizen as Citizen);
    citizens=[...map.values()].filter(citizen=>!blockedUserIds.includes(citizen.id)).slice(0,16);
    posts=((postRows.data??[]) as SearchPost[]).filter(post=>!blockedUserIds.includes(post.author_id));
   }else{
-   const {data:recentRows}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(id,username,display_name,area_class,bio)").is("community_id",null).order("created_at",{ascending:false}).limit(30);
+   const {data:recentRows,error:recentError}=await supabase.from("posts").select("id,content,created_at,author_id,profiles!posts_author_id_fkey(id,username,display_name,area_class,bio)").is("community_id",null).order("created_at",{ascending:false}).limit(30);
+   throwAreaLoadError(recentError,"recent conversations");
    posts=((recentRows??[]) as SearchPost[]).filter(post=>!blockedUserIds.includes(post.author_id));
    const seen=new Set<string>();
    citizens=posts.flatMap(post=>{
