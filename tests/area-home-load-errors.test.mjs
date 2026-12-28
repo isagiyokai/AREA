@@ -16,7 +16,7 @@ test("the home Street reports failed data reads instead of disguising them as em
 });
 
 test("the Street fails closed when it cannot verify a citizen's block list", () => {
-  assert.match(home, /if\(blocksError\)\{blockReadFailed=true/);
+  assert.match(home, /const blockList=await getAreaBlockedUserIds\(supabase,user\.id\);if\(blockList\.error\)\{blockReadFailed=true/);
   assert.match(home, /if\(blockReadFailed\)\{posts=\[\];followingPosts=\[\];liveArguments=\[\];openHangouts=\[\];returnEvents=\[\];streetPulse=\[\];\}/);
   assert.match(home, /loadFallback=\{!blockReadFailed\}/);
   assert.match(home, /feedUnavailable=\{blockReadFailed\}/);
