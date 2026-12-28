@@ -142,7 +142,7 @@ export default async function Home() {
    followingPosts=followingPosts.map(p=>({...p,quoted_post:p.quoted_post_id?quoteMap.get(p.quoted_post_id)??null:null}));
   }
  }
- if(blockReadFailed){posts=[];followingPosts=[];}
+ if(blockReadFailed){posts=[];followingPosts=[];liveArguments=[];openHangouts=[];returnEvents=[];streetPulse=[];}
  const initialLoadError=loadIssues.length?blockReadFailed?"We couldn't verify your block list, so the Street is paused until you refresh. Your settings have not been changed.":"Some parts of the Street couldn't be loaded. Refresh to try again.":null;
  return <main className="shell">
   <section className="front-note">
