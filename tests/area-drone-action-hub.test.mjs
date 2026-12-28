@@ -74,10 +74,11 @@ test("More menu is dismissible from outside and restores keyboard focus", () => 
 test("navigation subscribes to recipient-scoped unread notifications and messages", () => {
   assert.match(navigation, /table: "notifications", filter: "recipient_id=eq\."/);
   assert.match(navigation, /table: "direct_messages", filter: "recipient_id=eq\."/);
-  assert.match(navigation, /setUnreadMessages\(messages\.count \?\? 0\)/);
+  assert.match(navigation, /setUnreadMessages\(messages\.error\?null:messages\.count\?\?0\)/);
   assert.match(navigation, /New message waiting in your inbox/);
   assert.match(navigation, /New activity in AREA/);
-  assert.match(navigation, /liveUnread \+ unreadMessages/);
+  assert.match(navigation, /totalUnread===null/);
+  assert.match(navigation, /totalUnread/);
 });
 
 test("Street announces new public posts without forcing a feed jump", () => {
