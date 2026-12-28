@@ -4,6 +4,7 @@ import SiteNavigation from "@/components/site-navigation";
 import AreaServiceWorker from "@/components/area-service-worker";
 import AreaInstallManager from "@/components/area-install-manager";
 import { createClient } from "@/lib/supabase/server";
+import { isExpectedNoSessionError, throwAreaLoadError } from "@/lib/area-load-error";
 
 export const metadata: Metadata = {
   title: "AREA — A Nigerian Digital Society",
@@ -17,16 +18,19 @@ export const viewport = { themeColor: "#10110f", width: "device-width", initialS
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const supabase = await createClient();
-  const { data: { user } } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-  const { count: unreadNotifications } = supabase && user
+  if(!supabase)throw new Error("AREA could not connect to your account services. Refresh to try again.");
+  const { data: { user },error:authError } = await supabase.auth.getUser();
+  if(authError&&!isExpectedNoSessionError(authError))throwAreaLoadError(authError,"your account session");
+  const { count: unreadNotifications,error:unreadError } = user
     ? await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null)
-    : { count: 0 };
+    : { count: 0,error:null };
+  const unreadCount = user&&unreadError ? null : unreadNotifications??0;
   return (
     <html lang="en">
       <body>
         <AreaServiceWorker />
         <AreaInstallManager />
-        <SiteNavigation signedIn={!!user} unreadCount={unreadNotifications ?? 0} />
+        <SiteNavigation signedIn={!!user} unreadCount={unreadCount} />
         <div id="main-content" tabIndex={-1}>{children}</div>
       </body>
     </html>
