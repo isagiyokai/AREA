@@ -2,11 +2,11 @@
 
 Run `npm run test:contracts` before every deployment. These dependency-free contract tests protect the most important database invariants while full browser and live-database integration coverage is being added.
 
-**Latest verified release snapshot (28 December 2026):** PR #54 passed 171/171 contract tests, TypeScript, and the Next.js production build (17 static pages generated). Production was READY; public-route smoke checks returned 200. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
+**Latest verified release snapshot (28 December 2026):** PR #55 passed 174/174 contract tests, TypeScript, and the Next.js production build (17 static pages generated). Production was READY; public-route smoke checks returned 200. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
 
 ## Required release gates
 
-- [x] Contract tests pass (171/171 on the latest production preview, PR #54).
+- [x] Contract tests pass (174/174 on the latest production preview, PR #55).
 - [x] Typecheck passes.
 - [x] Next.js production build passes (17 static pages generated).
 - [ ] Signup succeeds with a normal citizen username.
