@@ -10,7 +10,7 @@ type Influence={user_id:string;username:string;display_name:string;area_class:st
 
 export default async function LeaderboardPage(){
  const supabase=await createClient();
- if(!supabase)throwAreaLoadError(new Error("Supabase client unavailable"),"the leaderboard");
+ if(!supabase)throw new Error("We couldn't connect to the leaderboard. Refresh to try again.");
  const [{data,error:standingError},{data:promotionRows,error:promotionError},{data:influenceRows,error:influenceError}]=await Promise.all([
   supabase.from("citizen_standing").select("user_id,username,display_name,area_class,standing_points,standing_title,standing_rank,posts,replies,replies_received,followers,yard_points,yard_title,yard_rank,callouts_started,callouts_received,yard_replies").order("standing_points",{ascending:false}).order("created_at",{ascending:true}).limit(100),
   supabase.from("area_recent_promotions").select("id,user_id,username,display_name,area_class,previous_grade,new_grade,promoted_at").order("promoted_at",{ascending:false}).limit(8),

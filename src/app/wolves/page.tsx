@@ -5,7 +5,7 @@ import CommunityCourt from "@/components/community-court";
 import { isExpectedNoSessionError, throwAreaLoadError } from "@/lib/area-load-error";
 export const dynamic="force-dynamic";
 export default async function WolvesPage(){
- const supabase=await createClient();if(!supabase)throwAreaLoadError(new Error("Supabase client unavailable"),"the Wolves court");
+ const supabase=await createClient();if(!supabase)throw new Error("We couldn't connect to the Wolves court. Refresh to try again.");
  const {data:{user},error:authError}=await supabase.auth.getUser();
  if(authError&&!isExpectedNoSessionError(authError))throwAreaLoadError(authError,"your account session");
  if(!user)redirect("/login");
