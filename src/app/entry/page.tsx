@@ -12,7 +12,7 @@ export default async function EntryPage() {
   if(authError&&!isExpectedNoSessionError(authError))throwAreaLoadError(authError,"your account session");
   if (!user) redirect("/login");
 
-  const { data: isAdmin,error:adminError } = await supabase.rpc("is_area_admin_profile", { p_user_id: user.id });
+  const { data: isAdmin,error:adminError } = await supabase.rpc("is_area_admin");
   throwAreaLoadError(adminError,"your entry permissions");
   if (isAdmin) redirect("/");
 

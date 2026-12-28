@@ -12,7 +12,8 @@ const [entry, chat, invite, society, signup] = await Promise.all([
 ]);
 
 test("entry cannot silently restart or bypass failed admin and entry-state reads", () => {
-  for (const marker of ["adminError","entryStateError","throwAreaLoadError(entryStateError"]) assert.ok(entry.includes(marker), marker);
+  for (const marker of ["adminError","entryStateError","throwAreaLoadError(entryStateError",'rpc("is_area_admin")']) assert.ok(entry.includes(marker), marker);
+  assert.doesNotMatch(entry,/is_area_admin_profile/);
 });
 
 test("the Commons distinguishes failed message and participant reads from an empty room", () => {
