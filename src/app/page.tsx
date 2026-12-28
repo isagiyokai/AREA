@@ -211,7 +211,7 @@ export default async function Home() {
      <Link className="entry-stamp" href="/signup">ROLL YOUR START ↗</Link>
     </div>}
    </aside>
-   <div className="feed-column"><Feed initialPosts={posts} initialFollowingPosts={followingPosts} signedIn={signedIn} currentUserId={currentUserId} blockedUserIds={blockedUserIds} loadFallback={!blockReadFailed} initialLoadError={initialLoadError}/></div>
+   <div className="feed-column"><Feed initialPosts={posts} initialFollowingPosts={followingPosts} signedIn={signedIn} currentUserId={currentUserId} blockedUserIds={blockedUserIds} loadFallback={!blockReadFailed} initialLoadError={initialLoadError} feedUnavailable={blockReadFailed}/></div>
    <aside className="right">
     <div className="rail-block street-pulse-block">
      <div className="street-pulse-heading"><span className="mini-label">STREET PULSE</span><span className="street-pulse-window">LAST 48 HOURS</span></div>
