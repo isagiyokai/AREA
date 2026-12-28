@@ -52,7 +52,7 @@ export default async function Account(){
  throwAreaLoadError(entryTierError,"your class privileges");
  const {data:gradeLadderRows,error:gradeLadderError}=profile?.area_class?await supabase.rpc("get_area_grade_ladder",{p_class:profile.area_class}):{data:[],error:null};
  throwAreaLoadError(gradeLadderError,"your class grade path");
- const gradePath=(gradeLadderRows??[]).map(row=>row.grade_title);
+ const gradePath=((gradeLadderRows??[]) as {grade_title:string}[]).map(row=>row.grade_title);
  const currentGrade=profile?.area_grade??entryTier?.grade_title??"";
  const perks=entryTier?.privileges as {daily_callout_limit?:number;daily_escalation_limit?:number}|null;
  const gradeIndex=gradePath.indexOf(currentGrade);

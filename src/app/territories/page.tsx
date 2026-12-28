@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+type AreaGradeLadderRow={grade_step:number;grade_title:string;charter_minimum_step:number};
 import TerritoriesBoard from "@/components/territories-board";
 export const dynamic="force-dynamic";
 export default async function TerritoriesPage(){
@@ -12,12 +13,12 @@ export default async function TerritoriesPage(){
   supabase.rpc("get_area_grade_ladder",{p_class:"nepo"})
  ]);
  const gradeLadderResults=[slumsLadderResult,lapoLadderResult,nepoLadderResult];
- const gradeLadders={slums:slumsLadderResult.data??[],lapo:lapoLadderResult.data??[],nepo:nepoLadderResult.data??[]};
- const charterThresholds={
-  slums:slumsLadderResult.data?.find(row=>row.grade_step===row.charter_minimum_step)?.grade_title??null,
-  lapo:lapoLadderResult.data?.find(row=>row.grade_step===row.charter_minimum_step)?.grade_title??null,
-  nepo:nepoLadderResult.data?.find(row=>row.grade_step===row.charter_minimum_step)?.grade_title??null
- };
+ const slumsLadder=(slumsLadderResult.data??[]) as AreaGradeLadderRow[];
+ const lapoLadder=(lapoLadderResult.data??[]) as AreaGradeLadderRow[];
+ const nepoLadder=(nepoLadderResult.data??[]) as AreaGradeLadderRow[];
+ const gradeLadders:{slums:AreaGradeLadderRow[];lapo:AreaGradeLadderRow[];nepo:AreaGradeLadderRow[]}={slums:slumsLadder,lapo:lapoLadder,nepo:nepoLadder};
+ const thresholdFor=(rows:AreaGradeLadderRow[])=>rows.find(row=>row.grade_step===row.charter_minimum_step)?.grade_title??null;
+ const charterThresholds={slums:thresholdFor(slumsLadder),lapo:thresholdFor(lapoLadder),nepo:thresholdFor(nepoLadder)};
  const {data:territoryRows,error:territoryError}=await supabase.from("agbero_territories").select("id,name,description,stamp_duty_ac,access_mode,owner_id,owner:profiles!agbero_territories_owner_id_fkey(username,display_name)").eq("active",true).order("created_at",{ascending:true});
  const {data:charterApplication,error:charterError}=await supabase.from("area_territory_charter_applications").select("id,proposed_name,status,created_at").eq("applicant_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
  const {data:membershipRow,error:membershipError}=await supabase.from("agbero_memberships").select("id,territory_id,citizen_id,duty_due_ac,duty_paid_ac,recharge_due_ac,recharge_paid_ac,recharge_obligation,recharge_obligation_completed,entered_at,noncash_obligation,noncash_completed").eq("citizen_id",user.id).eq("status","inside").maybeSingle();
@@ -31,7 +32,8 @@ export default async function TerritoriesPage(){
  const challengePairs=await Promise.all(territories.map(async t=>{const {data,error}=await supabase.rpc("get_area_territory_challenge_status",{p_territory_id:t.id});return [t.id,data??null,error] as const;}));
  const challenges=Object.fromEntries(challengePairs.map(([id,data])=>[id,data]));
  const loadError=[citizenProfileError,territoryError,charterError,membershipError,ownedError,membersError,profilesError,...gradeLadderResults.map(result=>result.error),...challengePairs.map(([, ,error])=>error)].some(Boolean)?"Some territory information could not be loaded. Refresh the page before entering, founding, or managing territory. Your data has not been changed.":null;
- const ladder=gradeLadders[citizenProfile?.area_class??""]??[];
+ const classKey=citizenProfile?.area_class;
+ const ladder=classKey==="slums"||classKey==="lapo"||classKey==="nepo"?gradeLadders[classKey]:[];
  const thresholdRow=ladder.find(row=>row.grade_step===row.charter_minimum_step);
  const currentGrade=citizenProfile?.area_grade??"Unassigned";
  const currentGradeRow=ladder.find(row=>row.grade_title===currentGrade);
