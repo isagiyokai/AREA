@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Feed from "@/components/feed";
+import { getAreaBlockedUserIds } from "@/lib/area-blocks";
 
 export const dynamic = "force-dynamic";
 type FeedPost={id:string;content:string;created_at:string;author_id:string;quoted_post_id:string|null;profiles:{username:string;display_name:string;area_class:string|null}[];quoted_post?:{id:string;content:string;created_at:string;author_id:string;profiles:{username:string;display_name:string;area_class:string|null}[]}|null;reposted_by:{username:string;display_name:string;area_class:string|null}[]|null;reposted_at:string|null};
@@ -36,6 +37,7 @@ export default async function Home() {
  if(supabase){
   const {data:{user},error:authError}=await supabase.auth.getUser();
   noteLoadIssue(authError,"session");
+  if(authError)blockReadFailed=true;
   signedIn=!!user;
   currentUserId=user?.id??null;
   if(user){
@@ -61,7 +63,7 @@ export default async function Home() {
     promotionProgress=(progress??null) as PromotionProgress|null;
    }
   }
-  if(user){const {data:blocks,error:blocksError}=await supabase.from("user_blocks").select("blocked_user_id").eq("user_id",user.id);if(blocksError){blockReadFailed=true;noteLoadIssue(blocksError,"block preferences");}else blockedUserIds=(blocks??[]).map(row=>row.blocked_user_id);}
+  if(user){const blockList=await getAreaBlockedUserIds(supabase,user.id);if(blockList.error){blockReadFailed=true;noteLoadIssue(blockList.error,"block preferences");}else blockedUserIds=blockList.blockedUserIds;}
   const blockedSet=new Set(blockedUserIds);
   const {data:postData,error:postError}=await supabase.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").is("community_id",null).order("created_at",{ascending:false}).limit(40);
   noteLoadIssue(postError,"Street feed");
@@ -143,7 +145,7 @@ export default async function Home() {
   }
  }
  if(blockReadFailed){posts=[];followingPosts=[];liveArguments=[];openHangouts=[];returnEvents=[];streetPulse=[];}
- const initialLoadError=loadIssues.length?blockReadFailed?"We couldn't verify your block list, so the Street is paused until you refresh. Your settings have not been changed.":"Some parts of the Street couldn't be loaded. Refresh to try again.":null;
+ const initialLoadError=loadIssues.length?blockReadFailed?"We couldn't verify your session or block settings, so the Street is paused until you refresh. Your settings have not been changed.":"Some parts of the Street couldn't be loaded. Refresh to try again.":null;
  return <main className="shell">
   <section className="front-note">
    <div className="front-copy">
