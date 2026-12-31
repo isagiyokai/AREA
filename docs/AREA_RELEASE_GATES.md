@@ -2,17 +2,18 @@
 
 Run `npm run test:contracts` before every deployment. These dependency-free contract tests protect the most important database invariants while full browser and live-database integration coverage is being added.
 
-**Latest verified release snapshot (28 December 2026):** PR #58 passed 181/181 contract tests, TypeScript, and the Next.js production build (17 static pages generated). PR #58 is merged; its database migration is applied and repository/production migration histories match at 203/203. `private.ac_ledger` RLS and its explicit deny policy are verified, with trusted service-role access preserved. Production deployment `dpl_De4WpTfiJiKxAxpfYRnccJP2FbXh` is READY; homepage and events returned 200, signed-out wallet and territory routes reached the login gate, and the latest runtime error scan was clean. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
+**Latest verified release snapshot (31 December 2026):** PR #59 passed 183/183 contract tests, TypeScript, and the Next.js production build (17 static pages generated). PR #59 is merged; repository and production migration histories match at 204/204. `private.ac_ledger` RLS and its explicit deny policy are verified, with trusted service-role access preserved. Production deployment `dpl_5G2jSXESAfeyShZyLyVMiPpFRgeJ` is READY; homepage and events returned 200, signed-out wallet, territory, and notifications routes reached the login gate, and the latest runtime error scan was clean. PR #60 adds regression coverage for three route-level session verification gaps. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
 
 ## Required release gates
 
-- [x] Contract tests pass (181/181 on PR #58).
+- [x] Contract tests pass (183/183 on PR #59).
 - [x] Navigation unread indicators preserve an unknown state on failed count queries instead of displaying false zeroes or clearing the app badge.
 - [x] Typecheck passes.
 - [x] Next.js production build passes (17 static pages generated).
 - [ ] Signup succeeds with a normal citizen username.
 - [x] Block-list and session-verification failures fail closed across social surfaces; normal signed-out guest access remains available.
 - [x] Core account, wallet, bookmarks, and private inbox read failures reach the retry boundary instead of rendering false empty states.
+- [x] Event, territory, and Market routes distinguish expected signed-out sessions from session-verification failures; sensitive actions remain unavailable when session state is unknown.
 - [x] Class grade ladder and charter thresholds are read from one database source.
 - [x] Public Chronicle reads can evaluate the hardened `is_area_admin()` RLS helper for anonymous visitors without exposing the admin table.
 - [x] `private.ac_ledger` has RLS enabled and an explicit deny policy; anon/authenticated direct grants remain absent and trusted service-role access is preserved.

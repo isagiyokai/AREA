@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import EventsBoard from "@/components/events-board";
+import { isExpectedNoSessionError } from "@/lib/area-load-error";
 export const dynamic="force-dynamic";
 type EventRow={id:string;title:string;description:string;event_type:string;starts_at:string;ends_at:string|null;location_label:string;community_id:string|null;created_by:string;cancelled_at:string|null;chronicle_entry_id?:string|null;creator:{username:string;display_name:string}|{username:string;display_name:string}[]|null;community:{name:string;slug:string}|{name:string;slug:string}[]|null};
 export default async function EventsPage(){
  const supabase=await createClient();let currentUserId:string|null=null;let loadError:string|null=null;let hostEligibility:string|null=null;
- if(supabase){const {data:{user}}=await supabase.auth.getUser();currentUserId=user?.id??null;}
+ if(supabase){const {data:{user},error:authError}=await supabase.auth.getUser();if(authError&&!isExpectedNoSessionError(authError))loadError="Your session could not be verified. Refresh before responding to or creating a gathering.";currentUserId=user?.id??null;}
  let raw:EventRow[]=[];let communities:{id:string;name:string;slug:string}[]=[];let myRsvps:{event_id:string;status:"going"|"interested"}[]=[];
  if(!supabase)loadError="The AREA calendar could not connect. Refresh the page to try again."; 
  if(supabase){
