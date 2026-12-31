@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 type AreaGradeLadderRow={grade_step:number;grade_title:string;charter_minimum_step:number};
 import TerritoriesBoard from "@/components/territories-board";
+import { throwAreaLoadError } from "@/lib/area-load-error";
 export const dynamic="force-dynamic";
 export default async function TerritoriesPage(){
- const supabase=await createClient();if(!supabase)redirect("/login");const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const supabase=await createClient();if(!supabase)redirect("/login");const {data:{user},error:authError}=await supabase.auth.getUser();throwAreaLoadError(authError,"your account session");if(!user)redirect("/login");
  const {data:citizenProfile,error:citizenProfileError}=await supabase.from("profiles").select("area_class,area_grade,area_entry_tier").eq("id",user.id).maybeSingle();
  const [slumsLadderResult,lapoLadderResult,nepoLadderResult]=await Promise.all([
   supabase.rpc("get_area_grade_ladder",{p_class:"slums"}),

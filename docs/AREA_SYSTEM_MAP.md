@@ -1,8 +1,8 @@
 # AREA system map and Coordinate Engine audit baseline
 
-**Snapshot:** 28 December 2026  
+**Snapshot:** 31 December 2026  
 **Repository:** `isagiyokai/AREA`  
-**Audit baseline:** 28 December 2026; updated after PR #58 and the repository-wide CI/security review.  
+**Audit baseline:** 31 December 2026; updated after PRs #58–#59 and the cross-page session-boundary review.  
 **Production:** `https://area-woad.vercel.app`
 
 This document is a working architecture map, not a claim that every runtime journey has passed end-to-end testing. Update it when the architecture or audit evidence changes.
@@ -30,12 +30,12 @@ Verified repository inventory at the baseline commit:
 
 | Area | Count / implementation |
 |---|---:|
-| Tracked files | 375 |
+| Tracked files | 378 |
 | Next.js App Router page files | 27 |
 | React component files | 43 |
-| Node contract test files | 41 |
-| Supabase SQL migrations | 203 |
-| Supabase database migration records | 203 |
+| Node contract test files | 43 |
+| Supabase SQL migrations | 204 |
+| Supabase database migration records | 204 |
 | Supabase SQL harness/test files | 16 |
 | Edge Functions | 2 |
 
@@ -90,11 +90,11 @@ No feature should be reviewed in isolation where it changes another domain's sta
 
 ### Application and testing
 
-- Territory and event pages surface failed supporting reads. The home feed also captures its primary post-query failure in `initialLoadError` and displays a citizen-facing retry message; `tests/area-home-load-errors.test.mjs` covers this. The earlier system-map note about a silent home-feed failure was stale and has been corrected against the current source.
+- Territory and event pages surface failed supporting reads. The home feed also captures its primary post-query failure in `initialLoadError` and displays a citizen-facing retry message; `tests/area-home-load-errors.test.mjs` covers this. The earlier system-map note about a silent home-feed failure was stale and has been corrected against the current source. A further pass found session lookup errors silently treated as signed-out states on events, territories, and Market; PR #60 makes those paths explicit and fail-closed.
 - Class grade ladders and charter thresholds have one database source: `private.area_grade_config(text)`. Promotion and charter RPCs call it, and authenticated UI reads it through `public.get_area_grade_ladder(text)`.
-- PR #58 passed 181/181 contract tests, TypeScript, and the Next.js production build. The release-gates document is refreshed in the current audit batch; historical 164/172 migration counts remain labelled as historical.
+- PR #59 passed 183/183 contract tests, TypeScript, and the Next.js production build. The release-gates document is refreshed in the current audit batch; historical 164/172 migration counts remain labelled as historical.
 - The privacy integration workflow previously combined write-capable repository permissions, persisted checkout credentials, and execution of PR-controlled SQL through `psql`. The current PR removes write permission and auto-push, disables persisted checkout credentials in both workflows, and adds a regression test.
-- Vercel production is READY on merge commit `69f8f7e`. Homepage and events returned 200; signed-out wallet and territory requests reached the login gate; the latest production error scan was clean.
+- Vercel production is READY on merge commit `f0ef55b`. Homepage and events returned 200; signed-out wallet, territory, and notifications requests reached the login gate; the latest production error scan was clean.
 
 ## 6. Coordinate Engine: repository-wide review protocol
 
@@ -114,7 +114,7 @@ For every material change, and periodically across the whole repository:
 1. **P0 — CI trust boundary:** keep PR workflows read-only, disable persisted checkout credentials, and never auto-push generated files from jobs that execute PR-controlled SQL. PR #59 implements these protections and adds regression coverage.
 2. **P1 — SECURITY DEFINER review:** keep the 124-function inventory current. Client-callable functions must have an empty search path and explicit operation-appropriate authorization; preserve intentional public aggregate, invite-preview, waitlist, and post-deadline resolution behavior.
 3. **P1 — Shared rule authority:** grade ladder/charter threshold duplication has been removed; continue tracing other duplicated eligibility, progression, and permission rules.
-4. **P1 — Consistent load/action states:** continue standardizing loading, empty, partial, error, retry, and action-in-flight states across pages.
+4. **P1 — Consistent load/action states:** loading, empty, partial, error, retry, and action-in-flight states are being standardized. PR #60 closes three session-verification gaps in events, territories, and Market; continue the same audit across remaining route and component boundaries.
 5. **P1 — Citizen journey integration:** exercise signup → entry → Street → territory → event → invite → RSVP/reminder → Chronicle with isolated test identities and cleanup; do not seed fake production activity.
 6. **P2 — Waitlist abuse resilience:** design a privacy-conscious per-IP or equivalent rate limit before the waitlist is used at scale; avoid retaining raw IP data without a clear retention policy.
 7. **P2 — Auth configuration:** review leaked-password protection and enable it if supported by the current plan and signup policy.
