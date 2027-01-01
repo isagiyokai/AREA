@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import AreaActionFeedback from "@/components/area-action-feedback";
+import { useAreaActionState } from "@/lib/use-area-action-state";
 import { createClient } from "@/lib/supabase/client";
 
 export default function FollowButton({
@@ -16,14 +18,12 @@ export default function FollowButton({
 }){
  const [following,setFollowing]=useState(initialFollowing);
  const [followers,setFollowers]=useState(initialFollowers);
- const [busy,setBusy]=useState(false);
- const [error,setError]=useState("");
+ const action=useAreaActionState();
 
  async function toggle(){
   if(!currentUserId){window.location.href="/login";return;}
   if(currentUserId===profileId)return;
-  setBusy(true);
-  setError("");
+  action.begin(following ? "Updating your connection…" : "Following…");
   try{
    const supabase=createClient();
    if(following){
@@ -32,6 +32,7 @@ export default function FollowButton({
     if(error)throw error;
     setFollowing(false);
     setFollowers(v=>Math.max(0,v-1));
+    action.succeed("You have unfollowed this citizen.");
    }else{
     const {error}=await supabase.from("follows").insert({
      follower_id:currentUserId,
@@ -40,18 +41,19 @@ export default function FollowButton({
     if(error)throw error;
     setFollowing(true);
     setFollowers(v=>v+1);
+    action.succeed("You are now following this citizen.");
    }
   }catch(e){
-   setError(e instanceof Error?e.message:"Could not update this connection.");
-  }finally{setBusy(false);}
+   action.fail(e,"Could not update this connection.");
+  }
  }
 
  if(currentUserId===profileId)return <span className="own-profile-note">THIS IS YOUR PROFILE</span>;
  return <div className="follow-control">
-  <button type="button" className={following?"btn follow-button is-following":"btn primary follow-button"} onClick={()=>void toggle()} disabled={busy} aria-pressed={following}>
-   {busy?"One moment…":following?"Following ·":"Follow this citizen"}
+  <button type="button" className={following?"btn follow-button is-following":"btn primary follow-button"} onClick={()=>void toggle()} disabled={action.busy} aria-pressed={following}>
+   {action.busy?"One moment…":following?"Following ·":"Follow this citizen"}
   </button>
   <span className="follow-count"><strong>{followers}</strong> {followers===1?"follower":"followers"}</span>
-  {error&&<span className="error follow-error" role="alert">{error}</span>}
+  <AreaActionFeedback state={action.state} className="follow-error" />
  </div>;
 }

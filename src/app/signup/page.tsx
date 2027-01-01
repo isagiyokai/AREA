@@ -79,7 +79,7 @@ export default function Signup() {
         window.location.href = "/entry";
         return;
       }
-      setMessage("Check your email to confirm your account, then sign in.");
+      setMessage("Check your email and open the confirmation link. AREA will confirm your address, sign you in automatically and take you to your entry journey.");
     } catch (e) {
       const reason = e instanceof Error ? e.message : "";
       if (/database error saving new user/i.test(reason) && username.trim().toLowerCase() === "mrrobot") {

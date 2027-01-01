@@ -2,7 +2,7 @@
 
 Run `npm run test:contracts` before every deployment. These dependency-free contract tests protect the most important database invariants while full browser and live-database integration coverage is being added.
 
-**Latest verified release snapshot (31 December 2026):** PR #59 passed 183/183 contract tests, TypeScript, and the Next.js production build (17 static pages generated). PR #59 is merged; repository and production migration histories match at 204/204. `private.ac_ledger` RLS and its explicit deny policy are verified, with trusted service-role access preserved. Production deployment `dpl_5G2jSXESAfeyShZyLyVMiPpFRgeJ` is READY; homepage and events returned 200, signed-out wallet, territory, and notifications routes reached the login gate, and the latest runtime error scan was clean. PR #60 adds regression coverage for three route-level session verification gaps. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
+**Previous verified release snapshot (31 December 2026):** PR #59 passed 183/183 contract tests, TypeScript, and the Next.js production build (17 static pages generated). PR #59 is merged; repository and production migration histories match at 204/204. `private.ac_ledger` RLS and its explicit deny policy are verified, with trusted service-role access preserved. Production deployment `dpl_5G2jSXESAfeyShZyLyVMiPpFRgeJ` is READY; homepage and events returned 200, signed-out wallet, territory, and notifications routes reached the login gate, and the latest runtime error scan was clean. PR #60 adds regression coverage for three route-level session verification gaps. The authenticated citizen creation journey still requires a real test identity and is not claimed complete.
 
 ## Required release gates
 
@@ -21,7 +21,7 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 - [x] Grade-promotion notification trigger uses an empty SECURITY DEFINER search path.
 - [x] Gbas Gbos author embeds use the explicit posts-author foreign key.
 - [ ] Reserved owner signup succeeds only with valid proof; invalid proof never creates an auth user/profile/wallet/admin.
-- [ ] Email confirmation works from a different browser/device.
+- [ ] Email confirmation works from a different browser/device; PKCE code and token-hash links both establish a session and route to `/entry`.
 - [ ] Refresh after awakening resumes at the ability reveal.
 - [ ] Refresh after class roll resumes at the class reveal without another grant.
 - [ ] Repeated roll returns the same class and does not add AC.
@@ -30,6 +30,14 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 - [ ] Waitlist race: capacity reached between preflight and auth insert is handled as waitlist, not generic failure.
 - [ ] Existing citizen sessions and sign-in remain valid.
 - [ ] Mobile smoke test at 360px width.
+
+## Shared interaction-state and authentication regression gates
+
+- [ ] Signup confirmation from a different browser/device establishes a session on the callback response and opens `/entry` without showing the sign-in form.
+- [ ] Both PKCE `code` and `token_hash` + `type=signup` confirmation formats work; recovery links still route to `/reset-password`.
+- [ ] Invalid, expired, replayed, or malformed confirmation links fail safely with a useful recovery path and no open redirect.
+- [ ] Shared action state announces pending, success, and error; repeat taps are blocked while pending; success appears only after server confirmation.
+- [ ] Follow, community membership, event edit, and event cancellation use shared feedback without losing domain-specific copy or confirmation requirements.
 
 ## Counterexample policy
 

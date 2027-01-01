@@ -2,7 +2,7 @@
 
 **Snapshot:** 31 December 2026  
 **Repository:** `isagiyokai/AREA`  
-**Audit baseline:** 31 December 2026; updated after PRs #58–#59 and the cross-page session-boundary review.  
+**Audit baseline:** 1 January 2027; shared interaction feedback and signup-confirmation routing batch.  
 **Production:** `https://area-woad.vercel.app`
 
 This document is a working architecture map, not a claim that every runtime journey has passed end-to-end testing. Update it when the architecture or audit evidence changes.
@@ -33,7 +33,7 @@ Verified repository inventory at the baseline commit:
 | Tracked files | 378 |
 | Next.js App Router page files | 27 |
 | React component files | 43 |
-| Node contract test files | 43 |
+| Node contract test files | 44 |
 | Supabase SQL migrations | 204 |
 | Supabase database migration records | 204 |
 | Supabase SQL harness/test files | 16 |
@@ -96,7 +96,15 @@ No feature should be reviewed in isolation where it changes another domain's sta
 - The privacy integration workflow previously combined write-capable repository permissions, persisted checkout credentials, and execution of PR-controlled SQL through `psql`. The current PR removes write permission and auto-push, disables persisted checkout credentials in both workflows, and adds a regression test.
 - Vercel production is READY on merge commit `f0ef55b`. Homepage and events returned 200; signed-out wallet, territory, and notifications requests reached the login gate; the latest production error scan was clean.
 
-## 6. Coordinate Engine: repository-wide review protocol
+## 6. Shared interaction-state and action-feedback contract
+
+Citizen actions use a shared interaction model: idle → pending → success or error. Pending state disables repeat submission and announces the current operation; success confirms the committed outcome; errors remain adjacent to the control and are announced accessibly. Keep domain-specific labels and recovery instructions, but do not make each component invent its own state semantics. Never show success before the server/database operation succeeds. Uncertain writes must be reconciled before retry where idempotency is not guaranteed.
+
+The shared primitives are `src/lib/use-area-action-state.ts` and `src/components/area-action-feedback.tsx`. Initial adoption covers follow, community membership, and event-host edits/cancellation. Remaining interaction surfaces are to be migrated in coordinated groups, not mechanically rewritten.
+
+Signup confirmation accepts PKCE `code` callbacks and Supabase `token_hash` callbacks. Both establish a session on the callback response and redirect to the safe post-signup entry path. Confirmation must not route a new citizen to the ordinary sign-in page.
+
+## 7. Coordinate Engine: repository-wide review protocol
 
 For every material change, and periodically across the whole repository:
 
@@ -109,20 +117,22 @@ For every material change, and periodically across the whole repository:
 7. **Verify:** run contract tests, typecheck, production build, relevant SQL harnesses, security/performance advisors, preview checks, and production smoke checks as applicable.
 8. **Report honestly:** distinguish static tests, isolated database tests, authenticated browser journeys, and live citizen activity. Never claim one proves another.
 
-## 7. Priority audit queue
+## 8. Priority audit queue
 
-1. **P0 — CI trust boundary:** keep PR workflows read-only, disable persisted checkout credentials, and never auto-push generated files from jobs that execute PR-controlled SQL. PR #59 implements these protections and adds regression coverage.
-2. **P1 — SECURITY DEFINER review:** keep the 124-function inventory current. Client-callable functions must have an empty search path and explicit operation-appropriate authorization; preserve intentional public aggregate, invite-preview, waitlist, and post-deadline resolution behavior.
-3. **P1 — Shared rule authority:** grade ladder/charter threshold duplication has been removed; continue tracing other duplicated eligibility, progression, and permission rules.
-4. **P1 — Consistent load/action states:** loading, empty, partial, error, retry, and action-in-flight states are being standardized. PR #60 closes three session-verification gaps in events, territories, and Market; continue the same audit across remaining route and component boundaries.
-5. **P1 — Citizen journey integration:** exercise signup → entry → Street → territory → event → invite → RSVP/reminder → Chronicle with isolated test identities and cleanup; do not seed fake production activity.
-6. **P2 — Waitlist abuse resilience:** design a privacy-conscious per-IP or equivalent rate limit before the waitlist is used at scale; avoid retaining raw IP data without a clear retention policy.
-7. **P2 — Auth configuration:** review leaked-password protection and enable it if supported by the current plan and signup policy.
-8. **P2 — Migration/documentation reconciliation:** repository and production are now 203/203; preserve old migration reconstruction notes as history and identify duplicate/superseded migrations before considering consolidation.
-9. **P2 — Query/index review:** re-run the informational index advisor and inspect query plans before changing indexes.
-10. **P2 — Build efficiency:** retain free regression gates while measuring whether GitHub Actions and Vercel repeat the same checks unnecessarily.
+1. **P0 — Signup confirmation journey:** verify PKCE and token-hash links from a separate browser/device; both must establish a session and land at `/entry`, while invalid/expired links provide a useful recovery path.
+2. **P0 — Shared interaction feedback:** expand the common pending/success/error contract across Street, polls, events, territories, Gbas Gbos, Wolves, Commons, and Chronicle without flattening domain-specific feedback.
+3. **P1 — CI trust boundary:** keep PR workflows read-only, disable persisted checkout credentials, and never auto-push generated files from jobs that execute PR-controlled SQL. PR #59 implements these protections and adds regression coverage.
+4. **P1 — SECURITY DEFINER review:** keep the 124-function inventory current. Client-callable functions must have an empty search path and explicit operation-appropriate authorization; preserve intentional public aggregate, invite-preview, waitlist, and post-deadline resolution behavior.
+5. **P1 — Shared rule authority:** grade ladder/charter threshold duplication has been removed; continue tracing other duplicated eligibility, progression, and permission rules.
+6. **P1 — Consistent load/action states:** loading, empty, partial, error, retry, and action-in-flight states are being standardized. PR #60 closes three session-verification gaps in events, territories, and Market; continue the same audit across remaining route and component boundaries.
+7. **P1 — Citizen journey integration:** exercise signup → entry → Street → territory → event → invite → RSVP/reminder → Chronicle with isolated test identities and cleanup; do not seed fake production activity.
+8. **P2 — Waitlist abuse resilience:** design a privacy-conscious per-IP or equivalent rate limit before the waitlist is used at scale; avoid retaining raw IP data without a clear retention policy.
+9. **P2 — Auth configuration:** review leaked-password protection and enable it if supported by the current plan and signup policy.
+10. **P2 — Migration/documentation reconciliation:** repository and production are now 203/203; preserve old migration reconstruction notes as history and identify duplicate/superseded migrations before considering consolidation.
+11. **P2 — Query/index review:** re-run the informational index advisor and inspect query plans before changing indexes.
+12. **P2 — Build efficiency: retain free regression gates while measuring whether GitHub Actions and Vercel repeat the same checks unnecessarily.
 
-## 8. Explicit non-goals
+## 9. Explicit non-goals
 
 - No production data reset, fake activity, or mass account changes.
 - No blanket revocation of SECURITY DEFINER execution.
