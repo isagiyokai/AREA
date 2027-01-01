@@ -18,4 +18,5 @@ test("reply submission preserves its server idempotency key while using shared a
 test("reply refresh failure is represented as confirmed send with a recovery instruction",()=>{
  assert.ok(feed.includes("Your reply was sent. Reopen the conversation to see it."));
  assert.ok(!feed.includes("setErrors(v=>({...v,[postId]:e instanceof Error?e.message"));
+ assert.doesNotMatch(feed,/e instanceof Error\?e\.message/);
 });
