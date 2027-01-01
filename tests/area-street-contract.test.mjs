@@ -64,7 +64,11 @@ test("reply retries return one durable row and reject a reused key with differen
 });
 
 test("social actions guard in-flight taps and repost/bookmark writes respect unique keys", () => {
-  assert.match(feed, /actions\.begin\(key,"Sending your reply/);\n  assert.match(feed, /actions\.isBusy\("reply:"\+post\.id\)/);\n  assert.match(feed, /const key="reaction:"\+postId/);\n  assert.match(feed, /const key="repost:"\+postId/);\n  assert.match(feed, /const key="bookmark:"\+postId/);
+  assert.match(feed, /actions\.begin\(key,"Sending your reply/);
+  assert.match(feed, /actions\.isBusy\("reply:"\+post\.id\)/);
+  assert.match(feed, /const key="reaction:"\+postId/);
+  assert.match(feed, /const key="repost:"\+postId/);
+  assert.match(feed, /const key="bookmark:"\+postId/);
   assert.match(feed, /from\("post_reposts"\)\.upsert/);
   assert.match(feed, /from\("post_bookmarks"\)\.upsert/);
   assert.match(feed, /ignoreDuplicates:true/);
