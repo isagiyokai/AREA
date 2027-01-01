@@ -51,5 +51,5 @@ test("Explore filters blocked citizens and posts, and hides results on block-lis
 
 test("a feed with unverified block settings cannot publish", () => {
   assert.match(feed, /disabled=\{feedUnavailable\}/);
-  assert.match(feed, /disabled=\{feedUnavailable\|\|busy\|\|!content\.trim\(\)\}/);
+  assert.match(feed, /disabled=\{feedUnavailable\|\|actions\.isBusy\("composer:publish"\)\|\|!content\.trim\(\)\}/);
 });
