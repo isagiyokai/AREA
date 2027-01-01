@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { getAuthCallbackUrl } from "@/lib/auth-redirect-url";
 
 type SignupStatus = { signup_open?: boolean };
 type WaitlistResult = { status?: string; queue_position?: number };
@@ -61,7 +62,7 @@ export default function Signup() {
             username: username.trim().toLowerCase(),
             ...(username.trim().toLowerCase() === "mrrobot" ? { admin_recovery_code: ownerRecoveryCode.trim() } : {}),
           },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/entry`,
+          emailRedirectTo: getAuthCallbackUrl(window.location.origin),
         },
       });
       if (signupError) {

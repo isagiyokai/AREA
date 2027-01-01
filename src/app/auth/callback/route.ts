@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getPublicSiteOrigin } from "@/lib/auth-redirect-url";
 
 const callbackOtpTypes = ["signup", "email", "recovery", "invite", "magiclink", "email_change"] as const;
 type CallbackOtpType = (typeof callbackOtpTypes)[number];
@@ -11,6 +12,7 @@ function safeNextPath(value: string | null) {
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
+  const appOrigin = getPublicSiteOrigin(requestUrl.origin);
   const code = requestUrl.searchParams.get("code");
   const tokenHash = requestUrl.searchParams.get("token_hash");
   const rawType = requestUrl.searchParams.get("type");
@@ -20,10 +22,10 @@ export async function GET(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key || (!code && !(tokenHash && otpType))) {
-    return NextResponse.redirect(new URL("/login?error=confirmation", request.url));
+    return NextResponse.redirect(new URL("/login?error=confirmation", appOrigin));
   }
 
-  const response = NextResponse.redirect(new URL(next, request.url));
+  const response = NextResponse.redirect(new URL(next, appOrigin));
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -43,7 +45,7 @@ export async function GET(request: NextRequest) {
     : await supabase.auth.verifyOtp({ token_hash: tokenHash!, type: otpType! });
 
   if (result.error) {
-    return NextResponse.redirect(new URL("/login?error=confirmation", request.url));
+    return NextResponse.redirect(new URL("/login?error=confirmation", appOrigin));
   }
 
   return response;
