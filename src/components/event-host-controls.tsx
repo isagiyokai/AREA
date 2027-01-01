@@ -61,7 +61,7 @@ export default function EventHostControls({event}:Props) {
       <label>ENDS (OPTIONAL)<input aria-label="Event ends in Lagos time" type="datetime-local" value={ends} onChange={e=>setEnds(e.target.value)}/></label>
       <label>LOCATION / LINK<input value={location} onChange={e=>setLocation(e.target.value)} maxLength={160}/></label>
       <label>DESCRIPTION<textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={1200} rows={3}/></label>
-      <button className="btn primary" type="submit" disabled={action.busy||title.trim().length<4||!starts}>{busy?"Saving…":"Save changes"}</button>
+      <button className="btn primary" type="submit" disabled={action.busy||title.trim().length<4||!starts}>{action.busy?"Saving…":"Save changes"}</button>
     </form>}
   </div>;
 }

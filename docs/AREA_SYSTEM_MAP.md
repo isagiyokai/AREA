@@ -80,7 +80,7 @@ No feature should be reviewed in isolation where it changes another domain's sta
 
 ### Database and migrations
 
-- Repository and production each report 203 migrations, and their exact version sets match. The older 164-remote / 172-local sections in the reconciliation and release-gates documents are retained as historical evidence, not current state.
+- Repository and production each report 204 migrations, and their exact version sets match. The older 164-remote / 172-local sections in the reconciliation and release-gates documents are retained as historical evidence, not current state.
 - All inspected application tables in `public` and `private` have RLS enabled. All 11 private application tables report RLS enabled.
 - `private.ac_ledger` now has RLS enabled and an explicit deny-all policy for client roles. Direct grants to `anon` and `authenticated` remain absent; `service_role` retains SELECT, INSERT, and UPDATE and bypasses RLS as intended. RLS is not forced. Five existing ledger rows remain present; no balances or ledger records were changed.
 - `private.wallet_accounts` and `private.ac_ledger` both have RLS and explicit server-managed-only policies. Trusted server/database-owner operations remain the supported access paths.
@@ -128,7 +128,7 @@ For every material change, and periodically across the whole repository:
 7. **P1 — Citizen journey integration:** exercise signup → entry → Street → territory → event → invite → RSVP/reminder → Chronicle with isolated test identities and cleanup; do not seed fake production activity.
 8. **P2 — Waitlist abuse resilience:** design a privacy-conscious per-IP or equivalent rate limit before the waitlist is used at scale; avoid retaining raw IP data without a clear retention policy.
 9. **P2 — Auth configuration:** review leaked-password protection and enable it if supported by the current plan and signup policy.
-10. **P2 — Migration/documentation reconciliation:** repository and production are now 203/203; preserve old migration reconstruction notes as history and identify duplicate/superseded migrations before considering consolidation.
+10. **P2 — Migration/documentation reconciliation:** repository and production are now 204/204; preserve old migration reconstruction notes as history and identify duplicate/superseded migrations before considering consolidation.
 11. **P2 — Query/index review:** re-run the informational index advisor and inspect query plans before changing indexes.
 12. **P2 — Build efficiency: retain free regression gates while measuring whether GitHub Actions and Vercel repeat the same checks unnecessarily.
 
