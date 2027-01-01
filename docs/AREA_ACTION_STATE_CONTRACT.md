@@ -24,4 +24,4 @@ A keyed registry is used when a component can perform several independent action
 
 ## Coverage
 
-The registry is adopted for event creation/sharing/RSVP/Chronicle recaps, territory transitions, Wolves, Street polls/reactions/reposts/bookmarks/sharing/replies, post/poll composer, community reports and Commons chat. Challenge invitation/resolution/escalation actions are being migrated in PR #69. Single-action helpers remain suitable for follow, membership, event-host controls and Gbas Gbos argument creation. Reply creation retains its server request-ID idempotency contract.
+The registry is adopted for event creation/sharing/RSVP/Chronicle recaps, territory transitions, Wolves, Street polls/reactions/reposts/bookmarks/sharing/replies, post/poll composer, community reports and Commons chat. Challenge invitation/resolution/escalation now share one per-challenge transition key in PR #69; completion still requires its final preview and production verification. Single-action helpers remain suitable for follow, membership, event-host controls and Gbas Gbos argument creation. Reply creation retains its server request-ID idempotency contract.
