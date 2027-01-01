@@ -12,7 +12,7 @@ const [membership, hub, owner] = await Promise.all([
 test("community detail does not allow an approval request while an existing request lookup is unknown", () => {
   assert.match(membership,/pendingCheckError/);
   assert.match(membership,/!pendingChecked/);
-  assert.match(membership,/disabled=\{busy\|\|/);
+  assert.match(membership,/disabled=\{action\.busy\|\|/);
 });
 
 test("Society directory disables approval joins when pending request status cannot be verified", () => {
