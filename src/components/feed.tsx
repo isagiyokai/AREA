@@ -176,14 +176,14 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
   try{
    if(challenge.status==="pending"&&Date.now()>=new Date(challenge.expires_at).getTime()){
     actions.fail(key,new Error("Invitation expired"),"This invitation has expired. It can no longer be accepted or declined.");
-    setClientNow(Date.now());await loadChallenges(challenge.post_id);return;
+    setClientNow(Date.now());void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();return;
    }
    const sb=createClient();const {data:{user},error:authError}=await sb.auth.getUser();
    if(authError)throw authError;if(!user||user.id!==currentUserId)throw new Error("Please sign in again.");
    const {error}=await sb.rpc("respond_argument_challenge",{p_challenge_id:challenge.id,p_accept:accept});
    if(error)throw error;
    actions.succeed(key,accept?"Invitation accepted. The exchange is now open.":"Invitation declined. The invitation is closed.");
-   await loadChallenges(challenge.post_id);
+   void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();
   }catch(error){actions.fail(key,error,"Could not update this invitation. Refresh the conversation before trying again.");}
  }
  async function resolveChallenge(challenge:Challenge,resolution:"conceded"|"walked_away"){
@@ -195,7 +195,7 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
    if(error)throw error;
    setPendingResolution(null);
    actions.succeed(key,resolution==="conceded"?"Concession recorded. The point and outcome are now in the Chronicle.":"The exchange is closed. No winner was declared; the outcome is in the Chronicle.");
-   await loadChallenges(challenge.post_id);router.refresh();
+   void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();
   }catch(error){actions.fail(key,error,"Could not close this exchange. Refresh the conversation before trying again.");}
  }
  async function escalate(challenge:Challenge,nextIntensity:2|3){

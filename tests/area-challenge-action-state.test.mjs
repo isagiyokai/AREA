@@ -19,4 +19,5 @@ test("challenge actions verify the actor and preserve invitation expiry and Chro
  assert.ok(feed.includes("Concession recorded. The point and outcome are now in the Chronicle."));
  assert.ok(feed.includes("The exchange is closed. No winner was declared; the outcome is in the Chronicle."));
  assert.ok(feed.includes("The exchange is now Full Wahala."));
+ assert.ok(!feed.includes("await loadChallenges(challenge.post_id)"));
 });
