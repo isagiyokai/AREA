@@ -21,4 +21,4 @@ A keyed registry is used when a component can perform several independent action
 
 ## Coverage
 
-The registry is adopted for territory management and Wolves case actions. Single-action helpers remain suitable for follow, membership, event-host controls and Gbas Gbos argument creation. Street poll voting retains its separate optimistic update and database-confirmed count contract.
+The registry is adopted for event RSVPs, Commons sharing, Chronicle recaps, territory management and Wolves case actions. Single-action helpers remain suitable for follow, membership, event-host controls and Gbas Gbos argument creation. Street poll voting retains its separate optimistic update and database-confirmed count contract.
