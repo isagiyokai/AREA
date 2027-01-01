@@ -28,7 +28,7 @@ export default function EventHostControls({event}:Props) {
   const [confirmCancel,setConfirmCancel]=useState(false);
 
   async function save(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault();action.begin("Saving event changes…");
+    e.preventDefault();if(!action.begin("Saving event changes…"))return;
     try {
       const {error}=await createClient().rpc("update_area_event",{
         p_event_id:event.id,p_title:title.trim(),p_description:description.trim(),p_event_type:type,

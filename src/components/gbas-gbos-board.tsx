@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import AreaActionFeedback from "@/components/area-action-feedback";
+import { useAreaActionState } from "@/lib/use-area-action-state";
 
 type TopicPost={id:string;content:string;created_at:string;author_id:string;profiles:{username:string;display_name:string;area_class:string}|{username:string;display_name:string;area_class:string}[]|null;replyCount:number};
 type Challenge={id:string;post_id:string;challenger_id:string;challenged_id:string;intensity:number;status:string;created_at:string;expires_at:string;posts:{id:string;content:string}|{id:string;content:string}[]|null;challenger:{username:string;display_name:string}|{username:string;display_name:string}[]|null;challenged:{username:string;display_name:string}|{username:string;display_name:string}[]|null};
@@ -18,8 +20,19 @@ export default function GbasGbosBoard({initialPosts,initialChallenges,recentOutc
   .on("postgres_changes",{event:"*",schema:"public",table:"replies"},()=>router.refresh())
   .on("postgres_changes",{event:"*",schema:"public",table:"argument_challenges"},()=>router.refresh())
   .subscribe();return()=>{void sb.removeChannel(channel);};},[router]);
- const [draft,setDraft]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [filter,setFilter]=useState<"all"|"active"|"pending">("all");const [postOrder,setPostOrder]=useState<"fresh"|"discussed">("fresh");
- async function start(text:string){setError("");if(!signedIn){router.push("/login");return;}const value=text.trim();if(value.length<3||value.length>500)return;setBusy(true);try{const sb=createClient();const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error("Please sign in again.");const {data,error}=await sb.from("posts").insert({author_id:user.id,content:value}).select("id").single();if(error)throw error;router.push("/p/"+data.id);router.refresh();}catch(e){setError(e instanceof Error?e.message:"Could not start this argument.");}finally{setBusy(false);}}
+ const [draft,setDraft]=useState("");const action=useAreaActionState();const [filter,setFilter]=useState<"all"|"active"|"pending">("all");const [postOrder,setPostOrder]=useState<"fresh"|"discussed">("fresh");
+ async function start(text:string){
+  if(!signedIn){router.push("/login");return;}
+  const value=text.trim();if(value.length<3||value.length>500)return;
+  if(!action.begin("Opening your argument…"))return;
+  try{
+   const sb=createClient();const {data:{user},error:authError}=await sb.auth.getUser();
+   if(authError)throw authError;if(!user)throw new Error("Please sign in again.");
+   const {data,error}=await sb.from("posts").insert({author_id:user.id,content:value}).select("id").single();
+   if(error)throw error;if(!data?.id)throw new Error("AREA did not confirm the argument.");
+   action.succeed("Your argument is live. Opening the conversation…");router.push("/p/"+data.id);router.refresh();
+  }catch(e){action.fail(e,"Could not start this argument. Check the yard before trying again.");}
+ }
  const visibleChallenges=initialChallenges.filter(c=>filter==="all"||c.status===filter);const orderedPosts=[...initialPosts].sort((a,b)=>postOrder==="discussed"?(b.replyCount-a.replyCount||new Date(b.created_at).getTime()-new Date(a.created_at).getTime()):new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
  return <main className="shell gbas-shell">
   <header className="top"><Link href="/" className="brand">AREA<span>.</span></Link><nav className="nav"><Link href="/">The street</Link><Link className="nav-current" href="/gbas-gbos">Gbas Gbos</Link><Link href="/explore">Explore</Link></nav><div className="top-actions"><Link className="account-link" href={signedIn?"/account":"/login"}>{signedIn?"My account":"Sign in"}</Link><Link className="btn primary" href={signedIn?"/account":"/signup"}>{signedIn?"Your corner":"Join the street"}</Link></div></header>
@@ -28,7 +41,7 @@ export default function GbasGbosBoard({initialPosts,initialChallenges,recentOutc
   <div className="gbas-rule"><span>THE YARD IS OPEN</span><span>NO PERMISSION NEEDED · ANSWER OR WALK AWAY</span></div>
   <section className="gbas-grid">
    <div className="gbas-main">
-    <section className="gbas-start"><div className="gbas-section-head"><div><span className="mini-label">START SOMETHING</span><h2>Wetin you wan settle?</h2></div><span className="gbas-index">01 / OPEN THE FLOOR</span></div><textarea value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} disabled={!!initialLoadError} placeholder="Drop the take. Give people something to disagree with…"/><div className="gbas-compose-foot"><span>{draft.length}/500</span><button className="btn primary" disabled={!!initialLoadError||busy||draft.trim().length<3} onClick={()=>void start(draft)}>{busy?"Posting…":"Start the argument ↗"}</button></div>{error&&<p className="error">{error}</p>}
+    <section className="gbas-start"><div className="gbas-section-head"><div><span className="mini-label">START SOMETHING</span><h2>Wetin you wan settle?</h2></div><span className="gbas-index">01 / OPEN THE FLOOR</span></div><textarea value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} disabled={!!initialLoadError} placeholder="Drop the take. Give people something to disagree with…"/><div className="gbas-compose-foot"><span>{draft.length}/500</span><button className="btn primary" disabled={!!initialLoadError||action.busy||draft.trim().length<3} onClick={()=>void start(draft)}>{action.busy?"Posting…":"Start the argument ↗"}</button></div><AreaActionFeedback state={action.state} />
      <div className="topic-strip"><span className="mini-label">NEED A SPARK?</span><div className="topic-chips">{topics.map(t=><button key={t.tag} type="button" onClick={()=>setDraft(t.starter)}>{t.tag}</button>)}</div></div>
     </section>
     <section className="gbas-section"><div className="gbas-section-head"><div><span className="mini-label">REAL CONVERSATIONS</span><h2>Arguments on the street</h2></div><div className="gbas-post-sort"><button type="button" aria-pressed={postOrder==="fresh"} onClick={()=>setPostOrder("fresh")}>Fresh</button><button type="button" aria-pressed={postOrder==="discussed"} onClick={()=>setPostOrder("discussed")}>Most replies</button></div></div>

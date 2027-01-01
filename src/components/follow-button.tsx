@@ -23,7 +23,7 @@ export default function FollowButton({
  async function toggle(){
   if(!currentUserId){window.location.href="/login";return;}
   if(currentUserId===profileId)return;
-  action.begin(following ? "Updating your connection…" : "Following…");
+  if(!action.begin(following ? "Updating your connection…" : "Following…"))return;
   try{
    const supabase=createClient();
    if(following){

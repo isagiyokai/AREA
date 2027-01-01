@@ -3,6 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import AreaActionFeedback from "@/components/area-action-feedback";
+import { useAreaActionRegistry } from "@/lib/use-area-action-state";
 
 type CaseRow={
  id:string;target_user_id:string;reporter_id:string;reason:string;summary:string;severity:string;status:string;phase:"witnessing"|"judgment";vote_closes_at:string;penance_until:string|null;ac_penalty_requested:number;created_at:string;
@@ -15,16 +17,15 @@ type CaseRow={
 
 export default function CommunityCourt({cases,currentUserId,returnFeeAc,acPerNgn}:{cases:CaseRow[];currentUserId:string;returnFeeAc:number;acPerNgn:number}){
  const router=useRouter();
- const [busy,setBusy]=useState<string|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[apologies,setApologies]=useState<Record<string,string>>({});
+ const actions=useAreaActionRegistry();const [apologies,setApologies]=useState<Record<string,string>>({});
  async function act(id:string,fn:string,args:Record<string,unknown>,success:string){
-  setBusy(id);setError("");setNotice("");
-  try{const {error}=await createClient().rpc(fn,args);if(error)throw error;setNotice(success);router.refresh();}
-  catch(e){setError(e instanceof Error?e.message:"The community action could not be completed.");}
-  finally{setBusy(null);}
+  if(!actions.begin(id,"Recording your community decision…"))return;
+  try{const {error}=await createClient().rpc(fn,args);if(error)throw error;actions.succeed(id,success);router.refresh();}
+  catch(e){actions.fail(id,e,"The community action could not be confirmed. Check this case before trying again.");}
  }
  const date=(value:string)=>new Date(value).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});
  return <div className="wolves-list">
-  {notice&&<p className="notice" role="status" aria-live="polite">{notice}</p>}{error&&<p className="error" role="alert">{error}</p>}
+  <AreaActionFeedback state={actions.latest} />
   {!cases.length?<p className="notice">No conversations have been brought before the community. The yard is quiet.</p>:cases.map(item=>{
    const expired=new Date(item.vote_closes_at).getTime()<=Date.now();
    const witnessing=item.phase==="witnessing";
@@ -48,10 +49,10 @@ export default function CommunityCourt({cases,currentUserId,returnFeeAc,acPerNgn
       <div className="wolves-tally"><span><b>{item.witness_tally.support_votes}</b> Proceed</span><span><b>{item.witness_tally.oppose_votes}</b> Close</span><span><b>{item.witness_tally.report_count}</b> Reports · {item.witness_tally.report_weight} weight</span></div>
       {item.witness_tally.report_count<2||item.witness_tally.report_weight<3?<p className="notice">Waiting for enough independent reports to open the vote.</p>:null}
       {!expired&&item.status==="voting"&&<div className="wolves-vote-actions">
-       <button className="btn primary" disabled={busy===item.id||item.my_witness_vote===true||item.witness_tally.report_count<2||item.witness_tally.report_weight<3} onClick={()=>void act(item.id,"vote_community_witness_case",{p_case_id:item.id,p_supports_hearing:true},"Your witness vote has been recorded.")}>{item.my_witness_vote===true?"You voted proceed":"Vote to send to The Wolves"}</button>
-       <button className="btn" disabled={busy===item.id||item.my_witness_vote===false||item.witness_tally.report_count<2||item.witness_tally.report_weight<3} onClick={()=>void act(item.id,"vote_community_witness_case",{p_case_id:item.id,p_supports_hearing:false},"Your witness vote has been recorded.")}>{item.my_witness_vote===false?"You voted close":"Vote to close"}</button>
+       <button className="btn primary" disabled={actions.isBusy(item.id)||item.my_witness_vote===true||item.witness_tally.report_count<2||item.witness_tally.report_weight<3} onClick={()=>void act(item.id,"vote_community_witness_case",{p_case_id:item.id,p_supports_hearing:true},"Your witness vote has been recorded.")}>{item.my_witness_vote===true?"You voted proceed":"Vote to send to The Wolves"}</button>
+       <button className="btn" disabled={actions.isBusy(item.id)||item.my_witness_vote===false||item.witness_tally.report_count<2||item.witness_tally.report_weight<3} onClick={()=>void act(item.id,"vote_community_witness_case",{p_case_id:item.id,p_supports_hearing:false},"Your witness vote has been recorded.")}>{item.my_witness_vote===false?"You voted close":"Vote to close"}</button>
       </div>}
-      {expired&&item.status==="voting"&&<button className="btn primary" disabled={busy===item.id} onClick={()=>void act(item.id,"resolve_community_witness_case",{p_case_id:item.id},"The witness stage has been resolved.")}>Call the witnesses' result ↗</button>}{item.status==="voting"&&witnessing&&(currentUserId===item.reporter_id||currentUserId===item.offended_user_id)&&<button className="btn" disabled={busy===item.id} onClick={()=>void act(item.id,"withdraw_community_case",{p_case_id:item.id},"The matter has been closed. No Wolves hearing or penalty will follow.")}>Withdraw report · close the matter</button>}
+      {expired&&item.status==="voting"&&<button className="btn primary" disabled={actions.isBusy(item.id)} onClick={()=>void act(item.id,"resolve_community_witness_case",{p_case_id:item.id},"The witness stage has been resolved.")}>Call the witnesses' result ↗</button>}{item.status==="voting"&&witnessing&&(currentUserId===item.reporter_id||currentUserId===item.offended_user_id)&&<button className="btn" disabled={actions.isBusy(item.id)} onClick={()=>void act(item.id,"withdraw_community_case",{p_case_id:item.id},"The matter has been closed. No Wolves hearing or penalty will follow.")}>Withdraw report · close the matter</button>}
      </div>:<div className="wolves-stage-panel">
       <strong>STAGE TWO / THE WOLVES</strong>
       <p>The witness review passed. This is the full community verdict. The case is upheld only when uphold votes outnumber dismiss votes. A tie is dismissed; fewer than three eligible votes means no penalty.</p>
@@ -61,16 +62,16 @@ export default function CommunityCourt({cases,currentUserId,returnFeeAc,acPerNgn
       <p className="wolves-eligibility"><b>Who can vote?</b> Citizens with accounts at least 24 hours old and a post or reply in the last 30 days. The target, directly affected citizen, conversation participants and report filers are excluded. A block between you and the target also disqualifies you.</p>
       <div className="wolves-tally"><span><b>{item.tally.uphold_votes}</b> Uphold</span><span><b>{item.tally.dismiss_votes}</b> Dismiss</span><span><b>{item.tally.total_votes}</b> Votes</span></div>
       {!expired&&item.status==="voting"&&<div className="wolves-vote-actions">
-       <button className="btn primary" disabled={busy===item.id||item.my_vote===true} onClick={()=>void act(item.id,"vote_community_case",{p_case_id:item.id,p_uphold:true},"Your Wolves verdict has been recorded.")}>{item.my_vote===true?"You voted uphold":"Uphold the case"}</button>
-       <button className="btn" disabled={busy===item.id||item.my_vote===false} onClick={()=>void act(item.id,"vote_community_case",{p_case_id:item.id,p_uphold:false},"Your Wolves verdict has been recorded.")}>{item.my_vote===false?"You voted dismiss":"Dismiss the case"}</button>
+       <button className="btn primary" disabled={actions.isBusy(item.id)||item.my_vote===true} onClick={()=>void act(item.id,"vote_community_case",{p_case_id:item.id,p_uphold:true},"Your Wolves verdict has been recorded.")}>{item.my_vote===true?"You voted uphold":"Uphold the case"}</button>
+       <button className="btn" disabled={actions.isBusy(item.id)||item.my_vote===false} onClick={()=>void act(item.id,"vote_community_case",{p_case_id:item.id,p_uphold:false},"Your Wolves verdict has been recorded.")}>{item.my_vote===false?"You voted dismiss":"Dismiss the case"}</button>
       </div>}
-      {expired&&item.status==="voting"&&<button className="btn primary" disabled={busy===item.id} onClick={()=>void act(item.id,"resolve_community_case",{p_case_id:item.id},"The Wolves verdict has been resolved.")}>Call the Wolves' verdict ↗</button>}
+      {expired&&item.status==="voting"&&<button className="btn primary" disabled={actions.isBusy(item.id)} onClick={()=>void act(item.id,"resolve_community_case",{p_case_id:item.id},"The Wolves verdict has been resolved.")}>Call the Wolves' verdict ↗</button>}
      </div>}
     {item.status==="upheld"&&!item.reinstated_at&&<div className="wolves-result"><strong>The community upheld the case.</strong><p>{penanceActive?`Penance ends ${date(item.penance_until!)}. A direct apology accepted by the affected citizen can create an earlier path back.`:"The 24-hour penance has ended. The citizen has earned their return."}</p></div>}
     {item.status==="upheld"&&item.apology_text&&<div className="wolves-apology"><strong>APOLOGY FROM THE CITIZEN</strong><p>{item.apology_text}</p>{item.apology_submitted_at&&<small>Submitted {date(item.apology_submitted_at)}</small>}
-      {isOffended&&penanceActive&&<button className="btn primary" disabled={busy===item.id} onClick={()=>void act(item.id,"accept_community_apology",{p_case_id:item.id},"The apology was accepted and the citizen reinstated.")}>Accept apology · pay {new Intl.NumberFormat("en-NG").format(returnFeeAc)} AC{acPerNgn>0?" (≈ ₦"+new Intl.NumberFormat("en-NG",{maximumFractionDigits:2}).format(returnFeeAc/acPerNgn)+")":""} to reinstate</button>}
+      {isOffended&&penanceActive&&<button className="btn primary" disabled={actions.isBusy(item.id)} onClick={()=>void act(item.id,"accept_community_apology",{p_case_id:item.id},"The apology was accepted and the citizen reinstated.")}>Accept apology · pay {new Intl.NumberFormat("en-NG").format(returnFeeAc)} AC{acPerNgn>0?" (≈ ₦"+new Intl.NumberFormat("en-NG",{maximumFractionDigits:2}).format(returnFeeAc/acPerNgn)+")":""} to reinstate</button>}
      </div>}
-    {item.status==="upheld"&&!item.reinstated_at&&penanceActive&&isTarget&&item.offended_user_id&&<ApologyComposer caseId={item.id} value={apologies[item.id]??""} onChange={value=>setApologies(v=>({...v,[item.id]:value}))} busy={busy===item.id} onSubmit={()=>void act(item.id,"request_community_apology",{p_case_id:item.id,p_apology:apologies[item.id]??""},"Your apology has been sent to the directly affected citizen.")}/>}
+    {item.status==="upheld"&&!item.reinstated_at&&penanceActive&&isTarget&&item.offended_user_id&&<ApologyComposer caseId={item.id} value={apologies[item.id]??""} onChange={value=>setApologies(v=>({...v,[item.id]:value}))} busy={actions.isBusy(item.id)} onSubmit={()=>void act(item.id,"request_community_apology",{p_case_id:item.id,p_apology:apologies[item.id]??""},"Your apology has been sent to the directly affected citizen.")}/>}
     {item.status==="upheld"&&!item.reinstated_at&&penanceActive&&isTarget&&!item.offended_user_id&&<p className="notice">No directly affected citizen was identified in this case, so the apology-and-forgiveness return route is unavailable.</p>}
     {item.reinstated_at&&<p className="wolves-result">Apology accepted. The citizen paid the return fee and has been reinstated. <small>{date(item.reinstated_at)}</small></p>}
     {item.status==="dismissed"&&<p className="wolves-result">The community did not uphold the case. No penance applies.</p>}
