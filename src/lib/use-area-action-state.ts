@@ -10,8 +10,10 @@ export function useAreaActionState() {
   const [state, setState] = useState<AreaActionState>(idleState);
   const begin = useCallback((message = "Working…") => setState({ status: "pending", message }), []);
   const succeed = useCallback((message: string) => setState({ status: "success", message }), []);
-  const fail = useCallback((error: unknown, fallback: string) => {
-    setState({ status: "error", message: error instanceof Error ? error.message : fallback });
+  // Provider and database errors can reveal schema, policy, or infrastructure details.
+  // Keep diagnostics in trusted logs; show citizens only the safe action-specific fallback.
+  const fail = useCallback((_error: unknown, fallback: string) => {
+    setState({ status: "error", message: fallback });
   }, []);
   const reset = useCallback(() => setState(idleState), []);
   return { state, begin, succeed, fail, reset, busy: state.status === "pending" };
