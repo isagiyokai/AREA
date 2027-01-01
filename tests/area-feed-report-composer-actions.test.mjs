@@ -21,4 +21,6 @@ test("post and reply reports have independent keys, safe feedback and repeat sup
  assert.ok(!feed.includes("reportBusy"));
  assert.ok(!feed.includes("reportMessage"));
  assert.ok(!feed.includes("replyReportMessage"));
+ assert.ok(feed.includes('disabled={actions.isBusy("report:post:"+post.id)} onClick={()=>setReportPost(null)}'));
+ assert.ok(feed.includes('disabled={actions.isBusy("report:reply:"+r.id)} onClick={()=>setReportReply(null)}'));
 });
