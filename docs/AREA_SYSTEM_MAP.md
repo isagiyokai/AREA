@@ -113,7 +113,7 @@ Adoption now covers:
 - Post/poll composer, post/reply community reports and Commons chat messages.
 - Challenge invitation, resolution and escalation transitions (current coordinated migration PR #69; do not mark complete until its preview and production deployment are verified).
 
-Action keys are scoped to the domain entity. Mutually exclusive transitions on one membership or challenge share one key; independent entities can proceed concurrently. UI locks are a convenience only: database constraints, RPC authorization and idempotency remain authoritative. Reply creation retains its server request-ID retry contract. A confirmed write followed by a failed refresh remains a success with recovery guidance; it must not be reported as a failed write.
+Action keys are scoped to the domain entity. Mutually exclusive transitions on one membership or challenge share one key; independent entities can proceed concurrently. UI locks are a convenience only: database constraints, RPC authorization and idempotency remain authoritative. Reply creation retains its server request-ID retry contract. Paid challenge escalation reconciles against the actor's accepted request row, not intensity alone, before treating an uncertain response as committed. A confirmed write followed by a failed refresh remains a success with recovery guidance; it must not be reported as a failed write.
 
 Signup confirmation accepts PKCE `code` callbacks and Supabase `token_hash` callbacks. Both establish a session on the callback response and redirect to the safe post-signup entry path. The production callback code and canonical Vercel URL are deployed; Supabase Auth Site URL/redirect allow-list and a real cross-device confirmation journey remain external verification gates.
 

@@ -18,6 +18,7 @@ A keyed registry is used when a component can perform several independent action
 6. Mutually exclusive transitions for one domain entity share one key; independent entities may proceed concurrently.
 7. If the write is confirmed but a subsequent read/refresh fails, preserve the confirmed success and explain how to refresh. Do not downgrade a committed action to a failed write.
 8. UI locks are not authorization or idempotency: the database/RPC remains authoritative, and duplicate financial/social effects require server-side constraints or request IDs.
+9. Paid Gbas Gbos escalation must reconcile an uncertain response against an accepted escalation-request row for the same challenge, requester and intensity. Never infer that a citizen paid solely from the challenge's current intensity.
 6. For writes that may have committed before a timeout, reconcile authoritative state before inviting a retry.
 7. The registry's latest feedback uses an accessible live region; high-density lists also use per-key pending state to disable only the affected action.
 8. Domain-specific confirmations remain intact: releasing a territory member, closing a Wolves matter, cancelling an event and publishing a Chronicle recap are not interchangeable actions.

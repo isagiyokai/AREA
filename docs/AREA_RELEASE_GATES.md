@@ -41,6 +41,7 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 - [ ] Raw provider/database/policy errors are sanitized; uncertain writes are reconciled before retry; confirmed writes are not downgraded because a later refresh failed.
 - [ ] Street polls, social actions, replies, composer, community reports, Commons chat, event actions, territory transitions, Wolves and Gbas Gbos use shared feedback without losing domain-specific copy or confirmation requirements.
 - [ ] Challenge invitation, expiry, resolution and paid escalation use one per-challenge transition lock and preserve Chronicle outcome semantics.
+- [ ] A timed-out paid escalation is reconciled against the same citizen's accepted request before retry; the UI never invites a second charge for an already-committed step.
 
 ## Counterexample policy
 
