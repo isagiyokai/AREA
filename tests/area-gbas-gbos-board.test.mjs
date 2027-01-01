@@ -46,7 +46,7 @@ test("Street distinguishes pending invitation expiry from an active exchange", (
   assert.match(feed, /const \[clientNow,setClientNow\]=useState<number\|null>\(null\)/);
   assert.match(feed, /useEffect\(\(\)=>\{setClientNow\(Date\.now\(\)\);\},\[\]\)/);
   assert.match(feed, /invitationExpired=c\.status==="pending"&&clientNow!==null/);
-  assert.match(feed, /Date\.now\(\)>=new Date\(c\.expires_at\)\.getTime\(\)/);
+  assert.match(feed, /Date\.now\(\)>=new Date\(challenge\.expires_at\)\.getTime\(\)/);
   assert.match(feed, /setClientNow\(Date\.now\(\)\)/);
   assert.match(feed, /This invitation has expired\. It can no longer be accepted or declined\./);
 });

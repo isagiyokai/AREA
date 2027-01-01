@@ -33,11 +33,15 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 
 ## Shared interaction-state and authentication regression gates
 
-- [ ] Signup confirmation from a different browser/device establishes a session on the callback response and opens `/entry` without showing the sign-in form.
+- [ ] Supabase Auth Site URL is `https://area-woad.vercel.app`; redirect allow-list includes `https://area-woad.vercel.app/auth/callback` (local callback only for local development).
+- [ ] A newly generated signup confirmation link, opened from a different browser/device, establishes a session on the callback response and opens `/entry` without showing the sign-in form.
 - [ ] Both PKCE `code` and `token_hash` + `type=signup` confirmation formats work; recovery links still route to `/reset-password`.
 - [ ] Invalid, expired, replayed, or malformed confirmation links fail safely with a useful recovery path and no open redirect.
-- [ ] Shared action state announces pending, success, and error; repeat taps are blocked while pending; success appears only after server confirmation.
-- [ ] Follow, community membership, event edit, and event cancellation use shared feedback without losing domain-specific copy or confirmation requirements.
+- [ ] Single-action and keyed action state announce pending, success, and error; repeat taps are blocked per key; independent entities can proceed concurrently; success appears only after server confirmation.
+- [ ] Raw provider/database/policy errors are sanitized; uncertain writes are reconciled before retry; confirmed writes are not downgraded because a later refresh failed.
+- [ ] Street polls, social actions, replies, composer, community reports, Commons chat, event actions, territory transitions, Wolves and Gbas Gbos use shared feedback without losing domain-specific copy or confirmation requirements.
+- [ ] Challenge invitation, expiry, resolution and paid escalation use one per-challenge transition lock and preserve Chronicle outcome semantics.
+- [ ] A timed-out paid escalation is reconciled against the same citizen's accepted request before retry; the UI never invites a second charge for an already-committed step.
 
 ## Counterexample policy
 
@@ -61,15 +65,16 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 - Do not invent new mental models for commodity interactions. Adopt familiar patterns and reserve differentiation for AREA's society, identity, class, governance, economy, reputation, and consequence mechanics.
 
 
-## Current holistic audit notes — 28 December 2026
+## Current holistic audit notes — 2 January 2027
 
-- Current repository and production each report 203 migration versions with matching version sets.
+- Current repository and production each report 204 migration versions with matching version sets.
 - `private.ac_ledger` is now RLS-enabled with an explicit deny-all policy for client roles. Service-role SELECT/INSERT/UPDATE and RLS bypass were verified; five existing ledger rows remain, with no financial data modified.
 - The production security advisor still reports 9 anonymous-callable and 105 authenticated-callable public SECURITY DEFINER functions. All 9 anonymous-callable functions are also authenticated-callable; 19 of 124 total are not client-callable. All 105 client-callable functions use an empty search path. The remaining trigger function with a public search path is corrected in the current migration.
 - The privacy CI workflow's former write-capable token and auto-push design is removed in PR #59. Both workflows now use read-only permissions and checkout without persisted Git credentials.
 - Waitlist submission remains intentionally public but has no per-IP abuse limit. This is a follow-up, not a reason to expose or revoke unrelated RPCs.
 - Leaked-password protection remains disabled and requires an auth-configuration review.
-- Public-route smoke checks and the production runtime error scan passed. No signed-in citizen creation journey or real activity loop is claimed as end-to-end verified.
+- PRs #61–#68 are merged; the latest production deployment for PR #68 is READY and aliased to `https://area-woad.vercel.app`. The PR #68 preview passed 203 contract tests, TypeScript and Next.js build. PR #69 challenge lifecycle work is still in preview.
+- No real separate-browser signup confirmation, fully authenticated citizen creation journey, or live social activity loop is claimed as end-to-end verified.
 
 ## Historical audit notes — 13 December 2026 (retained for provenance)
 
