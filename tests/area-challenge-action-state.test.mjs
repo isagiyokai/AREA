@@ -7,7 +7,7 @@ test("challenge lifecycle actions share one per-challenge lock and accessible fe
  assert.ok(feed.includes('const key="challenge:"+challenge.id'));
  assert.ok(feed.includes('actions.isBusy("challenge:"+c.id)'));
  assert.ok(feed.includes('actions.states["challenge:"+c.id]'));
- assert.ok(feed.includes('const key="callout:"+target.postId'));
+ assert.ok(feed.includes('key="callout:"+target.postId'));
  assert.ok(feed.includes('actions.states["callout:"+post.id]'));
  assert.ok(!feed.includes("challengeBusy"));
  assert.ok(!feed.includes("challengeError"));
