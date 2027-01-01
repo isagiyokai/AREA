@@ -22,7 +22,8 @@ test("territory actions are keyed per member and retain distinct domain feedback
  assert.match(territories,/actions\.isBusy\("member:"\+membership\.id\)/);
  assert.match(territories,/actions\.isBusy\("member:"\+m\.id\)/);
  assert.match(territories,/You have left the territory/);
- assert.match(territories,/Citizen released from the territory/);\n assert.match(territories,/challenge-vote-"\+id/);
+ assert.match(territories,/Citizen released from the territory/);
+ assert.match(territories,/challenge-vote-"\+id/);
  assert.doesNotMatch(territories,/setError\(|setMessage\(|setBusy\(/);
 });
 
