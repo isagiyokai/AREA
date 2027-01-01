@@ -15,7 +15,7 @@ function transferFailureMessage(error:unknown){
  if(message.includes("You cannot send AC to yourself."))return "You cannot send AC to yourself.";
  if(message.includes("Enter an AC amount"))return "Enter an amount between 1 and 1,000,000,000 AC.";
  if(message.includes("already been used for different details"))return "This saved transfer request no longer matches these details. Review the gift and try again.";
- return "Could not confirm this gift. Retry the same details in this tab; if you open a new tab or device, check wallet history before sending again.";
+ return "Could not confirm this gift. Retry the same details in this browser; if browser storage is unavailable or you switch devices, check wallet history before sending again.";
 }
 const fmt=(n:number)=>new Intl.NumberFormat("en-NG").format(n);
 export default function AcWalletPanel({initialWallet,paymentsEnabled,compact=false}:{initialWallet:Wallet|null;paymentsEnabled:boolean;compact?:boolean}){

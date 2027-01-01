@@ -3,39 +3,66 @@ export type WalletTransferPayload = { username: string; amount: number; note: st
 export type WalletTransferRequest = { fingerprint: string; requestId: string; createdAt: number };
 type StoredRequest = WalletTransferRequest;
 const STORAGE_KEY = "area.wallet.gift.requests";
-const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-const MAX_RECORDS = 8;
-function getSessionStorage(): Storage | null { try { return window.sessionStorage; } catch { return null; } }
+const MAX_RECORDS = 32;
+function getLocalStorage(): Storage | null { try { return window.localStorage; } catch { return null; } }
 function readStoredRequests(storage: Storage): StoredRequest[] {
   try {
     const value: unknown = JSON.parse(storage.getItem(STORAGE_KEY) ?? "[]");
     if (!Array.isArray(value)) return [];
-    return value.filter((item): item is StoredRequest => !!item && typeof item.fingerprint === "string" && typeof item.requestId === "string" && typeof item.createdAt === "number");
+    return value.filter((item): item is StoredRequest =>
+      !!item && typeof item.fingerprint === "string" &&
+      typeof item.requestId === "string" && typeof item.createdAt === "number"
+    );
   } catch { return []; }
 }
 async function fingerprintPayload(payload: WalletTransferPayload): Promise<string | null> {
   try {
-    const bytes = new TextEncoder().encode(JSON.stringify({username:payload.username.trim().toLowerCase(),amount:Math.trunc(payload.amount),note:payload.note?.trim()||null}));
+    const bytes = new TextEncoder().encode(JSON.stringify({
+      username: payload.username.trim().toLowerCase(),
+      amount: Math.trunc(payload.amount),
+      note: payload.note?.trim() || null,
+    }));
     const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
     return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
   } catch { return null; }
 }
-/** Reuses one request ID for the same gift across retries and reloads in this tab. Storage contains only a SHA-256 fingerprint and UUID, never names, amounts or notes. */
-export async function getOrCreateWalletTransferRequest(payload:WalletTransferPayload,previous:WalletTransferRequest|null):Promise<WalletTransferRequest>{
- const fingerprint=await fingerprintPayload(payload),key=fingerprint??"memory:"+JSON.stringify(payload),now=Date.now();
- if(previous?.fingerprint===key&&now-previous.createdAt<MAX_AGE_MS)return previous;
- const storage=fingerprint?getSessionStorage():null;
- if(storage){
-  const records=readStoredRequests(storage).filter(item=>now-item.createdAt<MAX_AGE_MS),existing=records.find(item=>item.fingerprint===key);
-  if(existing){try{storage.setItem(STORAGE_KEY,JSON.stringify(records));}catch{}return existing;}
-  const created={fingerprint:key,requestId:globalThis.crypto.randomUUID(),createdAt:now};
-  try{storage.setItem(STORAGE_KEY,JSON.stringify([...records,created].slice(-MAX_RECORDS)));}catch{}
-  return created;
- }
- return {fingerprint:key,requestId:globalThis.crypto.randomUUID(),createdAt:now};
+/** Reuses one request ID for the same gift across retries, reloads and tabs.
+ * Browser storage contains only a SHA-256 fingerprint and UUID, never names,
+ * amounts or notes. The record is cleared only after the server confirms success. */
+export async function getOrCreateWalletTransferRequest(
+  payload: WalletTransferPayload,
+  previous: WalletTransferRequest | null
+): Promise<WalletTransferRequest> {
+  const fingerprint = await fingerprintPayload(payload);
+  const key = fingerprint ?? "memory:" + JSON.stringify(payload);
+  const storage = fingerprint ? getLocalStorage() : null;
+
+  if (storage) {
+    const records = readStoredRequests(storage);
+    const existing = records.find(item => item.fingerprint === key);
+    if (existing) return existing;
+
+    // No stored record means a prior successful action may have cleared it;
+    // do not reuse a stale in-memory ID after that confirmation.
+    const created = { fingerprint: key, requestId: globalThis.crypto.randomUUID(), createdAt: Date.now() };
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify([...records, created].slice(-MAX_RECORDS)));
+      return created;
+    } catch {
+      if (previous?.fingerprint === key) return previous;
+      return created;
+    }
+  }
+
+  if (previous?.fingerprint === key) return previous;
+  return { fingerprint: key, requestId: globalThis.crypto.randomUUID(), createdAt: Date.now() };
 }
-export function clearWalletTransferRequest(fingerprint:string):void{
- const storage=getSessionStorage();if(!storage)return;
- const remaining=readStoredRequests(storage).filter(item=>item.fingerprint!==fingerprint);
- try{if(remaining.length)storage.setItem(STORAGE_KEY,JSON.stringify(remaining));else storage.removeItem(STORAGE_KEY);}catch{}
+export function clearWalletTransferRequest(fingerprint: string): void {
+  const storage = getLocalStorage();
+  if (!storage) return;
+  const remaining = readStoredRequests(storage).filter(item => item.fingerprint !== fingerprint);
+  try {
+    if (remaining.length) storage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+    else storage.removeItem(STORAGE_KEY);
+  } catch { /* server idempotency remains authoritative */ }
 }

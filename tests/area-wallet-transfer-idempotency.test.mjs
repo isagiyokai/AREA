@@ -12,10 +12,10 @@ test("AC gifts use a stable request ID across same-payload retries and call the 
  assert.ok(wallet.includes("p_request_id:request.requestId"));
  assert.ok(wallet.includes("clearWalletTransferRequest(request.fingerprint)"));
  assert.ok(wallet.includes("actions.fail(key,error,transferFailureMessage(error))"));
- assert.ok(helper.includes("window.sessionStorage"));
+ assert.ok(helper.includes("window.localStorage"));
  assert.ok(helper.includes('crypto.subtle.digest("SHA-256"'));
  assert.ok(helper.includes("never names, amounts or notes"));
- assert.ok(helper.includes("MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000"));
+ assert.ok(helper.includes("MAX_RECORDS = 32"));
 });
 
 test("database transfer idempotency is private, unique per sender, and backward compatible",()=>{
