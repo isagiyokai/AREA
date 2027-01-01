@@ -1,8 +1,8 @@
 # AREA system map and Coordinate Engine audit baseline
 
-**Snapshot:** 31 December 2026  
+**Snapshot:** 2 January 2027  
 **Repository:** `isagiyokai/AREA`  
-**Audit baseline:** 1 January 2027; shared interaction feedback and signup-confirmation routing batch.  
+**Audit baseline:** 2 January 2027; Coordinate Engine engineering model, shared action-state rollout, and production signup callback routing.  
 **Production:** `https://area-woad.vercel.app`
 
 This document is a working architecture map, not a claim that every runtime journey has passed end-to-end testing. Update it when the architecture or audit evidence changes.
@@ -30,10 +30,10 @@ Verified repository inventory at the baseline commit:
 
 | Area | Count / implementation |
 |---|---:|
-| Tracked files | 378 |
+| Tracked files | 392 |
 | Next.js App Router page files | 27 |
-| React component files | 43 |
-| Node contract test files | 44 |
+| React component files | 44 |
+| Node contract test files | 51 |
 | Supabase SQL migrations | 204 |
 | Supabase database migration records | 204 |
 | Supabase SQL harness/test files | 16 |
@@ -76,9 +76,9 @@ No feature should be reviewed in isolation where it changes another domain's sta
 - Public aggregate RPCs and invitation-preview/waitlist endpoints may intentionally permit anonymous execution, but their returned fields and abuse limits must be reviewed individually.
 - Security-definer functions must use a safe search path, schema-qualified references, and explicit authorization appropriate to the operation.
 
-## 5. Current audit evidence (28 December 2026)
+## 5. Audit evidence and delivery state (2 January 2027)
 
-### Database and migrations
+### Database and migrations — last independently inspected 28 December 2026
 
 - Repository and production each report 204 migrations, and their exact version sets match. The older 164-remote / 172-local sections in the reconciliation and release-gates documents are retained as historical evidence, not current state.
 - All inspected application tables in `public` and `private` have RLS enabled. All 11 private application tables report RLS enabled.
@@ -88,7 +88,7 @@ No feature should be reviewed in isolation where it changes another domain's sta
 - The admin-prefixed SECURITY DEFINER functions inspected explicitly check `is_area_admin()`. Eight authenticated-callable functions lack a direct `auth.uid()` or admin check: five are read-only, one delegates to the participant-guarded argument resolver, one resolves a territory challenge only after its deadline using deterministic vote rules, and one is the intentionally public waitlist submission. The waitlist currently has no per-IP abuse limit and remains a follow-up.
 - The warning-level performance advisor query returned no findings in this pass. Re-run the informational index review before adding or removing indexes; do not act on stale counts.
 
-### Application and testing
+### Historical application findings — 28 December 2026
 
 - Territory and event pages surface failed supporting reads. The home feed also captures its primary post-query failure in `initialLoadError` and displays a citizen-facing retry message; `tests/area-home-load-errors.test.mjs` covers this. The earlier system-map note about a silent home-feed failure was stale and has been corrected against the current source. A further pass found session lookup errors silently treated as signed-out states on events, territories, and Market; PR #60 makes those paths explicit and fail-closed.
 - Class grade ladders and charter thresholds have one database source: `private.area_grade_config(text)`. Promotion and charter RPCs call it, and authenticated UI reads it through `public.get_area_grade_ladder(text)`.
@@ -98,11 +98,33 @@ No feature should be reviewed in isolation where it changes another domain's sta
 
 ## 6. Shared interaction-state and action-feedback contract
 
-Citizen actions use a shared interaction model: idle → pending → success or error. Pending state disables repeat submission and announces the current operation; success confirms the committed outcome; errors remain adjacent to the control and are announced accessibly. Keep domain-specific labels and recovery instructions, but do not make each component invent its own state semantics. Never show success before the server/database operation succeeds. Uncertain writes must be reconciled before retry where idempotency is not guaranteed.
+Citizen actions use a shared interaction model: idle → pending → success or error. The single-action hook handles isolated actions; the keyed registry handles several independent actions in one surface. Pending state disables duplicate local submissions and announces the current operation. Success is shown only after the authoritative write is confirmed. Errors are action-specific, accessible and sanitized; provider, SQL, policy and stack details stay out of citizen-facing copy.
 
-The shared primitives are `src/lib/use-area-action-state.ts` and `src/components/area-action-feedback.tsx`. Initial adoption covers follow, community membership, and event-host edits/cancellation. Remaining interaction surfaces are to be migrated in coordinated groups, not mechanically rewritten.
+The shared primitives are:
+- `src/lib/use-area-action-state.ts` — single-action state and keyed action registry.
+- `src/components/area-action-feedback.tsx` — accessible status/alert feedback.
 
-Signup confirmation accepts PKCE `code` callbacks and Supabase `token_hash` callbacks. Both establish a session on the callback response and redirect to the safe post-signup entry path. Confirmation must not route a new citizen to the ordinary sign-in page.
+Adoption now covers:
+- Follow, community membership and event-host edits/cancellation.
+- Event creation, invites, RSVP changes, Commons sharing and Chronicle recaps.
+- Territory founding, charter applications, passage, duties, recharge, member exit/release and leadership transitions.
+- Wolves case decisions and Gbas Gbos argument creation.
+- Street polls, reactions, reposts, bookmarks, post sharing, Commons sharing and replies.
+- Post/poll composer, post/reply community reports and Commons chat messages.
+- Challenge invitation, resolution and escalation transitions (current coordinated migration PR #69; do not mark complete until its preview and production deployment are verified).
+
+Action keys are scoped to the domain entity. Mutually exclusive transitions on one membership or challenge share one key; independent entities can proceed concurrently. UI locks are a convenience only: database constraints, RPC authorization and idempotency remain authoritative. Reply creation retains its server request-ID retry contract. A confirmed write followed by a failed refresh remains a success with recovery guidance; it must not be reported as a failed write.
+
+Signup confirmation accepts PKCE `code` callbacks and Supabase `token_hash` callbacks. Both establish a session on the callback response and redirect to the safe post-signup entry path. The production callback code and canonical Vercel URL are deployed; Supabase Auth Site URL/redirect allow-list and a real cross-device confirmation journey remain external verification gates.
+
+### Application and delivery evidence — 2 January 2027
+
+- Repository inventory: 392 tracked files, 27 App Router pages, 44 React components, 51 Node contract-test files, 204 SQL migrations, 2 Edge Functions and 16 SQL harness files. Repository and production migration history remains 204/204 from the latest reconciliation.
+- PR #61 merged the shared single-action lifecycle and PKCE/token-hash signup callback. The Vercel production environment has the canonical `NEXT_PUBLIC_SITE_URL`; the production callback is deployed. Supabase Auth URL configuration and a fresh separate-browser email confirmation are not yet verified.
+- PR #62 introduced `docs/AREA_ENGINEERING_MODEL.md`, the AREA-specific Coordinate Engine engineering model.
+- PRs #64–#68 expanded keyed action state across events, Commons, Chronicle, territories, Wolves, Gbas Gbos, Street polls/social actions, replies, composer and reports. PR #68 production deployment is READY on merge commit `2ecc95ea0655c96fe38ab7c35b0c0374700930e6` and aliased to `https://area-woad.vercel.app`.
+- The PR #68 preview passed 203 Node contract tests, TypeScript type-checking and the Next.js production build. These are contract/build checks, not authenticated browser journeys or real citizen activity.
+- PR #69 is migrating the remaining challenge invitation/resolution/escalation lifecycle to per-challenge action state and refreshing the system map; it is not yet merged or deployed.
 
 ## 7. Coordinate Engine: repository-wide review protocol
 
@@ -119,12 +141,12 @@ For every material change, and periodically across the whole repository:
 
 ## 8. Priority audit queue
 
-1. **P0 — Signup confirmation journey:** verify PKCE and token-hash links from a separate browser/device; both must establish a session and land at `/entry`, while invalid/expired links provide a useful recovery path.
-2. **P0 — Shared interaction feedback:** expand the common pending/success/error contract across Street, polls, events, territories, Gbas Gbos, Wolves, Commons, and Chronicle without flattening domain-specific feedback.
+1. **P0 — Signup confirmation journey:** set Supabase Auth Site URL to `https://area-woad.vercel.app`, allow `https://area-woad.vercel.app/auth/callback` (retain localhost only for local development), then verify a newly generated PKCE and token-hash confirmation link from a separate browser/device. Both must establish a session and land at `/entry`; invalid/expired links must fail safely.
+2. **P0 — Shared interaction feedback:** finish PR #69 challenge lifecycle verification, then audit remaining non-feed routes and read states. Preserve per-entity action keys, domain-specific language, safe errors, and authoritative reconciliation.
 3. **P1 — CI trust boundary:** keep PR workflows read-only, disable persisted checkout credentials, and never auto-push generated files from jobs that execute PR-controlled SQL. PR #59 implements these protections and adds regression coverage.
 4. **P1 — SECURITY DEFINER review:** keep the 124-function inventory current. Client-callable functions must have an empty search path and explicit operation-appropriate authorization; preserve intentional public aggregate, invite-preview, waitlist, and post-deadline resolution behavior.
 5. **P1 — Shared rule authority:** grade ladder/charter threshold duplication has been removed; continue tracing other duplicated eligibility, progression, and permission rules.
-6. **P1 — Consistent load/action states:** loading, empty, partial, error, retry, and action-in-flight states are being standardized. PR #60 closes three session-verification gaps in events, territories, and Market; continue the same audit across remaining route and component boundaries.
+6. **P1 — Consistent load/action states:** action writes are now standardized across the main social surfaces. Continue the separate read-state audit: loading, loaded-empty, partial, stale, error and retry must remain distinguishable across routes, especially Market and supporting panels.
 7. **P1 — Citizen journey integration:** exercise signup → entry → Street → territory → event → invite → RSVP/reminder → Chronicle with isolated test identities and cleanup; do not seed fake production activity.
 8. **P2 — Waitlist abuse resilience:** design a privacy-conscious per-IP or equivalent rate limit before the waitlist is used at scale; avoid retaining raw IP data without a clear retention policy.
 9. **P2 — Auth configuration:** review leaked-password protection and enable it if supported by the current plan and signup policy.
