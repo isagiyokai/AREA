@@ -15,7 +15,7 @@ function transferFailureMessage(error:unknown){
  if(message.includes("You cannot send AC to yourself."))return "You cannot send AC to yourself.";
  if(message.includes("Enter an AC amount"))return "Enter an amount between 1 and 1,000,000,000 AC.";
  if(message.includes("already been used for different details"))return "This saved transfer request no longer matches these details. Review the gift and try again.";
- return "Could not confirm this gift. Your request is preserved; retrying the same details is safe.";
+ return "Could not confirm this gift. Retry the same details in this tab; if you open a new tab or device, check wallet history before sending again.";
 }
 const fmt=(n:number)=>new Intl.NumberFormat("en-NG").format(n);
 export default function AcWalletPanel({initialWallet,paymentsEnabled,compact=false}:{initialWallet:Wallet|null;paymentsEnabled:boolean;compact?:boolean}){
@@ -34,9 +34,9 @@ export default function AcWalletPanel({initialWallet,paymentsEnabled,compact=fal
    },()=>{setPackages([]);setPackagesError("AC packages could not be loaded. Refresh before starting a checkout.");setPackagesLoaded(true);});
   }
   const paymentStatus=new URLSearchParams(window.location.search).get("payment");
-  if(paymentStatus==="success"){setMessage("Payment verified. Your AC has been credited.");void refresh().catch(e=>setError("Payment was verified, but your wallet balance could not refresh. Reopen your wallet; do not pay again."));}
+  if(paymentStatus==="success"){setMessage("Payment verified. Your AC has been credited.");void refresh().catch(()=>setError("Payment was verified, but your wallet balance could not refresh. Reopen your wallet; do not pay again."));}
   if(paymentStatus==="verify_failed")setError("AREA could not verify the payment yet. Do not pay again immediately; refresh your wallet or contact support if the debit remains.");
-  if(!initialWallet)void refresh().catch(e=>{setError("Wallet balance could not be verified. Refresh before sending AC.");setLoading(false);});
+  if(!initialWallet)void refresh().catch(()=>{setError("Wallet balance could not be verified. Refresh before sending AC.");setLoading(false);});
  },[compact,initialWallet]);
  async function buy(packageKey:string){
   const key="wallet:topup";if(!actions.begin(key,"Opening secure checkout…"))return;
@@ -58,7 +58,7 @@ export default function AcWalletPanel({initialWallet,paymentsEnabled,compact=fal
    const request=await getOrCreateWalletTransferRequest(payload,giftRequestRef.current);giftRequestRef.current=request;
    const sb=createClient();void sb.rpc("track_area_economy_event",{p_event_name:"gift_transfer_attempt"}).then(()=>undefined);
    const {data,error}=await sb.rpc("transfer_ac_idempotent",{p_recipient_username:payload.username,p_amount:payload.amount,p_note:payload.note,p_request_id:request.requestId});
-   if(error)throw error;
+   if(error)throw error;if(!data)throw new Error("Transfer response could not be confirmed.");
    const result=data as {transaction_id:string;balance_ac:number;amount_ac:number;recipient_username:string};
    clearWalletTransferRequest(request.fingerprint);giftRequestRef.current=null;
    setUsername("");setAmount("");setNote("");setConfirmGift(false);

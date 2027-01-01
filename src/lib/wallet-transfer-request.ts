@@ -3,7 +3,7 @@ export type WalletTransferPayload = { username: string; amount: number; note: st
 export type WalletTransferRequest = { fingerprint: string; requestId: string; createdAt: number };
 type StoredRequest = WalletTransferRequest;
 const STORAGE_KEY = "area.wallet.gift.requests";
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_RECORDS = 8;
 function getSessionStorage(): Storage | null { try { return window.sessionStorage; } catch { return null; } }
 function readStoredRequests(storage: Storage): StoredRequest[] {
