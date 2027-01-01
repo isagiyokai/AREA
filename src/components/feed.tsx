@@ -117,7 +117,7 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
     const {data:postId,error:publishError}=await sb.rpc("publish_area_poll",{p_content:text,p_options:options,p_ends_at:endsAt,p_community_id:communityId});
     if(publishError)throw publishError;if(!postId)throw new Error("The poll was not created. Please try again.");
     const {data:row,error:readError}=await sb.from("posts").select("id,content,created_at,author_id,quoted_post_id,profiles!posts_author_id_fkey(username,display_name,area_class)").eq("id",postId).single();
-    if(readError)throw readError;if(!row?.id)throw new Error("The poll was created but its conversation could not be loaded. Refresh your feed.");
+    if(readError||!row?.id){actions.succeed(key,"Your poll was created. Refresh your feed to see it.");router.refresh();return;}
     createdPost=row as unknown as Post;
    }else{
     const payload:{author_id:string;content:string;quoted_post_id?:string;community_id?:string|null}={author_id:user.id,content:text};

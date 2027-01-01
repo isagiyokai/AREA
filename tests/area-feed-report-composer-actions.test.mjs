@@ -7,6 +7,7 @@ test("post and poll composer uses shared pending state and verifies the session 
  assert.ok(feed.includes('const key="composer:publish"'));
  assert.ok(feed.includes("actions.begin(key"));
  assert.ok(feed.includes("error:authError"));
+ assert.ok(feed.includes('actions.succeed(key,"Your poll was created. Refresh your feed to see it.")'));
  assert.ok(feed.includes('actions.states["composer:publish"]'));
  assert.ok(!feed.includes("setBusy(true)"));
 });
