@@ -157,10 +157,10 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
  function callOut(postId:string,userId:string,name:string){if(!signedIn){window.location.href="/login";return;}actions.reset("callout:"+postId);setTarget({postId,userId,name});if(openPostId!==postId)void toggleThread(postId);}
  async function sendChallenge(){
   if(!target||!currentUserId)return;
-  const calloutTarget=target,key="callout:"+target.postId;
+  const calloutTarget=target,key="callout:"+target.postId,sb=createClient();
   if(!actions.begin(key,"Publishing your public callout…"))return;
   try{
-   const sb=createClient();const {data:{user},error:authError}=await sb.auth.getUser();
+   const {data:{user},error:authError}=await sb.auth.getUser();
    if(authError)throw authError;if(!user||user.id!==currentUserId)throw new Error("Please sign in again.");
    const {data,error}=await sb.rpc("create_argument_challenge",{p_post_id:calloutTarget.postId,p_opponent_id:calloutTarget.userId,p_intensity:1});
    if(error)throw error;if(!data)throw new Error("The callout was not confirmed.");
@@ -169,47 +169,82 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
    setLoaded(v=>({...v,[calloutTarget.postId]:true}));setTarget(null);
    actions.succeed(key,"Your public callout is live in the conversation.");
    void loadChallenges(calloutTarget.postId).catch(()=>{});router.refresh();
-  }catch(error){actions.fail(key,error,"Could not publish this callout. Check the conversation before trying again.");}
+  }catch(error){
+   const {data:existing,error:readError}=await sb.from("argument_challenges").select("id,status,post_id,challenger_id,challenged_id,intensity,expires_at,created_at").eq("post_id",calloutTarget.postId).eq("challenger_id",currentUserId).eq("challenged_id",calloutTarget.userId).in("status",["pending","active"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   if(!readError&&existing?.id){
+    const confirmed={...(existing as Challenge),challenger:null,challenged:{username:"",display_name:calloutTarget.name}} as Challenge;
+    setChallenges(v=>({...v,[calloutTarget.postId]:[confirmed,...(v[calloutTarget.postId]??[]).filter(item=>item.id!==confirmed.id)]}));
+    setLoaded(v=>({...v,[calloutTarget.postId]:true}));setTarget(null);
+    actions.succeed(key,"Your callout is already live. The conversation has been refreshed.");
+    void loadChallenges(calloutTarget.postId).catch(()=>{});router.refresh();return;
+   }
+   actions.fail(key,error,"Could not confirm this callout. Refresh the conversation before trying again.");
+  }
  }
  async function respond(challenge:Challenge,accept:boolean){
-  const key="challenge:"+challenge.id;if(!actions.begin(key,"Updating the challenge invitation…"))return;
+  const key="challenge:"+challenge.id,sb=createClient();if(!actions.begin(key,"Updating the challenge invitation…"))return;
   try{
    if(challenge.status==="pending"&&Date.now()>=new Date(challenge.expires_at).getTime()){
     actions.fail(key,new Error("Invitation expired"),"This invitation has expired. It can no longer be accepted or declined.");
     setClientNow(Date.now());void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();return;
    }
-   const sb=createClient();const {data:{user},error:authError}=await sb.auth.getUser();
+   const {data:{user},error:authError}=await sb.auth.getUser();
    if(authError)throw authError;if(!user||user.id!==currentUserId)throw new Error("Please sign in again.");
    const {error}=await sb.rpc("respond_argument_challenge",{p_challenge_id:challenge.id,p_accept:accept});
    if(error)throw error;
    actions.succeed(key,accept?"Invitation accepted. The exchange is now open.":"Invitation declined. The invitation is closed.");
    void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();
-  }catch(error){actions.fail(key,error,"Could not update this invitation. Refresh the conversation before trying again.");}
+  }catch(error){
+   const {data:current,error:readError}=await sb.from("argument_challenges").select("status").eq("id",challenge.id).maybeSingle();
+   const expected=accept?"active":"declined";
+   if(!readError&&current?.status===expected){
+    actions.succeed(key,accept?"Invitation accepted. The exchange is now open.":"Invitation declined. The invitation is closed.");
+    void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();return;
+   }
+   actions.fail(key,error,"Could not update this invitation. Refresh the conversation before trying again.");
+  }
  }
  async function resolveChallenge(challenge:Challenge,resolution:"conceded"|"walked_away"){
-  const key="challenge:"+challenge.id;if(!actions.begin(key,"Closing this exchange…"))return;
+  const key="challenge:"+challenge.id,sb=createClient();if(!actions.begin(key,"Closing this exchange…"))return;
+  const successMessage=resolution==="conceded"?"Concession recorded. The point and outcome are now in the Chronicle.":"The exchange is closed. No winner was declared; the outcome is in the Chronicle.";
   try{
-   const sb=createClient();const {data:{user},error:authError}=await sb.auth.getUser();
+   const {data:{user},error:authError}=await sb.auth.getUser();
    if(authError)throw authError;if(!user||user.id!==currentUserId)throw new Error("Please sign in again.");
    const {error}=await sb.rpc("resolve_argument_challenge",{p_challenge_id:challenge.id,p_resolution:resolution});
    if(error)throw error;
-   setPendingResolution(null);
-   actions.succeed(key,resolution==="conceded"?"Concession recorded. The point and outcome are now in the Chronicle.":"The exchange is closed. No winner was declared; the outcome is in the Chronicle.");
+   setPendingResolution(null);actions.succeed(key,successMessage);
    void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();
-  }catch(error){actions.fail(key,error,"Could not close this exchange. Refresh the conversation before trying again.");}
+  }catch(error){
+   const {data:current,error:readError}=await sb.from("argument_challenges").select("status,resolution").eq("id",challenge.id).maybeSingle();
+   if(!readError&&current?.status==="ended"&&current?.resolution===resolution){
+    setPendingResolution(null);actions.succeed(key,successMessage);
+    void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();return;
+   }
+   actions.fail(key,error,"Could not close this exchange. Refresh the conversation before trying again.");
+  }
  }
  async function escalate(challenge:Challenge,nextIntensity:2|3){
-  const key="challenge:"+challenge.id;if(!actions.begin(key,"Confirming the paid escalation…"))return;
+  const key="challenge:"+challenge.id,sb=createClient();if(!actions.begin(key,"Confirming the paid escalation…"))return;
+  const successMessage=nextIntensity===2?"Escalation confirmed. The exchange is now Heated.":"Escalation confirmed. The exchange is now Full Wahala.";
   try{
-   const sb=createClient();const {data:{user},error:authError}=await sb.auth.getUser();
+   const {data:{user},error:authError}=await sb.auth.getUser();
    if(authError)throw authError;if(!user||user.id!==currentUserId)throw new Error("Please sign in again.");
    const {error}=await sb.rpc("request_argument_escalation",{p_challenge_id:challenge.id,p_requested_intensity:nextIntensity});
    if(error)throw error;
    setPendingEscalation(null);
    setChallenges(v=>({...v,[challenge.post_id]:(v[challenge.post_id]??[]).map(item=>item.id===challenge.id?{...item,intensity:nextIntensity}:item)}));
-   actions.succeed(key,nextIntensity===2?"Escalation confirmed. The exchange is now Heated.":"Escalation confirmed. The exchange is now Full Wahala.");
-   void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();
-  }catch(error){actions.fail(key,error,"Could not confirm this escalation. Refresh the conversation before trying again.");}
+   actions.succeed(key,successMessage);void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();
+  }catch(error){
+   // The RPC locks the challenge, charges the wallet and advances intensity in one transaction.
+   // Reading the authoritative intensity lets us distinguish a committed timeout from a failed charge.
+   const {data:current,error:readError}=await sb.from("argument_challenges").select("intensity").eq("id",challenge.id).maybeSingle();
+   if(!readError&&Number(current?.intensity??0)>=nextIntensity){
+    setPendingEscalation(null);
+    setChallenges(v=>({...v,[challenge.post_id]:(v[challenge.post_id]??[]).map(item=>item.id===challenge.id?{...item,intensity:Number(current!.intensity)}:item)}));
+    actions.succeed(key,successMessage);void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();return;
+   }
+   actions.fail(key,error,"Could not confirm this escalation. Refresh the conversation and wallet before trying again.");
+  }
  }
  useEffect(()=>{if(!signedIn||!currentUserId){setBookmarkData({});return;}let cancelled=false;const ids=feedPostIds;if(!ids.length){setBookmarkData({});return;}const sb=createClient();void sb.from("post_bookmarks").select("post_id").eq("user_id",currentUserId).in("post_id",ids).then(({data,error})=>{if(cancelled)return;if(error){setBookmarkError("Saved posts are temporarily unavailable.");return;}const next:Record<string,boolean>={};for(const row of data??[])next[row.post_id]=true;setBookmarkData(next);});return()=>{cancelled=true;};},[feedPostIdsKey,signedIn,currentUserId]);
  async function toggleBookmark(postId:string){
