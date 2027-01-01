@@ -28,8 +28,10 @@ test("the vote operation returns authoritative per-option and total counts under
 test("the feed optimistically updates a poll, confirms it from the database and prevents duplicate clicks", () => {
   assert.ok(feed.includes('rpc("cast_area_poll_vote"'));
   assert.ok(!feed.includes('.from("poll_votes").upsert'));
-  assert.ok(feed.includes('const lock="poll:"+postId'));
-  assert.ok(feed.includes("setPollVoting"));
+  assert.ok(feed.includes('const key="poll:"+postId'));
+  assert.ok(feed.includes("actions.begin(key"));
+  assert.ok(feed.includes("actions.succeed(key"));
+  assert.ok(feed.includes("actions.fail(key"));
   assert.ok(feed.includes("optimisticCounts"));
   assert.ok(feed.includes("Number(row.vote_count)"));
   assert.ok(feed.includes("Number(first.total_votes)"));
@@ -37,7 +39,8 @@ test("the feed optimistically updates a poll, confirms it from the database and 
 
 test("poll controls announce their selected state, saving state and failures beside the poll", () => {
   assert.ok(feed.includes("aria-pressed={poll.mine===option.id}"));
-  assert.ok(feed.includes("disabled={closed||!signedIn||!!pollVoting[post.id]}"));
-  assert.ok(feed.includes('pollVoting[post.id]?"Recording vote…"'));
+  assert.ok(feed.includes('disabled={closed||!signedIn||actions.isBusy("poll:"+post.id)}'));
+  assert.ok(feed.includes('actions.isBusy("poll:"+post.id)?"Recording vote…"'));
+  assert.ok(feed.includes('actions.states["poll:"+post.id]&&<AreaActionFeedback'));
   assert.ok(feed.includes('<p className="error" role="alert">{pollError}</p>'));
 });
