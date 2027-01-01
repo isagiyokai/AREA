@@ -241,7 +241,7 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
    if(!readError&&request?.id){
     const {data:current}=await sb.from("argument_challenges").select("intensity").eq("id",challenge.id).maybeSingle();
     setPendingEscalation(null);
-    const confirmedIntensity=Math.max(nextIntensity,Number(current?.intensity??nextIntensity));
+    const confirmedIntensity=Math.max(nextIntensity,Number(current?.intensity??nextIntensity)) as Challenge["intensity"];
     setChallenges(v=>({...v,[challenge.post_id]:(v[challenge.post_id]??[]).map(item=>item.id===challenge.id?{...item,intensity:confirmedIntensity}:item)}));
     actions.succeed(key,successMessage);void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();return;
    }
