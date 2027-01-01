@@ -1,6 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const callbackOtpTypes = ["signup", "email", "recovery", "invite", "magiclink", "email_change"] as const;
+type CallbackOtpType = (typeof callbackOtpTypes)[number];
+
 function safeNextPath(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/entry";
   return value;
@@ -9,11 +12,14 @@ function safeNextPath(value: string | null) {
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
+  const tokenHash = requestUrl.searchParams.get("token_hash");
+  const rawType = requestUrl.searchParams.get("type");
+  const otpType = callbackOtpTypes.includes(rawType as CallbackOtpType) ? rawType as CallbackOtpType : null;
   const next = safeNextPath(requestUrl.searchParams.get("next"));
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  if (!url || !key || !code) {
+  if (!url || !key || (!code && !(tokenHash && otpType))) {
     return NextResponse.redirect(new URL("/login?error=confirmation", request.url));
   }
 
@@ -31,8 +37,12 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error) {
+  // Support both PKCE callbacks and Supabase email-template token-hash links.
+  const result = code
+    ? await supabase.auth.exchangeCodeForSession(code)
+    : await supabase.auth.verifyOtp({ token_hash: tokenHash!, type: otpType! });
+
+  if (result.error) {
     return NextResponse.redirect(new URL("/login?error=confirmation", request.url));
   }
 
