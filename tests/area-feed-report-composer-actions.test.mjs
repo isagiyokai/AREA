@@ -10,6 +10,8 @@ test("post and poll composer uses shared pending state and verifies the session 
  assert.ok(feed.includes('actions.succeed(key,"Your poll was created. Refresh your feed to see it.")'));
  assert.ok(feed.includes('actions.states["composer:publish"]'));
  assert.ok(!feed.includes("setBusy(true)"));
+ assert.match(feed,/disabled=\{feedUnavailable\|\|actions\.isBusy\("composer:publish"\)\}/);
+ assert.match(feed,/actions\.reset\("composer:publish"\)/);
 });
 
 test("post and reply reports have independent keys, safe feedback and repeat suppression",()=>{
