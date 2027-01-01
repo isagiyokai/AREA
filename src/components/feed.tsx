@@ -237,10 +237,12 @@ export default function Feed({initialPosts,initialFollowingPosts,signedIn,curren
   }catch(error){
    // The RPC locks the challenge, charges the wallet and advances intensity in one transaction.
    // Reading the authoritative intensity lets us distinguish a committed timeout from a failed charge.
-   const {data:current,error:readError}=await sb.from("argument_challenges").select("intensity").eq("id",challenge.id).maybeSingle();
-   if(!readError&&Number(current?.intensity??0)>=nextIntensity){
+   const {data:request,error:readError}=await sb.from("argument_escalation_requests").select("id,status,requested_intensity,requester_id").eq("challenge_id",challenge.id).eq("requester_id",currentUserId).eq("requested_intensity",nextIntensity).eq("status","accepted").order("created_at",{ascending:false}).limit(1).maybeSingle();
+   if(!readError&&request?.id){
+    const {data:current}=await sb.from("argument_challenges").select("intensity").eq("id",challenge.id).maybeSingle();
     setPendingEscalation(null);
-    setChallenges(v=>({...v,[challenge.post_id]:(v[challenge.post_id]??[]).map(item=>item.id===challenge.id?{...item,intensity:Number(current!.intensity)}:item)}));
+    const confirmedIntensity=Math.max(nextIntensity,Number(current?.intensity??nextIntensity));
+    setChallenges(v=>({...v,[challenge.post_id]:(v[challenge.post_id]??[]).map(item=>item.id===challenge.id?{...item,intensity:confirmedIntensity}:item)}));
     actions.succeed(key,successMessage);void loadChallenges(challenge.post_id).catch(()=>{});router.refresh();return;
    }
    actions.fail(key,error,"Could not confirm this escalation. Refresh the conversation and wallet before trying again.");
