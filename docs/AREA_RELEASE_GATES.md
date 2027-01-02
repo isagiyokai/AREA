@@ -42,6 +42,11 @@ Run `npm run test:contracts` before every deployment. These dependency-free cont
 - [ ] Street polls, social actions, replies, composer, community reports, Commons chat, event actions, territory transitions, Wolves and Gbas Gbos use shared feedback without losing domain-specific copy or confirmation requirements.
 - [ ] Challenge invitation, expiry, resolution and paid escalation use one per-challenge transition lock and preserve Chronicle outcome semantics.
 - [ ] A timed-out paid escalation is reconciled against the same citizen's accepted request before retry; the UI never invites a second charge for an already-committed step.
+- [ ] First-party AC gifts call transfer_ac_idempotent with a stable request ID; same ID/same payload returns the same transaction, same ID/different payload is rejected, and duplicate retries create one ledger row and one debit/credit.
+- [ ] Transfer request IDs survive reloads/tabs without storing recipient, amount or note in browser storage; only a SHA-256 payload fingerprint and UUID are persisted.
+- [ ] The transfer RPC is not executable by anon, is executable by authenticated users only, and has an empty search path.
+- [ ] A committed gift remains success if wallet refresh fails; the UI tells citizens not to send it again because the balance view is stale.
+- [ ] Market purchase/equipment actions reconcile against citizen_inventory before presenting an uncertain RPC as failure.
 
 ## Counterexample policy
 
@@ -67,14 +72,16 @@ For each critical RPC, test unauthenticated, wrong-owner, missing-row, duplicate
 
 ## Current holistic audit notes — 2 January 2027
 
-- Current repository and production each report 204 migration versions with matching version sets.
-- `private.ac_ledger` is now RLS-enabled with an explicit deny-all policy for client roles. Service-role SELECT/INSERT/UPDATE and RLS bypass were verified; five existing ledger rows remain, with no financial data modified.
-- The production security advisor still reports 9 anonymous-callable and 105 authenticated-callable public SECURITY DEFINER functions. All 9 anonymous-callable functions are also authenticated-callable; 19 of 124 total are not client-callable. All 105 client-callable functions use an empty search path. The remaining trigger function with a public search path is corrected in the current migration.
-- The privacy CI workflow's former write-capable token and auto-push design is removed in PR #59. Both workflows now use read-only permissions and checkout without persisted Git credentials.
+- Repository and production migration histories match at 205/205. Migration 20270101235609_area_ac_transfer_idempotency is applied.
+- The migration adds private.ac_ledger request_id/request_payload metadata and a unique sender/request index. The new transfer_ac_idempotent SECURITY DEFINER RPC has an empty search path, is executable by authenticated users, and is not executable by anon. The legacy transfer_ac wrapper remains backward compatible.
+- A production transaction-only test verified same-ID retries return the same transaction, create one ledger row and debit/credit once; mismatched payload reuse is rejected; distinct IDs and the legacy wrapper work. The transaction rolled back. Existing wallet/ledger row counts remain 4/5; no real gift or persistent balance mutation was made.
+- The production security advisor reports 9 anon-callable and 106 authenticated-callable public SECURITY DEFINER functions after the new RPC. The anon count is unchanged; the additional authenticated function is intentional. Critical security findings: 0. Leaked-password protection remains disabled and requires an auth-configuration review.
+- The privacy CI workflow's former write-capable token and auto-push design is removed in PR #59. Both workflows use read-only permissions and checkout without persisted Git credentials.
 - Waitlist submission remains intentionally public but has no per-IP abuse limit. This is a follow-up, not a reason to expose or revoke unrelated RPCs.
-- Leaked-password protection remains disabled and requires an auth-configuration review.
-- PRs #61–#68 are merged; the latest production deployment for PR #68 is READY and aliased to `https://area-woad.vercel.app`. The PR #68 preview passed 203 contract tests, TypeScript and Next.js build. PR #69 challenge lifecycle work is still in preview.
-- No real separate-browser signup confirmation, fully authenticated citizen creation journey, or live social activity loop is claimed as end-to-end verified.
+- PRs #61–#69 are merged; PR #69 production is READY and aliased to https://area-woad.vercel.app. PR #69 preview passed 205 contract tests, TypeScript and Next.js build.
+- PR #70 contains wallet transfer idempotency, shared wallet/Market feedback, two Node regression files and a rollback-only SQL harness. Its preview, merge and production app rollout remain pending.
+- No real separate-browser signup confirmation, fully authenticated citizen creation journey, or live social activity loop is claimed as end-to-end verified. No real AC gift was sent as part of the idempotency test.
+
 
 ## Historical audit notes — 13 December 2026 (retained for provenance)
 
