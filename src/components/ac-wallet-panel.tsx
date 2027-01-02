@@ -66,7 +66,7 @@ export default function AcWalletPanel({initialWallet,paymentsEnabled,compact=fal
    try{await refresh();}catch{setError("Your gift was sent, but your wallet balance could not refresh. Reopen your wallet to verify it; do not send it again.");}
   }catch(error){actions.fail(key,error,transferFailureMessage(error));}
  }
-  const visibleHistory= const visibleHistory=(wallet?.history??[]).filter(item=>historyFilter==="all"||item.direction===historyFilter);
+  const visibleHistory=(wallet?.history??[]).filter(item=>historyFilter==="all"||item.direction===historyFilter);
  return <div className={compact?"wallet-layout wallet-compact":"wallet-layout"}>
   <section className="wallet-balance"><span className="mini-label">YOUR AVAILABLE BALANCE</span><div className="wallet-amount">{loading?"…":fmt(wallet?.balance_ac??0)} <small>AC</small></div><p>AREA currency · kept inside the society</p>{acPerNgn>0&&<small>≈ ₦{fmt((wallet?.balance_ac??0)/acPerNgn)} reference value · not cash value</small>}<div className="wallet-balance-foot"><span>NO CASH VALUE YET</span><span>WALLET / 001</span></div></section>
   {!compact&&<>
