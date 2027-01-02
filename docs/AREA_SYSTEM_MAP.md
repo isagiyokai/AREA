@@ -30,13 +30,13 @@ Verified repository inventory at the baseline commit:
 
 | Area | Count / implementation |
 |---|---:|
-| Tracked files | 393 |
+| Tracked files | 398 |
 | Next.js App Router page files | 27 |
 | React component files | 44 |
-| Node contract test files | 52 |
-| Supabase SQL migrations | 204 |
-| Supabase database migration records | 204 |
-| Supabase SQL harness/test files | 16 |
+| Node contract test files | 54 |
+| Supabase SQL migrations | 205 |
+| Supabase database migration records | 205 |
+| Supabase SQL harness/test files | 17 |
 | Edge Functions | 2 |
 
 Runtime stack:
@@ -111,20 +111,24 @@ Adoption now covers:
 - Wolves case decisions and Gbas Gbos argument creation.
 - Street polls, reactions, reposts, bookmarks, post sharing, Commons sharing and replies.
 - Post/poll composer, post/reply community reports and Commons chat messages.
-- Challenge invitation, resolution and escalation transitions (current coordinated migration PR #69; do not mark complete until its preview and production deployment are verified).
+- Challenge invitation, expiry, resolution and paid escalation (PR #69 is merged and production READY).
+- Wallet AC gifts/top-ups and Market purchase/equipment actions (PR #70 preview pending).
 
-Action keys are scoped to the domain entity. Mutually exclusive transitions on one membership or challenge share one key; independent entities can proceed concurrently. UI locks are a convenience only: database constraints, RPC authorization and idempotency remain authoritative. Reply creation retains its server request-ID retry contract. Paid challenge escalation reconciles against the actor's accepted request row, not intensity alone, before treating an uncertain response as committed. A confirmed write followed by a failed refresh remains a success with recovery guidance; it must not be reported as a failed write.
+Action keys are scoped to the domain entity. Mutually exclusive transitions on one membership or challenge share one key; independent entities can proceed concurrently. UI locks are a convenience only: database constraints, RPC authorization and idempotency remain authoritative. Reply creation retains its server request-ID retry contract. Paid challenge escalation reconciles against the actor's accepted request row, not intensity alone, before treating an uncertain response as committed. Wallet gifts bind a stable request ID to normalized transfer details; the private AC ledger stores the request ID and payload and enforces one transaction per sender/request ID. The browser persists only a SHA-256 fingerprint and UUID, never recipient, amount or note. Market purchase/equipment actions reconcile against citizen inventory after uncertain RPC responses. A confirmed write followed by a failed refresh remains a success with recovery guidance; it must not be reported as a failed write. First-party wallet clients must use transfer_ac_idempotent; the legacy transfer_ac wrapper is compatibility-only.
 
 Signup confirmation accepts PKCE `code` callbacks and Supabase `token_hash` callbacks. Both establish a session on the callback response and redirect to the safe post-signup entry path. The production callback code and canonical Vercel URL are deployed; Supabase Auth Site URL/redirect allow-list and a real cross-device confirmation journey remain external verification gates.
 
 ### Application and delivery evidence — 2 January 2027
 
-- Repository inventory: 392 tracked files, 27 App Router pages, 44 React components, 51 Node contract-test files, 204 SQL migrations, 2 Edge Functions and 16 SQL harness files. Repository and production migration history remains 204/204 from the latest reconciliation.
-- PR #61 merged the shared single-action lifecycle and PKCE/token-hash signup callback. The Vercel production environment has the canonical `NEXT_PUBLIC_SITE_URL`; the production callback is deployed. Supabase Auth URL configuration and a fresh separate-browser email confirmation are not yet verified.
-- PR #62 introduced `docs/AREA_ENGINEERING_MODEL.md`, the AREA-specific Coordinate Engine engineering model.
-- PRs #64–#68 expanded keyed action state across events, Commons, Chronicle, territories, Wolves, Gbas Gbos, Street polls/social actions, replies, composer and reports. PR #68 production deployment is READY on merge commit `2ecc95ea0655c96fe38ab7c35b0c0374700930e6` and aliased to `https://area-woad.vercel.app`.
-- The PR #68 preview passed 203 Node contract tests, TypeScript type-checking and the Next.js production build. These are contract/build checks, not authenticated browser journeys or real citizen activity.
-- PR #69 is migrating the remaining challenge invitation/resolution/escalation lifecycle to per-challenge action state and refreshing the system map; it is not yet merged or deployed.
+- Repository inventory: 398 tracked files, 27 App Router pages, 44 React components, 54 Node contract-test files, 205 SQL migrations, 2 Edge Functions and 17 SQL harness files. Repository and production migration history matches at 205/205.
+- PR #61 merged the shared single-action lifecycle and PKCE/token-hash signup callback. The canonical Vercel URL is configured; Supabase Auth Site URL/redirect allow-list and a fresh separate-browser email confirmation remain external verification gates.
+- PR #62 introduced docs/AREA_ENGINEERING_MODEL.md, the AREA-specific Coordinate Engine engineering model.
+- PRs #64–#69 expanded keyed action state across events, Commons, Chronicle, territories, Wolves, Gbas Gbos, Street polls/social actions, replies, composer, reports and challenge lifecycle. PR #69 production deployment is READY and aliased to https://area-woad.vercel.app.
+- PR #68 preview passed 203 Node contract tests; PR #69 preview passed 205 tests, TypeScript and the Next.js production build. These are contract/build checks, not authenticated browser journeys or real citizen activity.
+- Migration 20270101235609_area_ac_transfer_idempotency is applied. A production transaction-only regression verified same-ID retry, one ledger row, one debit/credit, payload-mismatch rejection, a distinct request ID and the legacy wrapper. The transaction rolled back; existing wallet/ledger row counts remain 4/5 and no real gift or balance mutation was retained.
+- Supabase security checks report 9 anon-callable and 106 authenticated-callable SECURITY DEFINER functions after the new wallet RPC; the anon count is unchanged, the new RPC is authenticated-only with an empty search path, and critical findings are zero. Leaked-password protection remains a separate warning.
+- PR #70 adds retry-safe AC gifts, per-item Market action feedback and regression coverage. Its preview, merge and production app rollout remain pending.
+
 
 ## 7. Coordinate Engine: repository-wide review protocol
 
@@ -142,15 +146,15 @@ For every material change, and periodically across the whole repository:
 ## 8. Priority audit queue
 
 1. **P0 — Signup confirmation journey:** set Supabase Auth Site URL to `https://area-woad.vercel.app`, allow `https://area-woad.vercel.app/auth/callback` (retain localhost only for local development), then verify a newly generated PKCE and token-hash confirmation link from a separate browser/device. Both must establish a session and land at `/entry`; invalid/expired links must fail safely.
-2. **P0 — Shared interaction feedback:** finish PR #69 challenge lifecycle verification, then audit remaining non-feed routes and read states. Preserve per-entity action keys, domain-specific language, safe errors, and authoritative reconciliation.
+2. **P0 — Financial action reliability:** complete PR #70 preview/production verification for wallet transfer idempotency and Market reconciliation; then continue the read-state audit. Preserve per-entity action keys, safe errors and authoritative reconciliation.
 3. **P1 — CI trust boundary:** keep PR workflows read-only, disable persisted checkout credentials, and never auto-push generated files from jobs that execute PR-controlled SQL. PR #59 implements these protections and adds regression coverage.
 4. **P1 — SECURITY DEFINER review:** keep the 124-function inventory current. Client-callable functions must have an empty search path and explicit operation-appropriate authorization; preserve intentional public aggregate, invite-preview, waitlist, and post-deadline resolution behavior.
 5. **P1 — Shared rule authority:** grade ladder/charter threshold duplication has been removed; continue tracing other duplicated eligibility, progression, and permission rules.
-6. **P1 — Consistent load/action states:** action writes are now standardized across the main social surfaces. Continue the separate read-state audit: loading, loaded-empty, partial, stale, error and retry must remain distinguishable across routes, especially Market and supporting panels.
+6. **P1 — Consistent read states:** action writes are standardized across the main social surfaces. Continue the separate read-state audit: loading, loaded-empty, partial, stale, error and retry must remain distinguishable across routes and supporting panels.
 7. **P1 — Citizen journey integration:** exercise signup → entry → Street → territory → event → invite → RSVP/reminder → Chronicle with isolated test identities and cleanup; do not seed fake production activity.
 8. **P2 — Waitlist abuse resilience:** design a privacy-conscious per-IP or equivalent rate limit before the waitlist is used at scale; avoid retaining raw IP data without a clear retention policy.
 9. **P2 — Auth configuration:** review leaked-password protection and enable it if supported by the current plan and signup policy.
-10. **P2 — Migration/documentation reconciliation:** repository and production are now 204/204; preserve old migration reconstruction notes as history and identify duplicate/superseded migrations before considering consolidation.
+10. **P2 — Migration/documentation reconciliation:** repository and production are now 205/205; preserve old migration reconstruction notes as history and identify duplicate/superseded migrations before considering consolidation.
 11. **P2 — Query/index review:** re-run the informational index advisor and inspect query plans before changing indexes.
 12. **P2 — Build efficiency: retain free regression gates while measuring whether GitHub Actions and Vercel repeat the same checks unnecessarily.
 
