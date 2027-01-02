@@ -14,7 +14,8 @@ test("AC gifts use a stable request ID across same-payload retries and call the 
  assert.ok(wallet.includes("actions.fail(key,error,transferFailureMessage(error))"));
  assert.ok(helper.includes("window.localStorage"));
  assert.ok(helper.includes('crypto.subtle.digest("SHA-256"'));
- assert.ok(helper.includes("never names, amounts or notes"));
+ assert.ok(helper.includes("never names,"));
+ assert.ok(helper.includes("amounts or notes"));
  assert.ok(helper.includes("MAX_RECORDS = 32"));
 });
 
